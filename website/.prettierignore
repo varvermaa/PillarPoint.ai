@@ -1,0 +1,9 @@
+node_modules/
+.next/
+out/
+.lighthouseci/
+reports/
+package-lock.json
+next-env.d.ts
+*.svg
+*.md
