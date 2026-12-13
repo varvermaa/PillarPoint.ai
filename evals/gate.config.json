@@ -1,0 +1,6 @@
+{
+  "minPassRate": 90,
+  "maxRegressions": 0,
+  "maxCriticalFailures": 0,
+  "requireFullCoverage": true
+}
