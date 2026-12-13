@@ -71,6 +71,10 @@ node test.mjs
 
 Edit the files in `source/` and rebuild before committing `index.html`. Any static web host can serve the generated file. A server is optional.
 
+## Contributing
+
+Branch, open a PR, let CI pass and get a CODEOWNERS review. See [CONTRIBUTING.md](CONTRIBUTING.md) for the full workflow.
+
 ## Scope
 
 The 50 refund and 50 promotion cases are synthetic, including controlled variations on the same policy boundaries. The judge lab contains 16 development cases and 8 holdout cases. Sample agent outputs and judge scores are hand-authored teaching examples. This project does not execute transactions or call a model provider. It evaluates supplied decisions and scores. Passing this suite cannot establish production reliability or savings.

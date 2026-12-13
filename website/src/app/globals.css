@@ -1,0 +1,169 @@
+@import "tailwindcss";
+
+/* "js:" variant: applies only after the inline script in layout.tsx adds
+   class="js" to <html>. Lets the mobile menu collapse only when the toggle
+   can actually work (the page stays usable without JavaScript). */
+@custom-variant js (&:where(.js, .js *));
+
+/* Design tokens. Add new values here, then use them as Tailwind utilities
+   (bg-page, text-ink, border-line, text-amber, rounded-lg, ...). */
+@theme {
+  /* Color: dark navy base, amber accent, violet secondary.
+     Tailwind's default palette is cleared so only these exist. */
+  --color-*: initial;
+  --color-page: #0b1224;
+  --color-raised: #111a33;
+  --color-surface: #16213f;
+  --color-line: #26345c;
+  --color-ink: #eef1f8;
+  --color-ink-muted: #b3bdd6;
+  --color-amber: #ffb347;
+  --color-amber-strong: #ffc670;
+  --color-on-amber: #1a1204;
+  --color-violet: #a78bfa;
+  --color-focus: #ffd59a;
+
+  /* Type scale (fluid where it matters). Font size only; line height
+     comes from the body (1.6) and headings (1.15) in the base layer. */
+  --text-*: initial;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-md: 1.125rem;
+  --text-lg: 1.25rem;
+  --text-xl: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+  --text-2xl: clamp(2rem, 1.4rem + 2.6vw, 3.5rem);
+  --leading-tight: 1.15;
+  --leading-normal: 1.6;
+  --tracking-title: -0.02em;
+  --tracking-eyebrow: 0.08em;
+
+  /* Shape and depth */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.25rem;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 30%);
+  --shadow-panel: 0 12px 32px rgb(3 7 18 / 45%);
+
+  /* Layout: spacing uses Tailwind's 0.25rem step (p-4 = 1rem, p-6 = 1.5rem) */
+  --spacing-tap: 2.75rem;
+  --spacing-header: 4.5rem;
+  --spacing-glow: 36rem;
+  --container-page: 72rem;
+  --container-section: 40rem;
+  --container-lead: 34rem;
+  --container-cta: 36rem;
+
+  /* Motion */
+  --ease-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Fonts: Inter from next/font (see layout.tsx), system stack as fallback. */
+@theme inline {
+  --font-sans:
+    var(--font-inter), system-ui, -apple-system, "Segoe UI", roboto,
+    "Helvetica Neue", arial, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", menlo, consolas, monospace;
+}
+
+/* Element defaults (Tailwind's preflight already resets margins and lists). */
+@layer base {
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+    scroll-padding-top: var(--spacing-header);
+    text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100vh;
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: var(--leading-normal);
+    color: var(--color-ink);
+    background-color: var(--color-page);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3 {
+    line-height: var(--leading-tight);
+    font-weight: 700;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  a {
+    color: var(--color-amber);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  a:hover {
+    color: var(--color-amber-strong);
+  }
+
+  /* One focus style for every interactive element */
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 3px;
+    border-radius: var(--radius-sm);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+}
+
+/* Shared button styles, used by several sections. */
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--spacing-tap);
+  padding: --spacing(3) --spacing(6);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--ease-soft),
+    border-color 150ms var(--ease-soft);
+}
+
+@utility btn-primary {
+  color: var(--color-on-amber);
+  background-color: var(--color-amber);
+
+  &:hover {
+    color: var(--color-on-amber);
+    background-color: var(--color-amber-strong);
+  }
+}
+
+@utility btn-ghost {
+  color: var(--color-ink);
+  border-color: var(--color-line);
+
+  &:hover {
+    color: var(--color-ink);
+    border-color: var(--color-violet);
+  }
+}
