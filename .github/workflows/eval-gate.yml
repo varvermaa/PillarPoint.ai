@@ -2,20 +2,13 @@
 # released baseline, scored by PillarPoint's own engine. See evals/README.md.
 name: Eval gate
 
+# No path filters: the job takes seconds and runs on every PR, so it can be a
+# required check (a path-filtered required check would never report on PRs
+# that skip those paths and would block them forever).
 on:
   pull_request:
-    paths:
-      - "evals/**"
-      - "source/**"
-      - "scripts/eval-gate*.mjs"
-      - ".github/workflows/eval-gate.yml"
   push:
     branches: [main]
-    paths:
-      - "evals/**"
-      - "source/**"
-      - "scripts/eval-gate*.mjs"
-      - ".github/workflows/eval-gate.yml"
 
 concurrency:
   group: eval-gate-${{ github.ref }}
