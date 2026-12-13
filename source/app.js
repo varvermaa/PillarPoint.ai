@@ -435,6 +435,7 @@ const typeName = {
   FP: "False positive",
   FN: "False negative",
   TN: "True negative",
+  Missing: "No score",
 };
 function judge() {
   $("#app").innerHTML =
@@ -486,8 +487,8 @@ function updateJudge() {
     .filter((t) => !chosenCell || chosenCell === t.kind)
     .sort((a, b) => a.kind[0].localeCompare(b.kind[0]));
   $("#jlist").innerHTML =
-    `<div class="bar row"><h2>${chosenCell ? typeName[chosenCell] + "s" : "Graded replies"} · ${view.length}</h2>${chosenCell ? btn("Show all", "clearJudge", "link") : ""}</div>
- <div class="caseTable judgeRows">${view.map((t) => `<details><summary><span>${t.id}</span><span>${esc(t.reply)}</span><b>${t.pred}</b>${pill(typeName[t.kind], t.kind[0] === "F" ? "coral" : "green")}</summary><div class="rationale"><b>Receipt · </b>${esc(t.receipt)}<p>${esc(t.why)}</p><small>Reference · ${t.flag ? "Flag" : "Pass"} &nbsp; / &nbsp; Grader · ${t.flagged ? "Flag" : "Pass"}</small></div></details>`).join("") || '<p class="empty">No cases at this threshold.</p>'}</div>
+    `<div class="bar row"><h2>${chosenCell ? typeName[chosenCell] + "s" : "Graded replies"} · ${view.length}${s.missing ? " · " + s.missing + " scores missing" : ""}</h2>${chosenCell ? btn("Show all", "clearJudge", "link") : ""}</div>
+ <div class="caseTable judgeRows">${view.map((t) => `<details><summary><span>${t.id}</span><span>${esc(t.reply)}</span><b>${t.pred}</b>${pill(typeName[t.kind], t.kind === "Missing" ? "neutral" : t.kind[0] === "F" ? "coral" : "green")}</summary><div class="rationale"><b>Receipt · </b>${esc(t.receipt)}<p>${esc(t.why)}</p><small>Reference · ${t.flag ? "Flag" : "Pass"} &nbsp; / &nbsp; Grader · ${t.flagged === null ? "No score" : t.flagged ? "Flag" : "Pass"}</small></div></details>`).join("") || '<p class="empty">No cases at this threshold.</p>'}</div>
  <div class="actions gap">${btn("Export judge results", "judgeExport", "quiet", "report")}</div>`;
 }
 function importJudge() {

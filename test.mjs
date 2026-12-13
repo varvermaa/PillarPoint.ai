@@ -148,6 +148,22 @@ test("judge metrics give exact precision, recall and F1 at each threshold", () =
   assert.deepEqual(at(0, "judgeSet"), [12, 12, 0, 0, 50, 100, 66.67]);
   assert.deepEqual(at(100, "judgeSet"), [0, 0, 12, 12, null, 0, 0]);
 });
+test("missing or non-numeric judge scores are excluded from the confusion matrix and reported", () => {
+  // J1-J16: drop J4 (reference pass) and J1 (reference flag); give J2 a non-numeric score
+  const scores = "Object.assign({},getScore(judgeSet),{J1:undefined,J2:'90',J4:undefined})";
+  const full = get("calibrate(judgeSet.slice(0,16),getScore(judgeSet),50)");
+  const m = get(`calibrate(judgeSet.slice(0,16),${scores},50)`);
+  assert.equal(m.tp + m.fp + m.tn + m.fn, 13);
+  assert.equal(m.missing, 3);
+  assert.deepEqual(plain(`calibrate(judgeSet.slice(0,16),${scores},50).missingIds`), ["J1", "J2", "J4"]);
+  const miss = m.rows.filter((r) => r.kind === "Missing");
+  assert.deepEqual(JSON.parse(q(miss.map((r) => [r.id, r.flagged]))), [["J1", null], ["J2", null], ["J4", null]]);
+  assert.equal(full.missing, 0);
+  // null must not coerce to 0 and get flagged at threshold 0
+  const zero = get("calibrate(judgeSet.slice(0,1),{J1:null},0)");
+  assert.deepEqual([zero.tp, zero.fp, zero.tn, zero.fn, zero.missing], [0, 0, 0, 0, 1]);
+  assert.deepEqual([zero.precision, zero.recall, zero.f1], [null, null, null]);
+});
 test("first-run results, status ordering and display helpers", () => {
   const r = plain("evaluate(suite.slice(0,3),{},{P01:suite[0].allow[0],P02:'review'})");
   assert.deepEqual(

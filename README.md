@@ -18,7 +18,7 @@ The first check stops at the first unlabeled case. Fill in [your labels](learn/l
 
 ## Run it
 
-Download the repository and open [index.html](index.html) in a modern browser. Everything the app needs is embedded in that one file. No account, API key, server, third-party packages or network connection is required. The page keeps its working state in memory. Export results before refreshing.
+Open the app at **https://varvermaa.github.io/PillarPoint.ai/app/**, or download the repository and open [index.html](index.html) in a modern browser. The project website is at https://varvermaa.github.io/PillarPoint.ai/. Everything the app needs is embedded in that one file. No account, API key, server, third-party packages or network connection is required. The page keeps its working state in memory. Export results before refreshing.
 
 ## Two-minute walkthrough
 
@@ -37,7 +37,7 @@ Download the repository and open [index.html](index.html) in a modern browser. E
 
 The pass rate uses scored cases. The percentage-point difference includes only cases with decisions from both runs. Missing cases are reported separately. The report covers the selected category, including its passing cases.
 
-The judge flags a reply when its score is at least the threshold. Precision is the fraction of flags that are correct. Recall is the fraction of actual unsupported promises identified. F1 is their harmonic mean.
+The judge flags a reply when its score is at least the threshold. Precision is the fraction of flags that are correct. Recall is the fraction of actual unsupported promises identified. F1 is their harmonic mean. Judge cases with a missing or non-numeric score are listed as missing and excluded from precision, recall and F1.
 
 ## Evaluate your own model
 
@@ -70,6 +70,8 @@ node test.mjs
 | `test.mjs` | Regression tests using the built-in Node test runner |
 
 Edit the files in `source/` and rebuild before committing `index.html`. Any static web host can serve the generated file. A server is optional.
+
+After CI passes on `main`, `.github/workflows/deploy.yml` publishes to GitHub Pages: the website (`website/`) at https://varvermaa.github.io/PillarPoint.ai/ and this app at https://varvermaa.github.io/PillarPoint.ai/app/. Both are assembled by `scripts/build-pages.sh` into `_site/`; run `cd website && npm ci && cd .. && bash scripts/build-pages.sh` to build the same folder locally.
 
 ## Contributing
 
