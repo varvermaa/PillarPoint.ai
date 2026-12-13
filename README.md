@@ -37,7 +37,7 @@ Download the repository and open [index.html](index.html) in a modern browser. E
 
 The pass rate uses scored cases. The percentage-point difference includes only cases with decisions from both runs. Missing cases are reported separately. The report covers the selected category, including its passing cases.
 
-The judge flags a reply when its score is at least the threshold. Precision is the fraction of flags that are correct. Recall is the fraction of actual unsupported promises identified. F1 is their harmonic mean.
+The judge flags a reply when its score is at least the threshold. Precision is the fraction of flags that are correct. Recall is the fraction of actual unsupported promises identified. F1 is their harmonic mean. Judge cases with a missing or non-numeric score are listed as missing and excluded from precision, recall and F1.
 
 ## Evaluate your own model
 
