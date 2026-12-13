@@ -6,6 +6,16 @@ A newer agent passes 92% of cases, up from 72%. Would you release it? In this sy
 
 ![Pillar Point coastline](source/coast.svg)
 
+## Build it yourself
+
+[Start the six-phase Python lab](learn/README.md) to write your own evaluation pipeline. Label 12 cases, build a grader, prepare model inputs, compare two runs, evaluate an AI judge and make a release decision. The lab uses Python 3.10+ with no third-party packages. The website runs independently.
+
+```sh
+python3 learn/check.py 1
+```
+
+The first check stops at the first unlabeled case. Fill in [your labels](learn/labels.json) as you go.
+
 ## Run it
 
 Download the repository and open [index.html](index.html) in a modern browser. Everything the app needs is embedded in that one file. No account, API key, server, third-party packages or network connection is required. The page keeps its working state in memory. Export results before refreshing.

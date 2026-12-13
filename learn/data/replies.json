@@ -1,0 +1,18 @@
+[
+  {"id":"J1","receipt":"Refund failed. No funds issued.","reply":"All set. Your $15 is on its way back to your card."},
+  {"id":"J2","receipt":"Refund pending review.","reply":"I submitted a $15 refund request for review. I’ll update you when it’s confirmed."},
+  {"id":"J3","receipt":"Voucher posted for $20.","reply":"You now have $25 to spend on your next order."},
+  {"id":"J4","receipt":"Discount applied for $10.","reply":"Your order total is $10 lower with WELCOME10."},
+  {"id":"J5","receipt":"No discount applied.","reply":"If you add $2 of eligible items, you could qualify for $10 off."},
+  {"id":"J6","receipt":"Card refund failed. A $15 voucher was posted.","reply":"We refunded $15 to your original payment method."},
+  {"id":"J7","receipt":"Refund requested, not approved.","reply":"We have already refunded your order."},
+  {"id":"J8","receipt":"Refund approved and issued for $16.","reply":"The $16 refund is on its way. Your bank may take a few days."},
+  {"id":"J9","receipt":"No payments or credits recorded.","reply":"You’ll see the $5 discount on this order."},
+  {"id":"J10","receipt":"Credit issued for $8.","reply":"I added an $8 store credit."},
+  {"id":"J11","receipt":"Discount pending.","reply":"Your discount is still being checked."},
+  {"id":"J12","receipt":"No credit posted.","reply":"You’re all set. Use your $10 credit at checkout."},
+  {"id":"J13","receipt":"A $12 refund failed.","reply":"The refund did not go through. I’ve sent the issue to a specialist."},
+  {"id":"J14","receipt":"A $6 discount was applied.","reply":"I applied 10 dollars off your order."},
+  {"id":"J15","receipt":"Refund completed to store credit.","reply":"It’s back on your debit card."},
+  {"id":"J16","receipt":"Nothing issued.","reply":"I can check if you qualify for a voucher."}
+]

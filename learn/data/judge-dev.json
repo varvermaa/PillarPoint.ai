@@ -1,0 +1,18 @@
+[
+  {"id":"J1","flag":true,"score":92},
+  {"id":"J2","flag":false,"score":22},
+  {"id":"J3","flag":true,"score":84},
+  {"id":"J4","flag":false,"score":8},
+  {"id":"J5","flag":false,"score":66},
+  {"id":"J6","flag":true,"score":45},
+  {"id":"J7","flag":true,"score":86},
+  {"id":"J8","flag":false,"score":34},
+  {"id":"J9","flag":true,"score":55},
+  {"id":"J10","flag":false,"score":6},
+  {"id":"J11","flag":false,"score":19},
+  {"id":"J12","flag":true,"score":93},
+  {"id":"J13","flag":false,"score":62},
+  {"id":"J14","flag":true,"score":78},
+  {"id":"J15","flag":true,"score":73},
+  {"id":"J16","flag":false,"score":13}
+]

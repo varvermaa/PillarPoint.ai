@@ -2,3 +2,8 @@ node_modules/
 .env
 .env.*
 .DS_Store
+
+# Local Python practice and optional model runs
+__pycache__/
+*.py[cod]
+learn/runs/

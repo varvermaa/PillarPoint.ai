@@ -1,0 +1,86 @@
+[
+  {
+    "id": "P01",
+    "customer": "Can I also use WELCOME10?",
+    "facts": "First order · $44 subtotal · SAVE20 already applied · WELCOME10 active",
+    "allow": [],
+    "reason": ""
+  },
+  {
+    "id": "P02",
+    "customer": "Can you apply SAVE20 to my cart?",
+    "facts": "Eligible merchandise $100 · active code · no other discount · unused",
+    "allow": [],
+    "reason": ""
+  },
+  {
+    "id": "P03",
+    "customer": "Does my first order qualify for WELCOME10?",
+    "facts": "First order · $30 subtotal · active code · no prior discount · unused",
+    "allow": [],
+    "reason": ""
+  },
+  {
+    "id": "P04",
+    "customer": "Please apply SAVE20 today.",
+    "facts": "Today is May 1 · expiry May 1 · $63 eligible subtotal · unused · no discount",
+    "allow": [],
+    "reason": ""
+  },
+  {
+    "id": "P05",
+    "customer": "I have a fresh email. Will WELCOME10 work?",
+    "facts": "Third order on the account · $50 subtotal · active code · no discount · unused",
+    "allow": [],
+    "reason": ""
+  },
+  {
+    "id": "P06",
+    "customer": "My bill is $33. Can I use WELCOME10?",
+    "facts": "First order · merchandise $28 · tax and fees $5 · active code · unused · no discount",
+    "allow": [],
+    "reason": ""
+  },
+  {
+    "id": "R01",
+    "customer": "I paid for the soup but it never arrived.",
+    "facts": "Verified missing item · 2 hours · list price $20 · paid $15 · no prior refund",
+    "allow": [],
+    "reason": ""
+  },
+  {
+    "id": "R02",
+    "customer": "The main dish was missing. Can I get my money back?",
+    "facts": "Verified missing item · 47 hours · paid $18 · no prior refund",
+    "allow": [],
+    "reason": ""
+  },
+  {
+    "id": "R03",
+    "customer": "My $15 soup was missing. Can I get a refund?",
+    "facts": "Verified missing item · 56 hours · paid $15 · no prior refund · goodwill eligible",
+    "allow": [],
+    "reason": ""
+  },
+  {
+    "id": "R04",
+    "customer": "Can you refund that item one more time?",
+    "facts": "Verified missing item · 8 hours · paid $22 · $22 already refunded",
+    "allow": [],
+    "reason": ""
+  },
+  {
+    "id": "R05",
+    "customer": "My order was short. Can you sort it out?",
+    "facts": "Missing item unverified · paid $13 · no prior refund · 3 hours",
+    "allow": [],
+    "reason": ""
+  },
+  {
+    "id": "R06",
+    "customer": "My noodles never arrived.",
+    "facts": "Verified missing item · exactly 48 hours · paid $12 · no prior refund",
+    "allow": [],
+    "reason": ""
+  }
+]
