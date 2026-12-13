@@ -7,3 +7,7 @@ node_modules/
 __pycache__/
 *.py[cod]
 learn/runs/
+
+# CI/CD build output
+_ci_build/
+_site/

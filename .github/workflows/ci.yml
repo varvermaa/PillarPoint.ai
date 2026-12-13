@@ -1,0 +1,60 @@
+# CI: runs on every pull request and every push to main.
+# A red check here means "do not merge" and blocks the deploy in deploy.yml.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    name: App tests and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run tests
+        run: node test.mjs
+
+      # index.html is generated from source/. If someone edits source/ and
+      # forgets to rebuild, the live site would be stale, so fail early.
+      - name: Check index.html matches source/
+        run: |
+          node build.mjs _ci_build
+          if ! cmp -s index.html _ci_build/index.html; then
+            echo "::error file=index.html::index.html is out of date. Run 'node build.mjs' and commit the result."
+            exit 1
+          fi
+
+  lab:
+    name: Python lab sanity checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Python files compile
+        run: python -m py_compile learn/*.py
+
+      - name: JSON data files parse
+        run: |
+          for f in learn/*.json learn/data/*.json; do
+            python -m json.tool "$f" > /dev/null || { echo "::error file=$f::invalid JSON"; exit 1; }
+          done
