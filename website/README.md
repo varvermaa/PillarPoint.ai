@@ -1,6 +1,6 @@
 # PillarPoint.ai landing page
 
-Marketing landing page for PillarPoint.ai, the offline evaluation platform for customer-support agents in this repository. It is a self-contained subproject: the eval app (`source/` -> `index.html`) and the Python lab (`learn/`) at the repo root do not depend on it, and it does not depend on them.
+Marketing landing page for PillarPoint.ai (live at https://varvermaa.github.io/PillarPoint.ai/), the offline evaluation platform for customer-support agents in this repository. It is a self-contained subproject: the eval app (`source/` -> `index.html`) and the Python lab (`learn/`) at the repo root do not depend on it, and it does not depend on them.
 
 ## Stack
 
@@ -63,8 +63,9 @@ Run `npm run qc` before committing. CI runs it in the **Website QC** job of `.gi
 
 - All text and links live in `src/content/site.ts`; components only read from it.
 - Describe only what the product does today (see the root `README.md`). Do not add stats, customers, pricing or features that do not exist.
-- The "Open the eval app" link currently points to the repo's **Run it** section. Replace it with the deployed app URL once hosting is decided (see the TODO in `site.ts`).
-- `CONTACT_EMAIL` is a **placeholder**; replace it before launch.
+- "Open the eval app" points to `/app/`, where the deploy publishes the eval app next to this site. It is a plain link, prefixed with `BASE_PATH`. In `npm run dev` it 404s because the app is not part of this project.
+- The footer "Contact" link opens the repo's GitHub issues.
+- `SITE_URL` in `site.ts` is the public URL used for `metadataBase` (og: tags), `robots.txt` and `sitemap.xml`.
 
 ## Conventions
 
@@ -72,12 +73,30 @@ Run `npm run qc` before committing. CI runs it in the **Website QC** job of `.gi
 - New colors and spacing only as tokens in `globals.css` `@theme`; use the generated Tailwind classes, not arbitrary hex values.
 - Keep PRs small and include desktop and mobile screenshots.
 
-## Deploying on Vercel
+## Base path
 
-The site is not deployed by `.github/workflows/deploy.yml` (that publishes the eval app to GitHub Pages). To host it on Vercel, import the repo and set:
+GitHub Pages serves this project site under `/PillarPoint.ai/`, so the Pages build sets `PAGES_BASE_PATH=/PillarPoint.ai`. `next.config.ts` turns it into `basePath`; `next/link` and `_next/` assets get the prefix automatically. Plain `<a>`/`<img>` URLs to local files must add `BASE_PATH` from `site.ts` (see the hero image and the app link). With the variable unset (default), the site is served from `/`, so `npm run dev`, `npm run qc`, a11y, Lighthouse and Vercel need no change.
+
+## Deploying on GitHub Pages
+
+`.github/workflows/deploy.yml` runs after CI passes on `main`. It runs `npm ci` here, then `bash scripts/build-pages.sh` from the repo root, which:
+
+1. builds this site with `PAGES_BASE_PATH=/PillarPoint.ai` and copies `out/` into `_site/`,
+2. builds the eval app into `_site/app/` (`node build.mjs _site/app`),
+3. adds `_site/.nojekyll` (otherwise Pages drops the `_next/` folder),
+
+and then uploads `_site/` to Pages. The **Website QC** CI job runs the same script on every PR, checks the result and uploads it as the `pages-preview` artifact.
+
+To preview the Pages build locally: `bash scripts/build-pages.sh`, copy `_site/` to `<dir>/PillarPoint.ai/`, serve `<dir>` (for example `npx http-server <dir>`) and open `/PillarPoint.ai/`.
+
+## Deploying on Vercel (optional, later)
+
+GitHub Pages is the current host. To also host the site on Vercel, leave `PAGES_BASE_PATH` unset (the site is then served from `/`), import the repo and set:
 
 - **Root Directory** = `website`
 - **Framework Preset** = Next.js
 - **Node.js Version** = 22.x
+
+On Vercel, `/app/` does not exist and `SITE_URL` still points to GitHub Pages; update both in `site.ts` if Vercel becomes the main host.
 
 Optionally set Project Settings -> Git -> **Ignored Build Step** to `git diff --quiet HEAD^ HEAD -- .` so commits that do not touch `website/` skip a Vercel build.

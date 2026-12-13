@@ -132,11 +132,16 @@ function rank(r) {
 }
 function calibrate(items, scores, threshold) {
   const rows = items.map((t) => {
-    const flag = scores[t.id] >= threshold;
+    const pred = scores[t.id];
+    // a missing or non-numeric score is neither flagged nor passed: keep it out of the matrix
+    if (typeof pred !== "number" || !Number.isFinite(pred))
+      return { ...t, flagged: null, kind: "Missing", pred };
+    const flag = pred >= threshold;
     const kind = flag ? (t.flag ? "TP" : "FP") : t.flag ? "FN" : "TN";
-    return { ...t, flagged: flag, kind, pred: scores[t.id] };
+    return { ...t, flagged: flag, kind, pred };
   });
   const count = (k) => rows.filter((r) => r.kind === k).length;
+  const missingIds = rows.filter((r) => r.kind === "Missing").map((r) => r.id);
   const tp = count("TP"),
     fp = count("FP"),
     tn = count("TN"),
@@ -148,6 +153,8 @@ function calibrate(items, scores, threshold) {
     fp,
     tn,
     fn,
+    missing: missingIds.length,
+    missingIds,
     precision: pct(tp, tp + fp),
     recall: pct(tp, tp + fn),
     f1: pct(2 * tp, 2 * tp + fp + fn),
