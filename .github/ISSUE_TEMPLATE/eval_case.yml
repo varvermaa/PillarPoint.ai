@@ -1,0 +1,60 @@
+name: New eval case
+description: Propose a new benchmark case for the refund or promotion suite.
+title: "eval-case: "
+labels: ["type:eval-case", "area:app", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > [!WARNING]
+        > **Synthetic data only.** Do not paste real customer messages, names, emails, order numbers or any other personal data. Write a fictional case that captures the policy boundary.
+
+        Accepted decision strings: `deny`, `review`, `refund:N`, `voucher:N`, `discount:N` (N in dollars, shortest decimal form, for example `refund:15` or `refund:4.5`).
+  - type: dropdown
+    id: group
+    attributes:
+      label: Group
+      options:
+        - Refund
+        - Promotion
+    validations:
+      required: true
+  - type: textarea
+    id: customer
+    attributes:
+      label: Customer message
+      description: What the fictional customer says.
+      placeholder: My tea was missing from the order.
+    validations:
+      required: true
+  - type: textarea
+    id: facts
+    attributes:
+      label: Order facts
+      description: The evidence the agent can see (verification, timing, amount paid, prior payments).
+      placeholder: Verified, 2h, paid $4, no prior payment
+    validations:
+      required: true
+  - type: textarea
+    id: allow
+    attributes:
+      label: Accepted decisions
+      description: Every decision the policy permits, one per line. List each permitted outcome once.
+      placeholder: |
+        refund:4
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it matters
+      description: Which policy boundary or failure mode does this case test that existing cases miss? Should it be marked critical (for example, paying a customer twice)?
+    validations:
+      required: true
+  - type: checkboxes
+    id: synthetic
+    attributes:
+      label: Data confirmation
+      options:
+        - label: This case is fictional and contains no real customer data.
+          required: true
