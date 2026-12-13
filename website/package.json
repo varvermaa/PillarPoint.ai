@@ -31,10 +31,10 @@
   "devDependencies": {
     "@lhci/cli": "^0.17.0",
     "@tailwindcss/postcss": "^4.3.5",
-    "@types/node": "^22",
+    "@types/node": "^26.6.12",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "eslint": "^9.39.5",
+    "eslint": "^10.16.0",
     "eslint-config-next": "^16.5.1",
     "http-server": "^14.1.1",
     "pa11y-ci": "^5.0.0",
