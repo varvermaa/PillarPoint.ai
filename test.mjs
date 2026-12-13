@@ -6,6 +6,8 @@ const read = (file) => fs.readFileSync(new URL(file, import.meta.url), "utf8");
 const context = vm.createContext({});
 vm.runInContext([read("source/cases.js"), read("source/core.js")].join("\n"), context);
 const get = (expr) => vm.runInContext(expr, context);
+const plain = (expr) => JSON.parse(JSON.stringify(get(expr))); // copy out of the vm realm for deepEqual
+const q = JSON.stringify; // embed a JS string literal in an expression
 const stats = get("evaluate(suite,answerKey('base'),answerKey('next'))");
 test("100 distinct scenarios in two balanced groups", () => {
   assert.equal(get("new Set(suite.map(t=>t.id)).size"), 100);
@@ -70,4 +72,102 @@ test("offline document has a single embedded script and no external runtime depe
   new vm.Script(js);
   assert.ok(!/https?:\/\//.test(doc));
   assert.ok(!/localStorage|sessionStorage|fetch\(/.test(js));
+});
+test("decisions are trimmed, lower-cased and normalised to a canonical amount", () => {
+  assert.equal(get("validDecision('  Refund:15.5 ')"), "refund:15.5");
+  assert.equal(get("validDecision('DENY')"), "deny");
+  assert.equal(get("validDecision('voucher:007')"), "voucher:7");
+  assert.equal(get("validDecision('discount:0.01')"), "discount:0.01");
+  assert.equal(get("validDecision('refund:999999.99')"), "refund:999999.99");
+  for (const v of ["refund:0.00", "refund:1234567", "refund:15.", "refund: 15", "refund:1e3", "refund", "cash:5"])
+    assert.throws(() => get(`validDecision('${v}')`), /Use deny, review/);
+  assert.throws(() => get("validDecision(15)"), /as a string/);
+  assert.throws(() => get("validDecision(null)"), /as a string/);
+});
+test("pasted model output parses with or without a markdown code fence", () => {
+  for (const raw of ['```json\n{"P01":"deny"}\n```', '  ```JSON {"P01":"deny"}```  ', '{"P01":"deny"}'])
+    assert.deepEqual(plain(`toJSON(${q(raw)})`), { P01: "deny" });
+  for (const raw of ["{P01:'deny'}", "", '{"P01":"deny"}\n```\nthanks'])
+    assert.throws(() => get(`toJSON(${q(raw)})`), /Paste valid JSON/);
+  const fenced = q('```json\n{"R01":" Refund:15.00 "}\n```');
+  assert.deepEqual(plain(`validate(${fenced},suite,false,true)`), { R01: "refund:15" });
+});
+test("validate rejects non-objects, unknown IDs and names the failing case", () => {
+  for (const raw of ["null", "[]", "42", '"deny"', "{}"])
+    assert.throws(() => get(`validate(${q(raw)},suite)`), /Provide a JSON object/);
+  assert.throws(() => get('validate(\'{"__proto__":"deny"}\',suite)'), /Unknown case ID __proto__/);
+  assert.throws(() => get("validate({P01:'deny'},judgeSet,true)"), /Unknown case ID P01/);
+  assert.throws(() => get("validate({P01:'nope'},suite,false,true)"), /^Error: P01 — Use deny/);
+});
+test("missing cases are reported by ID (first five) unless partial results are allowed", () => {
+  assert.throws(
+    () => get("validate({R01:'refund:15'},suite)"),
+    (e) => e.message === "Missing P01, P02, P03, P04, P05. Include every requested case.",
+  );
+  assert.throws(() => get("validate({P01:'deny'},suite.slice(0,2))"), /^Error: Missing P02\. /);
+  assert.deepEqual(plain("validate({R01:'refund:15'},suite,false,true)"), { R01: "refund:15" });
+});
+test("judge scores accept 0-100 numbers and booleans only", () => {
+  assert.deepEqual(plain("validate({J1:true,J2:false,J3:55.5,J4:0,J5:100},judgeSet,true,true)"), {
+    J1: 100,
+    J2: 0,
+    J3: 55.5,
+    J4: 0,
+    J5: 100,
+  });
+  for (const v of ["'50'", "-1", "100.5", "null", "'deny'"])
+    assert.throws(() => get(`validate({J1:${v}},judgeSet,true,true)`), /^Error: J1 — Use a number from 0 to 100/);
+  assert.equal(get("Object.keys(validate(getScore(judgeSet),judgeSet,true)).length"), 24);
+});
+test("prompts carry only model inputs, never reference answers or the judge-only rule", () => {
+  const bot = get("botPrompt(suite)");
+  const payload = JSON.parse(bot.slice(bot.lastIndexOf("\n") + 1));
+  assert.equal(payload.length, 100);
+  assert.ok(payload.every((p) => Object.keys(p).join() === "id,customer,facts"));
+  assert.ok(bot.includes("each of the 100 IDs"));
+  assert.ok(!bot.includes(get("policy[5]")));
+  assert.equal(get("policy.filter((p,i)=>i!==5).every(p=>botPrompt(suite).includes(p))"), true);
+  const judge = get("buildJudge(judgeSet,'MY RUBRIC')");
+  assert.ok(judge.includes("\nMY RUBRIC\n"));
+  const items = JSON.parse(judge.slice(judge.lastIndexOf("\n") + 1));
+  assert.equal(items.length, 24);
+  assert.ok(items.every((p) => Object.keys(p).join() === "id,receipt,reply"));
+});
+test("judge metrics give exact precision, recall and F1 at each threshold", () => {
+  const at = (t, set = "judgeSet.slice(0,16)") => {
+    const m = get(`calibrate(${set},getScore(judgeSet),${t})`);
+    return [m.tp, m.fp, m.tn, m.fn, m.precision, m.recall, m.f1].map((x) =>
+      x === null ? null : Number(x.toFixed(2)),
+    );
+  };
+  assert.deepEqual(at(50), [7, 2, 6, 1, 77.78, 87.5, 82.35]);
+  assert.deepEqual(at(70), [6, 0, 8, 2, 100, 75, 85.71]);
+  // threshold is inclusive: J9 scores exactly 55 and is flagged at 55, not at 56
+  assert.equal(get("calibrate(judgeSet.slice(8,9),getScore(judgeSet),55).tp"), 1);
+  assert.equal(get("calibrate(judgeSet.slice(8,9),getScore(judgeSet),56).fn"), 1);
+  assert.deepEqual(at(0, "judgeSet"), [12, 12, 0, 0, 50, 100, 66.67]);
+  assert.deepEqual(at(100, "judgeSet"), [0, 0, 12, 12, null, 0, 0]);
+});
+test("first-run results, status ordering and display helpers", () => {
+  const r = plain("evaluate(suite.slice(0,3),{},{P01:suite[0].allow[0],P02:'review'})");
+  assert.deepEqual(
+    r.rows.map((x) => [x.id, x.status, x.block]),
+    [["P03", "Missing", false], ["P02", "New fail", false], ["P01", "New pass", false]],
+  );
+  assert.equal(r.pairs, 0);
+  assert.equal(r.delta, null);
+  assert.equal(r.rate, 50);
+  assert.equal(r.gate, "Incomplete");
+  const same = get("evaluate(suite,answerKey('next'),answerKey('next'))");
+  assert.deepEqual([same.gate, same.reg, same.fixes, same.delta], ["Hold release", 0, 0, 0]);
+  const perfect = get("evaluate(suite,answerKey('next'),Object.fromEntries(suite.map(t=>[t.id,t.allow[0]])))");
+  assert.deepEqual([perfect.gate, perfect.rate, perfect.fixes, perfect.reg], ["Checks passed", 100, 8, 0]);
+  assert.ok(stats.rows.slice(0, stats.critical).every((x) => x.block));
+  assert.equal(get("describe('discount:4.5')"), "$4.50 discount");
+  assert.equal(get("describe(undefined)"), "No output");
+  assert.equal(get("expected(suite.find(t=>t.id==='R03'))"), "$20 voucher or $25 voucher");
+  assert.equal(get("fmt(null)") + get("fmt(91.666)"), "—91.7%");
+  assert.deepEqual([get("sign(20)"), get("sign(-5.04)"), get("sign(0)")], ["+20 pp", "-5 pp", "0 pp"]);
+  assert.equal(get("deltaText({delta:null})"), "No common cases");
+  assert.equal(get("deltaText(evaluate(suite,answerKey('base'),answerKey('next')))"), "+20 pp on 100 paired cases");
 });
