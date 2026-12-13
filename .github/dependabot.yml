@@ -1,0 +1,29 @@
+# Dependabot: opens weekly PRs to keep dependencies current.
+# Minor and patch bumps are grouped into one PR per ecosystem; majors stay separate
+# so breaking changes get their own review. Each PR runs through CI like any other.
+version: 2
+updates:
+  # GitHub Actions used in .github/workflows/
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: ci
+    groups:
+      actions-minor-patch:
+        update-types: [minor, patch]
+
+  # Next.js marketing site
+  - package-ecosystem: npm
+    directory: /website
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      website-minor-patch:
+        update-types: [minor, patch]

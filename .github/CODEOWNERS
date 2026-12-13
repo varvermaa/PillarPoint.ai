@@ -1,0 +1,29 @@
+# CODEOWNERS: who must review a PR that touches each area.
+# GitHub requests review from the owners automatically; with branch protection
+# ("Require review from Code Owners") their approval is required to merge.
+# Later rules win, so keep broad rules at the top and specific ones below.
+#
+# Adding teammates: append their handle or a team to the area they own, e.g.
+#   /learn/   @varvermaa @new-teammate
+#   /website/ @varvermaa @varvermaa/web-team
+# Every listed owner needs write access to the repo.
+
+# Fallback: anything not matched below
+*               @varvermaa
+
+# App: the offline eval platform (source -> build.mjs -> index.html)
+/source/        @varvermaa
+/build.mjs      @varvermaa
+/index.html     @varvermaa
+
+# App: regression tests
+/test.mjs       @varvermaa
+
+# Lab: Python learning lab
+/learn/         @varvermaa
+
+# Marketing site: Next.js app
+/website/       @varvermaa
+
+# Platform: CI/CD, CODEOWNERS, templates, Dependabot
+/.github/       @varvermaa
