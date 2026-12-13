@@ -58,3 +58,6 @@ jobs:
           for f in learn/*.json learn/data/*.json; do
             python -m json.tool "$f" > /dev/null || { echo "::error file=$f::invalid JSON"; exit 1; }
           done
+
+      - name: Lab smoke tests
+        run: python -m unittest discover -s learn -p "test_*.py" -v
