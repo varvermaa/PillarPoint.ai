@@ -1,6 +1,9 @@
 # Dependabot: opens weekly PRs to keep dependencies current.
-# Minor and patch bumps are grouped into one PR per ecosystem; majors stay separate
-# so breaking changes get their own review. Each PR runs through CI like any other.
+# GitHub Actions: every bump (majors included) arrives in ONE PR, because actions
+# depend on each other (e.g. upload-pages-artifact and deploy-pages must match;
+# merging only deploy-pages v5 broke the deploy once).
+# Website npm: minor and patch bumps are grouped; majors stay separate so a
+# breaking change gets its own review. Each PR runs through CI like any other.
 version: 2
 updates:
   # GitHub Actions used in .github/workflows/
@@ -12,8 +15,8 @@ updates:
     commit-message:
       prefix: ci
     groups:
-      actions-minor-patch:
-        update-types: [minor, patch]
+      all-actions:
+        patterns: ["*"]
 
   # Next.js marketing site
   - package-ecosystem: npm
