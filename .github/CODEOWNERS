@@ -27,3 +27,13 @@
 
 # Platform: CI/CD, CODEOWNERS, templates, Dependabot
 /.github/       @varvermaa
+
+# Evals: the released baseline is the bar every candidate agent is gated
+# against. Only code owners may change it (promotion after a release).
+/evals/                     @varvermaa
+/evals/runs/baseline.json   @varvermaa
+/evals/gate.config.json     @varvermaa
+
+# Agent and contributor rules
+/AGENTS.md      @varvermaa
+/CLAUDE.md      @varvermaa
