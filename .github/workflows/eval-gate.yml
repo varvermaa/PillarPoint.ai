@@ -1,0 +1,43 @@
+# Eval gate: blocks a PR whose candidate agent decisions regress against the
+# released baseline, scored by PillarPoint's own engine. See evals/README.md.
+name: Eval gate
+
+on:
+  pull_request:
+    paths:
+      - "evals/**"
+      - "source/**"
+      - "scripts/eval-gate*.mjs"
+      - ".github/workflows/eval-gate.yml"
+  push:
+    branches: [main]
+    paths:
+      - "evals/**"
+      - "source/**"
+      - "scripts/eval-gate*.mjs"
+      - ".github/workflows/eval-gate.yml"
+
+concurrency:
+  group: eval-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    name: Eval regression gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Test the gate
+        run: node --test scripts/eval-gate.test.mjs
+
+      - name: Run the gate (baseline vs candidate)
+        run: node scripts/eval-gate.mjs
