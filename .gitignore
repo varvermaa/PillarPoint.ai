@@ -11,3 +11,4 @@ learn/runs/
 # CI/CD build output
 _ci_build/
 _site/
+!.env.example
