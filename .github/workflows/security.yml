@@ -1,0 +1,118 @@
+# Security: secret scanning, static analysis (CodeQL), and dependency audit.
+# Runs on every pull request, on pushes to main, weekly (to catch newly
+# published advisories / CodeQL queries), and on demand.
+name: Security
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 6 * * 1" # Mondays 06:17 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+# Default: no permissions. Each job grants only what it needs.
+permissions: {}
+
+jobs:
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      # Pinned gitleaks CLI release + its published SHA-256
+      # (from gitleaks_<ver>_checksums.txt on the GitHub release).
+      # We use the CLI directly instead of gitleaks/gitleaks-action: the CLI is
+      # MIT-licensed with no license key, has no hidden behaviour, and works the
+      # same for personal and organization repos (the action requires a paid
+      # GITLEAKS_LICENSE once the repo belongs to an organization).
+      GITLEAKS_VERSION: 8.30.1
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # full history so commit ranges can be scanned
+
+      - name: Install gitleaks (checksum verified)
+        run: |
+          curl -sSfL -o gitleaks.tar.gz \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  gitleaks.tar.gz" | sha256sum --check --strict
+          tar -xzf gitleaks.tar.gz gitleaks
+          sudo install -m 0755 gitleaks /usr/local/bin/gitleaks
+          rm -f gitleaks gitleaks.tar.gz
+          gitleaks version
+
+      # Pull requests: scan only the commits the PR adds (base..head).
+      # Push / schedule / manual: scan the full git history.
+      - name: Scan for secrets
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ "${GITHUB_EVENT_NAME}" = "pull_request" ]; then
+            echo "Scanning PR commits ${BASE_SHA}..${HEAD_SHA}"
+            gitleaks git --redact --verbose --log-opts="${BASE_SHA}..${HEAD_SHA}" .
+          else
+            echo "Scanning full history"
+            gitleaks git --redact --verbose .
+          fi
+
+  codeql:
+    name: CodeQL (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write # upload results to the Security tab
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [javascript-typescript, python]
+    steps:
+      - uses: actions/checkout@v4
+
+      # Both languages are interpreted, so no build step is needed.
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: /language:${{ matrix.language }}
+
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      # Fail only on high/critical advisories in production dependencies
+      # (what actually ships in the static site). Dev-only tooling advisories
+      # and moderate ones are tracked by Dependabot alerts / version-update PRs
+      # instead, so they don't block unrelated pull requests.
+      - name: npm audit (production, high+)
+        run: npm audit --audit-level=high --omit=dev
