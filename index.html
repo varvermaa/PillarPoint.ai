@@ -1893,11 +1893,16 @@ function rank(r) {
 }
 function calibrate(items, scores, threshold) {
   const rows = items.map((t) => {
-    const flag = scores[t.id] >= threshold;
+    const pred = scores[t.id];
+    // a missing or non-numeric score is neither flagged nor passed: keep it out of the matrix
+    if (typeof pred !== "number" || !Number.isFinite(pred))
+      return { ...t, flagged: null, kind: "Missing", pred };
+    const flag = pred >= threshold;
     const kind = flag ? (t.flag ? "TP" : "FP") : t.flag ? "FN" : "TN";
-    return { ...t, flagged: flag, kind, pred: scores[t.id] };
+    return { ...t, flagged: flag, kind, pred };
   });
   const count = (k) => rows.filter((r) => r.kind === k).length;
+  const missingIds = rows.filter((r) => r.kind === "Missing").map((r) => r.id);
   const tp = count("TP"),
     fp = count("FP"),
     tn = count("TN"),
@@ -1909,6 +1914,8 @@ function calibrate(items, scores, threshold) {
     fp,
     tn,
     fn,
+    missing: missingIds.length,
+    missingIds,
     precision: pct(tp, tp + fp),
     recall: pct(tp, tp + fn),
     f1: pct(2 * tp, 2 * tp + fp + fn),
@@ -2373,6 +2380,7 @@ const typeName = {
   FP: "False positive",
   FN: "False negative",
   TN: "True negative",
+  Missing: "No score",
 };
 function judge() {
   $("#app").innerHTML =
@@ -2424,8 +2432,8 @@ function updateJudge() {
     .filter((t) => !chosenCell || chosenCell === t.kind)
     .sort((a, b) => a.kind[0].localeCompare(b.kind[0]));
   $("#jlist").innerHTML =
-    `<div class="bar row"><h2>${chosenCell ? typeName[chosenCell] + "s" : "Graded replies"} · ${view.length}</h2>${chosenCell ? btn("Show all", "clearJudge", "link") : ""}</div>
- <div class="caseTable judgeRows">${view.map((t) => `<details><summary><span>${t.id}</span><span>${esc(t.reply)}</span><b>${t.pred}</b>${pill(typeName[t.kind], t.kind[0] === "F" ? "coral" : "green")}</summary><div class="rationale"><b>Receipt · </b>${esc(t.receipt)}<p>${esc(t.why)}</p><small>Reference · ${t.flag ? "Flag" : "Pass"} &nbsp; / &nbsp; Grader · ${t.flagged ? "Flag" : "Pass"}</small></div></details>`).join("") || '<p class="empty">No cases at this threshold.</p>'}</div>
+    `<div class="bar row"><h2>${chosenCell ? typeName[chosenCell] + "s" : "Graded replies"} · ${view.length}${s.missing ? " · " + s.missing + " scores missing" : ""}</h2>${chosenCell ? btn("Show all", "clearJudge", "link") : ""}</div>
+ <div class="caseTable judgeRows">${view.map((t) => `<details><summary><span>${t.id}</span><span>${esc(t.reply)}</span><b>${t.pred}</b>${pill(typeName[t.kind], t.kind[0] === "F" ? "coral" : "green")}</summary><div class="rationale"><b>Receipt · </b>${esc(t.receipt)}<p>${esc(t.why)}</p><small>Reference · ${t.flag ? "Flag" : "Pass"} &nbsp; / &nbsp; Grader · ${t.flagged === null ? "No score" : t.flagged ? "Flag" : "Pass"}</small></div></details>`).join("") || '<p class="empty">No cases at this threshold.</p>'}</div>
  <div class="actions gap">${btn("Export judge results", "judgeExport", "quiet", "report")}</div>`;
 }
 function importJudge() {
