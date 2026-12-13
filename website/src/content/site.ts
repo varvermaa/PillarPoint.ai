@@ -1,16 +1,21 @@
 // All page copy and data in one place. Edit text here, not in components.
 // Every product claim here should be backed by the repo README (../README.md).
 
-// TODO: replace with real contact
-export const CONTACT_EMAIL = "hello@pillarpoint.ai";
-
-export const SITE_URL = "https://pillarpoint.ai";
+// Public URL of the deployed site (GitHub Pages project site). Used for
+// metadataBase (og: URLs), robots.txt and sitemap.xml. No trailing slash.
+export const SITE_URL = "https://varvermaa.github.io/PillarPoint.ai";
 export const SITE_NAME = "PillarPoint.ai";
+
+// "" locally, "/PillarPoint.ai" in the GitHub Pages build (see next.config.ts).
+// Prefix it onto local URLs used in plain <a> and <img> tags.
+export const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 const REPO_URL = "https://github.com/varvermaa/PillarPoint.ai";
 
-// TODO: point to deployed app URL
-const APP_URL = `${REPO_URL}#run-it`;
+// The eval app is published next to this site at /app/ (scripts/build-pages.sh).
+const APP_URL = `${BASE_PATH}/app/`;
+
+const CONTACT_URL = `${REPO_URL}/issues`;
 
 const LAB_URL = `${REPO_URL}/blob/main/learn/README.md`;
 
@@ -44,7 +49,7 @@ export const hero = {
   primary: openApp,
   secondary: startLab,
   image: {
-    src: "/hero.svg",
+    src: `${BASE_PATH}/hero.svg`,
     width: 800,
     height: 640,
     alt: "Illustration: a lighthouse beam sweeping across a flock of birds, each checked off by the light, in front of a sun drawn with circuit-board lines",
@@ -116,5 +121,5 @@ export const getStarted = {
 export const footerLinks: Link[] = [
   { label: "GitHub", href: REPO_URL },
   { label: "Python lab", href: LAB_URL },
-  { label: "Contact", href: `mailto:${CONTACT_EMAIL}` },
+  { label: "Contact", href: CONTACT_URL },
 ];
