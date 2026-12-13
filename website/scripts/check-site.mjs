@@ -37,6 +37,17 @@ const idsIn = (html) =>
   [...html.matchAll(/\sid\s*=\s*["']([^"']+)["']/gi)].map((m) => m[1]);
 const isExternal = (ref) => /^(https?:|mailto:|tel:|data:|\/\/)/i.test(ref);
 
+// The eval app is copied to /app/ by ../scripts/build-pages.sh, not built into
+// out/, so links to it are checked there (CI "Website QC"), not here.
+const BASE_PATH = process.env.PAGES_BASE_PATH ?? "";
+const isEvalApp = (ref) => ref.startsWith(`${BASE_PATH}/app/`);
+// Strip the base path so "/PillarPoint.ai/hero.svg" maps to out/hero.svg.
+function stripBase(p) {
+  if (!BASE_PATH) return p;
+  if (p === BASE_PATH) return "/";
+  return p.startsWith(`${BASE_PATH}/`) ? p.slice(BASE_PATH.length) : p;
+}
+
 // 2. Per-page checks.
 for (const file of pages) {
   const rel = relative(SITE, file);
@@ -82,9 +93,9 @@ for (const file of pages) {
     ...html.matchAll(/\s(?:href|src)\s*=\s*["']([^"']*)["']/gi),
   ].map((m) => m[1]);
   for (const ref of refs) {
-    if (isExternal(ref)) continue;
+    if (isExternal(ref) || isEvalApp(ref)) continue;
     const [path, frag] = ref.split("#");
-    const cleanPath = path.split("?")[0];
+    const cleanPath = stripBase(path.split("?")[0]);
     if (cleanPath === "") {
       if (frag && !seen.has(frag))
         report(rel, `link "${ref}" has no matching id`);
