@@ -1,0 +1,57 @@
+name: Bug report
+description: Something in the eval app, Python lab, website or CI is broken.
+title: "bug: "
+labels: ["type:bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Do not include secrets, API keys or real customer data. A maintainer will add the matching `area:` label during triage.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Which part of the repo is affected?
+      options:
+        - app (source/, index.html, test.mjs)
+        - lab (learn/)
+        - website (website/)
+        - ci (workflows, Dependabot, repo config)
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Exact commands, clicks or case IDs (for example R04).
+      placeholder: |
+        1. Open index.html
+        2. Go to Evaluations and open R04
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include error messages or failing check output.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser / OS / runtime
+      description: For example "Firefox 140, macOS 26" or "Python 3.12, Node 22, Ubuntu 24.04".
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: Screenshots, logs, links to CI runs.
