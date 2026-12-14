@@ -5,7 +5,8 @@ Marketing landing page for PillarPoint.ai (live at https://varvermaa.github.io/P
 ## Stack
 
 - **Next.js 16 (App Router)** + **TypeScript**
-- **Tailwind CSS v4**: design tokens (colors, spacing, type) are defined once in `src/app/globals.css` under `@theme`
+- **Tailwind CSS v4**: design tokens (DESIGN_SPEC §1: light theme, accent `#1F4FD6`, status palettes, type scale) are defined once in `src/app/globals.css` under `@theme`
+- **Fonts**: IBM Plex Sans and Mono, self-hosted from `@fontsource/*` (no runtime request to Google)
 - **Static export** (`output: "export"`): `npm run build` writes plain HTML/CSS/JS to `out/`
 - **Node.js 22** (`.nvmrc`), **npm** with a committed `package-lock.json`
 
@@ -22,7 +23,7 @@ website/
       robots.ts            # generates /robots.txt
       sitemap.ts           # generates /sitemap.xml
       icon.svg             # favicon
-    components/            # one file per page section (Hero, Features, ...)
+    components/            # one file per section or component (Hero, FindingCard, PricingCard, ScrollSpy, ...)
     content/site.ts        # ALL page copy and links
   public/hero.svg          # static assets, served from /
   scripts/check-site.mjs   # custom checks on out/: SEO, links, page weight
@@ -62,8 +63,8 @@ Run `npm run qc` before committing. CI runs it in the **Website QC** job of `.gi
 ## Editing copy
 
 - All text and links live in `src/content/site.ts`; components only read from it.
-- Describe only what the product does today (see the root `README.md`). Do not add stats, customers, pricing or features that do not exist.
-- "Open the eval app" points to `/app/`, where the deploy publishes the eval app next to this site. It is a plain link, prefixed with `BASE_PATH`. In `npm run dev` it 404s because the app is not part of this project.
+- The page is the V3 prototype from `docs/product/design/preview/landing.html`. Claims for things not built yet (vendor names, read-only access, PII redaction, pinned versions, same input same verdict) stay out; `site.ts` starts with a `NEEDS_OWNER` block listing what was removed or left as a placeholder. The vendor strip renders only if `vendorsWithImporters` is non-empty.
+- "Open the app ↗" points to `/app/`, where the deploy publishes the eval app next to this site. It is a plain link, prefixed with `BASE_PATH`. In `npm run dev` it 404s because the app is not part of this project.
 - The footer "Contact" link opens the repo's GitHub issues.
 - `SITE_URL` in `site.ts` is the public URL used for `metadataBase` (og: tags), `robots.txt` and `sitemap.xml`.
 
