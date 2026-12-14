@@ -1,7 +1,7 @@
 // Evaluations view: page header, run selectors, KPI strip, gate callout, results table.
 // Owner: T1. Registers its own actions at the bottom of the file.
 const runSelect = (index, id) =>
-  `<label class="ev-run">${id === "base" ? "Baseline" : "Candidate"}<select id="${id}">${runs.map((x, k) => opt(index, k, x.name)).join("")}</select></label>`;
+  `<label class="ev-run">${id === "base" ? "Baseline" : "Candidate"}<select id="${esc(id)}">${runs.map((x, k) => opt(index, k, x.name)).join("")}</select></label>`;
 function scoreHeader(r) {
   const tone = r.critical ? "danger" : r.missing || r.correct !== r.count ? "warn" : "ok";
   const evidence =
@@ -30,7 +30,7 @@ function scoreHeader(r) {
   ].join("");
   return `<div class="ev-runs"><div class="actions">${runSelect(base, "base")}${btn(icon("swap"), "swap", "icon-btn", "", 'aria-label="Swap baseline and candidate" title="Swap runs"')}${runSelect(target, "target")}${pill(runs[target].type === "Sample" && runs[base].type === "Sample" ? "Sample runs" : runs[target].type)}</div></div>
  <div class="kpi-grid">${kpis}</div>
- ${callout(tone, `<b>${r.gate}${cat === "All" ? "" : " · " + cat + " slice"}</b> · ${message}${evidence ? " " + btn("Inspect " + esc(evidence.id), "case", "link", "", `data-id="${evidence.id}"`) : ""}`, r.critical ? "alert" : r.correct === r.count && !r.missing ? "check" : "lens", "ev-gate")}`;
+ ${callout(tone, `<b>${esc(r.gate)}${cat === "All" ? "" : " · " + esc(cat) + " slice"}</b> · ${message}${evidence ? " " + btn("Inspect " + esc(evidence.id), "case", "link", "", `data-id="${esc(evidence.id)}"`) : ""}`, r.critical ? "alert" : r.correct === r.count && !r.missing ? "check" : "lens", "ev-gate")}`;
 }
 function home() {
   $("#app").innerHTML =
@@ -73,11 +73,11 @@ function resultRows() {
   const { visible, pager } = paginate(data);
   const rows = visible.map(
     (t) =>
-      `<button class="dt__row" data-do="case" data-id="${t.id}">${dtCell("Scenario", `<span class="dt__title">${esc(t.title)}<small><span class="mono">${t.id}</span> · ${t.group}${t.block ? " · Critical" : ""}</small></span>`, "dt__cell--main")}${dtCell("Expected", esc(expected(t)))}${dtCell("Baseline", esc(describe(t.a)))}${dtCell("Candidate", esc(describe(t.b)), !t.after && t.b ? "tone-danger" : "")}${dtCell("Change", badge(t), "dt__cell--status")}<span class="dt__cell dt__more" aria-hidden="true">›</span></button>`,
+      `<button class="dt__row" data-do="case" data-id="${esc(t.id)}">${dtCell("Scenario", `<span class="dt__title">${esc(t.title)}<small><span class="mono">${esc(t.id)}</span> · ${esc(t.group)}${t.block ? " · Critical" : ""}</small></span>`, "dt__cell--main")}${dtCell("Expected", esc(expected(t)))}${dtCell("Baseline", esc(describe(t.a)))}${dtCell("Candidate", esc(describe(t.b)), !t.after && t.b ? "tone-danger" : "")}${dtCell("Change", badge(t), "dt__cell--status")}<span class="dt__cell dt__more" aria-hidden="true">›</span></button>`,
   );
   $("#list").innerHTML =
     (["Regressions", "Critical failures"].includes(filter)
-      ? `<div class="filter-note">Showing ${filter.toLowerCase()} ${btn("Clear filter ×", "clear", "link")}</div>`
+      ? `<div class="filter-note">Showing ${esc(filter.toLowerCase())} ${btn("Clear filter ×", "clear", "link")}</div>`
       : "") +
     dataTable({
       heads: ["Scenario", "Expected", "Baseline", "Candidate", "Change", ""],
