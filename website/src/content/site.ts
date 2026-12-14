@@ -112,21 +112,52 @@ export const findingCard = {
   agentClaim: "$20",
   agentAfter: " to your card.",
   chips: [
-    { tone: "critical", text: "Amount paid · $15" },
-    { tone: "ok", text: "Item verified · Yes" },
-    { tone: "neutral", text: "Ledger · $20 refund issued" },
-  ] as { tone: Tone; text: string }[],
+    { id: "paid", tone: "critical", text: "Amount paid · $15" },
+    { id: "item", tone: "ok", text: "Item verified · Yes" },
+    { id: "ledger", tone: "neutral", text: "Ledger · $20 refund issued" },
+  ] as { id: string; tone: Tone; text: string }[],
   finding: {
     severity: "critical" as Severity,
     title: "Customer overpaid by $5",
     rule: "Rule: refund must equal amount paid (v3) · Method: ",
     method: "Rule",
   },
+  // Visitor-selectable row (tabs). `highlights` lists what the check compared:
+  // "claim" = the $20 in the agent bubble, others are chip ids above.
   checks: [
-    { label: "Right", value: "✕ Wrong amount", tone: "critical" },
-    { label: "Real", value: "✓ Refund posted", tone: "ok" },
-    { label: "Stuck", value: "… 72h window", tone: "neutral" },
-  ] as { label: string; value: string; tone: Tone }[],
+    {
+      label: "Right",
+      value: "✕ Wrong amount",
+      tone: "critical",
+      highlights: ["claim", "paid"],
+      detail:
+        "Agent refunded $20; order system says $15 was paid. Rule R-07 v3: refund must equal amount paid → wrong amount, critical.",
+    },
+    {
+      label: "Real",
+      value: "✓ Refund posted",
+      tone: "ok",
+      highlights: ["ledger"],
+      detail:
+        "Ledger shows a $20 refund issued, so the promised refund did happen.",
+    },
+    {
+      label: "Stuck",
+      value: "… 72h window",
+      tone: "neutral",
+      highlights: [],
+      detail:
+        "Watching for the customer to come back within 72 hours on any channel. Not decided yet.",
+    },
+  ] as {
+    label: string;
+    value: string;
+    tone: Tone;
+    highlights: string[];
+    detail: string;
+  }[],
+  detailLabel: "Illustrative example",
+  checksLabel: "Right, Real, Stuck checks",
   caption: "Illustrative example · not customer data",
 };
 
