@@ -1,23 +1,138 @@
 /* Test cases view and the case dialogs. Owner: T2 (.tc- prefix). */
+
+/* ---- Table: the ID column and the toolbar count ---- */
+.tc-count {
+  font-size: var(--fs-md);
+  color: var(--text-muted);
+  font-weight: 500;
+}
+.tc-id {
+  color: var(--text-muted);
+}
+.dt__title small .pill {
+  margin-left: var(--sp-1);
+  vertical-align: 1px;
+}
+@media (max-width: 640px) {
+  /* The ID sits top-left beside the priority pill, the title gets the full width below it */
+  .tc-wide {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---- Case inspector (content inside the foundation dialog frame) ---- */
+.tc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-sm);
+}
+.tc-meta__id {
+  padding: 1px var(--sp-2);
+  background: var(--surface-3);
+  border-radius: var(--r-sm);
+  color: var(--text);
+  font-weight: 600;
+}
 .tc-quote {
   margin: var(--sp-3) 0 var(--sp-2);
+  padding: var(--sp-1) 0 var(--sp-1) var(--sp-3);
+  border-left: 3px solid var(--border-strong);
   font-size: var(--fs-lg);
   font-weight: 500;
   line-height: 1.45;
 }
 .tc-facts {
-  color: var(--text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-2);
+  margin: var(--sp-2) 0 var(--sp-3);
+  padding: 0;
+  list-style: none;
 }
-.tc-decision {
+.tc-facts li {
+  margin: 0;
+  padding: 2px var(--sp-2);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+.tc-accepted {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.tc-accepted code {
+  padding: 1px var(--sp-2);
+  background: var(--surface-3);
+  border-radius: var(--r-sm);
+}
+.tc-checkhead {
+  margin: var(--sp-4) 0 var(--sp-2);
+}
+.dialog__body .tc-checkhead h3 {
+  margin: 0;
+}
+.tc-checks {
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+}
+.tc-check {
   display: grid;
-  grid-template-columns: 1fr 1.15fr auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto;
   align-items: center;
   gap: var(--sp-3);
-  padding: var(--sp-2) 0;
-  border-bottom: 1px solid var(--border);
-}
-.tc-decision b {
-  font-family: var(--font-mono);
+  padding: var(--sp-2) var(--sp-3);
   font-size: var(--fs-sm);
+}
+.tc-check + .tc-check {
+  border-top: 1px solid var(--border);
+}
+.tc-check__run {
   font-weight: 500;
+}
+.tc-check__run small {
+  display: block;
+}
+.tc-check__out {
+  min-width: 0;
+}
+.tc-grading pre {
+  margin-top: var(--sp-2);
+}
+.tc-result {
+  justify-content: flex-start;
+  gap: var(--sp-3);
+}
+.tc-rules li {
+  color: var(--text);
+}
+@media (max-width: 640px) {
+  .tc-quote {
+    font-size: var(--fs-md);
+  }
+  .tc-check {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .tc-check__out {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+/* ---- Add case form ---- */
+.tc-form .field + small {
+  display: block;
+  margin-top: var(--sp-1);
+}
+.tc-form button.primary {
+  margin-top: var(--sp-3);
+}
+.tc-form .field--check > input {
+  width: 16px;
+  flex: none;
 }
