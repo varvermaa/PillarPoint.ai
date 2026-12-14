@@ -64,8 +64,9 @@ node test.mjs
 | --- | --- |
 | `source/cases.js` | Store rules, synthetic cases, accepted actions, demo outputs and labeled replies |
 | `source/core.js` | Graders, input validation, comparison logic, prompt generation and judge metrics |
-| `source/app.js` | Interactions, session state, drills, reports and downloads |
-| `source/template.html`, `source/style.css`, `source/*.svg` | Layout, typography and illustrations |
+| `source/ui/*.js` | Interactions, session state, drills, reports and downloads, one file per view (see [source/ui/README.md](source/ui/README.md)) |
+| `source/styles/*.css` | Design tokens, shell, shared components and per-view styles |
+| `source/template.html`, `source/*.svg` | Page shell and brand mark |
 | `build.mjs` | Packages the app as a single portable web page |
 | `test.mjs` | Regression tests using the built-in Node test runner |
 

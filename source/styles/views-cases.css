@@ -1,0 +1,17 @@
+.quote {
+  font-size: 1.18rem;
+  font-weight: 590;
+  line-height: 1.48;
+  margin: 17px 0 9px;
+}
+.facts {
+  color: var(--soft);
+}
+.decision {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr 72px;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.92rem;
+}

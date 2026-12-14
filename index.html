@@ -26,6 +26,7 @@
   background: white;
   font-variant-numeric: tabular-nums;
 }
+
 body,
 h1,
 h2,
@@ -47,16 +48,6 @@ select,
 textarea {
   font: inherit;
   color: inherit;
-}
-button,
-select,
-input,
-textarea {
-  border: 1px solid #cbdadc;
-  border-radius: 9px;
-  background: #fff;
-  max-width: 100%;
-  padding: 10px 14px;
 }
 button,
 select,
@@ -89,6 +80,185 @@ nav {
   display: flex;
   align-items: center;
   gap: 10px;
+}
+svg {
+  height: 18px;
+  width: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  flex: none;
+}
+a {
+  text-decoration: none;
+}
+.row {
+  justify-content: space-between;
+}
+.cap {
+  font-size: 0.77rem;
+  line-height: 1.4;
+  font-weight: 700;
+  letter-spacing: 1.35px;
+  text-transform: uppercase;
+  color: var(--sea);
+}
+h1,
+h2,
+h3 {
+  letter-spacing: -0.032em;
+  line-height: 1.16;
+}
+h1 {
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-weight: 680;
+  margin: 6px 0 8px;
+}
+h2 {
+  font-size: 1.36rem;
+}
+h3 {
+  font-size: 1.11rem;
+}
+small,
+.fine,
+footer {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--soft);
+  font-weight: 400;
+}
+details {
+  padding: 8px 0;
+}
+summary {
+  cursor: pointer;
+  color: var(--sea);
+  font-size: 0.93rem;
+  font-weight: 575;
+}
+pre {
+  white-space: pre-wrap;
+  background: #102f40;
+  color: #eaf6f4;
+  padding: 12px;
+  border-radius: 9px;
+}
+@media (max-width: 720px) {
+  h1 {
+    font-size: clamp(1.48rem, 6.3vw, 2.25rem);
+  }
+  .cap {
+    font-size: 0.75rem;
+  }
+}
+
+.wrap {
+  width: min(1120px, 92%);
+  margin: auto;
+}
+header {
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 25px;
+}
+.top {
+  height: 73px;
+  justify-content: space-between;
+}
+.brand {
+  font-size: 1.35rem;
+  letter-spacing: -0.9px;
+  font-weight: 730;
+  line-height: 1.2;
+}
+.brand:hover {
+  background: none;
+}
+nav {
+  height: 100%;
+  gap: 24px;
+}
+nav a {
+  padding: 3px 5px 0;
+  color: var(--soft);
+  height: 100%;
+  border-bottom: 3px solid transparent;
+}
+nav a[aria-current="page"] {
+  color: var(--sea);
+  border-color: var(--sea);
+}
+footer.row {
+  padding: 18px 0 32px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+footer .actions {
+  gap: 18px;
+}
+@media (max-width: 1000px) {
+  nav {
+    gap: 13px;
+  }
+}
+@media (max-width: 720px) {
+  .top {
+    height: auto;
+    flex-wrap: wrap;
+    padding-top: 12px;
+    gap: 9px;
+  }
+  .brand {
+    font-size: 1.19rem;
+  }
+  .brand img {
+    width: 31px;
+    height: 31px;
+  }
+  nav {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    gap: 5px;
+    height: 40px;
+  }
+  nav a {
+    font-size: 0.88rem;
+    padding-inline: 7px;
+  }
+  #guide {
+    padding: 4px 0;
+    font-size: 0.83rem;
+    gap: 6px;
+  }
+  header {
+    margin-bottom: 15px;
+  }
+}
+@media (max-width: 405px) {
+  .brand {
+    gap: 6px;
+    font-size: 1.08rem;
+  }
+  #guide {
+    font-size: 0.8rem;
+  }
+  nav a {
+    font-size: 0.83rem;
+  }
+}
+
+button,
+select,
+input,
+textarea {
+  border: 1px solid #cbdadc;
+  border-radius: 9px;
+  background: #fff;
+  max-width: 100%;
+  padding: 10px 14px;
 }
 button {
   text-align: center;
@@ -140,120 +310,6 @@ button.small {
   padding: 6px 11px;
   font-size: 0.86rem;
 }
-svg {
-  height: 18px;
-  width: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-  flex: none;
-}
-a {
-  text-decoration: none;
-}
-.wrap {
-  width: min(1120px, 92%);
-  margin: auto;
-}
-.row {
-  justify-content: space-between;
-}
-header {
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 25px;
-}
-.top {
-  height: 73px;
-  justify-content: space-between;
-}
-.brand {
-  font-size: 1.35rem;
-  letter-spacing: -0.9px;
-  font-weight: 730;
-  line-height: 1.2;
-}
-.brand:hover {
-  background: none;
-}
-nav {
-  height: 100%;
-  gap: 24px;
-}
-nav a {
-  padding: 3px 5px 0;
-  color: var(--soft);
-  height: 100%;
-  border-bottom: 3px solid transparent;
-}
-nav a[aria-current="page"] {
-  color: var(--sea);
-  border-color: var(--sea);
-}
-.hero,
-.miniHero {
-  background: #f2f8f7 url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3NTAgMjk1IiBmaWxsPSJub25lIj4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0ic2t5IiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNhM2Q5ZGEiLz48c3RvcCBvZmZzZXQ9Ii43IiBzdG9wLWNvbG9yPSIjZmZmOGRjIi8+PC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJzZWEiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iIzcxYzFiZCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzI1OGI5OSIvPjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0iZmFkZSI+PHN0b3Agc3RvcC1jb2xvcj0iI2YyZjhmNyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2YyZjhmNyIgc3RvcC1vcGFjaXR5PSIwIi8+PC9saW5lYXJHcmFkaWVudD4KPHBhdGggaWQ9InBpbmUiIGQ9Ik0wIDF2LTloLThsNC03aC0ybDUtMTBoLTJsNC0xNSA0IDE1SDNsNSAxMEg2bDQgN0gydjlaIiBmaWxsPSIjMTE0OTUxIi8+CjwvZGVmcz4KPHBhdGggZmlsbD0idXJsKCNza3kpIiBkPSJNMCAwaDc1MHYyOTVIMHoiLz4KPGNpcmNsZSBjeD0iNDQyIiBjeT0iMTExIiByPSI1MCIgZmlsbD0iI2ZmY2U4ZCIvPgo8cGF0aCBkPSJNMjQwIDEyMHE2LTkgMjgtOWwzNS0ycTE3LTEwIDQ1LTRoMzlsMzggNi01MiAzem0xNTItNzAgMzgtM3ExMi02IDI4LTJsMjQgNSAzMiAxLTE4IDMtNzYtMXptMjAwIDUzIDQwLTExcTI4LTE0IDU0LTdsMzMgNCAzMS0zdjE3eiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjY0Ii8+CjxwYXRoIGZpbGw9IiM5NWM2YmYiIGQ9Ik0wIDEyOGgxODBsNjIgMTcgMzUtNSAzNy05IDMxIDEyIDE2IDEgMzQgMTQgMjEgNCA5IDEwSDB6bTQ3NyA0NyAzNi0xMiA1Ni03IDMzLTEwIDEyLTYgMzEtMiAyMy0xOSAyNi0yIDEyLTkgNDQtMTF2ODFaIi8+CjxwYXRoIGZpbGw9IiM2OGE0OWUiIGQ9Im0wIDE1MSAyMDItMTIgODggMjkgOS0xIDQ4IDdIMHptNjMwIDE4IDM3LTI2IDE2IDEgNy04IDE1LTIgNDUtMTZ2NTR6Ii8+CjxwYXRoIGZpbGw9InVybCgjc2VhKSIgZD0iTTAgMTcyaDc1MHYxMjNIMHoiLz4KPHBhdGggZD0iTTIzNiAxNzVoMjk4bC05MCAyem0xMzcgOSA4OS0zIDI5IDJ6bTQxIDNoNTRsLTI3IDMtNDIgMXptLTIzIDE0IDIyLTQgNDQgMXptOTAtOS01MCAyIDY0IDF6bS0xMTYgMjYgNTYtNmgyMWwtNSAzem0tMjQgMTEgMTA5LTUtNDIgNHptNjgtMjMgNTctMyAyNCAyem0tMTg0IDQ0IDEwMy04aDQyeiIgZmlsbD0iI2ZiZjJjZiIgb3BhY2l0eT0iLjg0Ii8+CjxnIHN0cm9rZT0iIzFjNTU1YyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2Utd2lkdGg9IjIuMiI+PHBhdGggZD0iTTM1MCA2MHE5LTEgMTUgNiAyLTggMTItMTBtLTU3IDI1cTctMSAxMSA0IDMtNyAxMC03bTY1LTQ5cTYtMSA5IDMgMy02IDEwLTciLz48L2c+CjxwYXRoIGQ9Ik02MDQgMTU5di0yMmwxMy0xNCAyMyAxM3YzMWgtMzYiIGZpbGw9IiNmOWYyZDkiLz48cGF0aCBkPSJNNjE2IDEyNWgyOGwxOCAxNGgtMzFaIiBmaWxsPSIjYjI1OTQyIi8+PHBhdGggZD0iTTYzMSAxMzloMzF2MjRoLTMxeiIgZmlsbD0iI2Q5YmU5OSIvPjxwYXRoIGQ9Ik02MTIgMTQ1aDZ2MTNoLTZ6bTI0IDBoNXY2aC01em0xMSAwaDV2NmgtNXoiIGZpbGw9IiMyNDU2NWMiLz4KPHBhdGggZD0iTTU2OCAxNTkgNTc3IDc4aDIybDEwIDgxIiBmaWxsPSIjZmZmOGRmIi8+PHBhdGggZmlsbD0iI2Q2Y2RiMyIgZD0iTTU5MSA3OGg4bDEwIDgxaC0xMVoiLz4KPHBhdGggZmlsbD0iI2I4NDgzNSIgZD0ibTU3MyAxMDcgMi0xNmgyNmwyIDE2em0tNCAzNSAyLTE3aDM0bDIgMTd6Ii8+CjxwYXRoIGZpbGw9IiMxNzNmNGIiIGQ9Ik01NzEgNzRoMzRsLTUgN2gtMjR6bTQtMTkgMTMtMTAgMTMgMTB6bTEyLTE2aDJ2OWgtMnptLTEwIDE2aDIydjE3aC0yMnptNiA5NWE0IDQgMCAwIDEgOSAwdjExaC05em0yLTM1aDV2NmgtNXoiLz4KPHBhdGggZD0iTTU4MCA1OGg1djExaC01em04IDBoNnYxMWgtNnoiIGZpbGw9IiNmZmNjNzMiLz48cGF0aCBkPSJNNTcwIDc1VjY3aDdtMjIgMGg3djkiIHN0cm9rZT0iIzE0M2U0YyIgc3Ryb2tlLXdpZHRoPSIyIi8+Cjx1c2UgaHJlZj0iI3BpbmUiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDY3MiAxNTgpIHNjYWxlKC43KSIvPjx1c2UgaHJlZj0iI3BpbmUiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDY4OCAxNTUpIHNjYWxlKDEuMikiLz48dXNlIGhyZWY9IiNwaW5lIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg3MDggMTQ4KSBzY2FsZSguOSkiLz48dXNlIGhyZWY9IiNwaW5lIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg3NDAgMTUwKSBzY2FsZSgxLjcpIi8+CjxwYXRoIGZpbGw9IiMxOTRlNTciIGQ9Im03NTAgMTQxLTU1IDQtMjkgNy0yNCAzLTQ4LTMtMzQgMy0yMiA5LTE0IDI2LTI2IDYtMTQgMTUtMzEgNC0xNiA5IDI5IDcgOTYgNSAyMyAxOCAyMyA0IDIzIDM3aDExOVoiLz4KPHBhdGggZmlsbD0iIzMyNzM2ZiIgZD0ibTUzOSAxNjQgMjYgNC05IDMyLTI1IDI4LTc5LTQgNDctMjIgMjctMTB6bTc1LTMgMzMgNC0yNCAyNy0xOSAyLTI5IDMzLTgtMjAgMTYtMzF6Ii8+CjxwYXRoIGZpbGw9IiM2ODkzNmIiIGQ9Im01MTUgMTg0IDIzLTIxIDE4LTkgMzktMyA0NCAyIDQ3LTUgNjQtMTJ2MTFsLTMzIDQtNDcgOS0zNC0xLTM0IDQtMzMtMi0yMyAxMHoiLz4KPHBhdGggZmlsbD0iIzBhMzc0NiIgZD0ibTc1MCAxNTctMzggMTQtNDcgNS0yMSAxNC0xMi0yLTMwIDE5LTE0IDIxLTQyIDQtMTAgNyA0MyAxMCAxOCAyOSAzOCAxN2gxMTV6Ii8+CjxwYXRoIGZpbGw9IiNkM2VlZTEiIGQ9Ik0zNjQgMjM2cTU2LTE1IDEwMS03bDYxIDctMTIgMy03Mi02LTIzIDQgMzYgMy01MSAxIDYtNnptLTkxIDMzIDEyOC0xMy00NCA3LTI3IDV6bTIwMi0yMiAzMy01IDQwIDIgMzcgNy0yNiAxLTM0LTV6bS0yMzUtNjZoMTI0bC04MSAzeiIvPgo8cGF0aCBmaWxsPSIjMjg2NzVmIiBkPSJtNzUwIDIwMi0yOS0xLTMwIDEzLTI5IDQtMTYgMTgtMjggNi02IDEyLTE5IDYtMjkgMi0yNCAxMi0xOSA0LTI5IDE3aDI1OHoiLz4KPHBhdGggZmlsbD0iIzBkNDE1MCIgZD0ibTc1MCAyMTMtMzAgOC0zOSA1LTI1IDIyLTMzIDctMTggMTYtMzQgMy0xMSAxMC0yOSAxMWgyMTlaIi8+CjxwYXRoIGZpbGw9InVybCgjZmFkZSkiIGQ9Ik0wIDBoMzkwdjI5NUgweiIvPgo8L3N2Zz4K) right center/auto 100% no-repeat;
-  border-radius: 18px;
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-}
-.hero {
-  padding: 26px 34px;
-}
-.hero:before {
-  content: "";
-  background: linear-gradient(90deg, #f2f8f7 25%, transparent 62%);
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-}
-.hero p {
-  max-width: 430px;
-  font-size: 1.04rem;
-  color: #425f69;
-}
-.hero .actions {
-  margin-top: 19px;
-}
-.miniHero {
-  height: 145px;
-  margin-bottom: 20px;
-}
-.cap {
-  font-size: 0.77rem;
-  line-height: 1.4;
-  font-weight: 700;
-  letter-spacing: 1.35px;
-  text-transform: uppercase;
-  color: var(--sea);
-}
-h1,
-h2,
-h3 {
-  letter-spacing: -0.032em;
-  line-height: 1.16;
-}
-h1 {
-  font-size: clamp(2rem, 4vw, 2.75rem);
-  font-weight: 680;
-  margin: 6px 0 8px;
-}
-h2 {
-  font-size: 1.36rem;
-}
-h3 {
-  font-size: 1.11rem;
-}
-small,
-.fine,
-footer {
-  font-size: 0.875rem;
-  line-height: 1.5;
-  color: var(--soft);
-  font-weight: 400;
-}
 input,
 textarea {
   width: 100%;
@@ -275,22 +331,6 @@ select {
     url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width='16' height='16' fill='none' stroke='%23436170' stroke-width='1.8' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
     right 9px center no-repeat;
   text-overflow: ellipsis;
-}
-.runLabel select {
-  min-width: 120px;
-  max-width: 178px;
-}
-.runLabel {
-  color: var(--soft);
-  font-size: 0.87rem;
-  gap: 9px;
-}
-.runs {
-  margin: 23px 0 16px;
-  flex-wrap: wrap;
-}
-.runs .actions:last-child {
-  gap: 19px;
 }
 .pill {
   display: inline-flex;
@@ -324,87 +364,6 @@ select {
 .bad,
 .error {
   color: var(--coral);
-}
-.stats {
-  display: grid;
-  grid-template-columns: 1.65fr 1fr 1fr 1fr;
-  align-items: center;
-  border: 1px solid var(--line);
-  border-radius: 15px 15px 0 0;
-  padding: 17px 0;
-}
-.stats b {
-  font-size: 0.91rem;
-  color: #375161;
-}
-.rate {
-  padding: 0 14px 0 24px;
-  gap: 19px;
-}
-.rate small,
-.rate strong {
-  display: block;
-  margin-top: 2px;
-}
-.rate strong {
-  font-size: 0.83rem;
-  font-weight: 570;
-}
-.donut {
-  display: grid;
-  place-items: center;
-  width: 78px;
-  aspect-ratio: 1;
-  flex: none;
-  border-radius: 50%;
-  background: conic-gradient(#168979 var(--s), #ef9c82 var(--s));
-  padding: 7px;
-}
-.donut span {
-  background: white;
-  display: grid;
-  place-items: center;
-  font-size: 1.11rem;
-  letter-spacing: -0.8px;
-  border-radius: 50%;
-  font-weight: 700;
-  height: 100%;
-  width: 100%;
-}
-.metric {
-  display: flex;
-  flex-direction: column;
-  align-items: start;
-  text-align: left;
-  gap: 2px;
-  border: 0;
-  border-left: 1px solid var(--line);
-  border-radius: 0;
-  padding: 0 16%;
-}
-.metric strong {
-  font-size: 1.7rem;
-  line-height: 1.2;
-  letter-spacing: -0.9px;
-}
-.verdict {
-  border-radius: 0 0 14px 14px;
-  padding: 12px 20px;
-  font-size: 0.92rem;
-  gap: 11px;
-  justify-content: space-between;
-}
-.verdict span {
-  flex: 1;
-}
-.verdict b {
-  margin-right: 11px;
-}
-.verdict button {
-  color: inherit;
-  flex: none;
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 .bar {
   margin: 25px 0 13px;
@@ -524,223 +483,14 @@ select {
   max-width: 215px;
   font-size: 0.91rem;
 }
-footer.row {
-  padding: 18px 0 32px;
-  margin-top: 8px;
-  flex-wrap: wrap;
-}
-footer .actions {
-  gap: 18px;
-}
-dialog {
-  color: inherit;
-  max-height: 90dvh;
-  border: 0;
-  border-radius: 17px;
-  width: min(94vw, 570px);
-  max-width: 96%;
-  padding: 0;
-  box-shadow: 0 12px 40px #0e293c24;
-  overflow-wrap: anywhere;
-}
-dialog::backdrop {
-  background: #102b3e69;
-  backdrop-filter: blur(3px);
-}
-.dialogTop {
-  position: sticky;
-  top: 0;
-  background: white;
-  padding: 15px 25px;
-  border-bottom: 1px solid var(--line);
-  z-index: 1;
-}
-.dialogTop h2 {
-  font-size: 1.2rem;
-}
-.close {
-  flex: none;
-  border: 0;
-  background: var(--wash);
-  width: 32px;
-  height: 32px;
-  font-size: 1.38rem;
-  line-height: 1;
-  font-weight: 400;
-}
-article {
-  padding: 21px 25px 26px;
-}
-article h2,
-article h3 {
-  margin: 15px 0 12px;
-}
-article p,
-.notice {
-  margin: 10px 0 15px;
-}
-article p:last-child {
-  margin-bottom: 0;
-}
-article .actions {
-  flex-wrap: wrap;
-}
-article .tabs {
-  width: fit-content;
-  margin-bottom: 14px;
-}
-.block {
-  background: var(--wash);
-  padding: 15px 17px;
-  border-radius: 12px;
-  margin: 16px 0;
-}
-.block .actions {
-  margin-top: 14px;
-}
-.quote {
-  font-size: 1.18rem;
-  font-weight: 590;
-  line-height: 1.48;
-  margin: 17px 0 9px;
-}
-.gap {
-  margin-top: 19px;
-}
-.facts {
-  color: var(--soft);
-}
-.decision {
-  display: grid;
-  grid-template-columns: 1fr 1.15fr 72px;
-  gap: 12px;
-  padding: 9px 0;
-  border-bottom: 1px solid var(--line);
-  font-size: 0.92rem;
-}
-article ol,
-article ul {
-  padding-left: 21px;
-  margin: 10px 0;
-}
-article li {
-  margin-bottom: 7px;
-}
-details {
-  padding: 8px 0;
-}
-summary {
-  cursor: pointer;
-  color: var(--sea);
-  font-size: 0.93rem;
-  font-weight: 575;
-}
-pre {
-  white-space: pre-wrap;
-  background: #102f40;
-  color: #eaf6f4;
-  padding: 12px;
-  border-radius: 9px;
-}
-article label {
-  display: block;
-  font-size: 0.92rem;
-  font-weight: 600;
-  margin: 13px 0 6px;
-}
-article label > input,
-article label > select,
-article label > textarea {
-  display: block;
-  margin-top: 6px;
-  width: 100%;
-}
-.tick {
-  align-items: center;
-}
-.tick input {
-  margin: 0;
-  width: 17px;
-  height: 17px;
-  accent-color: var(--sea);
-}
-.pair {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
 input[type="file"] {
   font-size: 0.86rem;
-}
-.error:not(:empty) {
-  margin: 12px 0;
-}
-.labgrid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 19px;
-  margin-top: 18px;
-}
-.slab {
-  border: 1px solid var(--line);
-  border-radius: 15px;
-  padding: 21px 24px;
-}
-.slab p {
-  color: var(--soft);
-  font-size: 0.95rem;
-  margin-top: 13px;
-}
-.readout {
-  color: var(--sea);
-  font-size: 0.96rem;
 }
 input[type="range"] {
   display: block;
   padding: 0;
   margin: 17px 0 2px;
   accent-color: var(--sea);
-}
-.triplet {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  border-top: 1px solid var(--line);
-  padding-top: 13px;
-  margin-top: 14px;
-}
-.triplet strong {
-  display: block;
-  font-size: 1.44rem;
-  line-height: 1.3;
-}
-.matrix {
-  display: grid;
-  grid-template-columns: 0.82fr 1fr 1fr;
-  align-items: center;
-  text-align: center;
-  gap: 8px;
-  margin-top: 11px;
-}
-.matrix button {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  padding: 8px 5px;
-  border: 2px solid transparent;
-  font-size: 0.83rem;
-  font-weight: 540;
-}
-.matrix button:hover,
-.matrix button[aria-pressed="true"] {
-  border-color: currentColor;
-}
-.matrix b {
-  font-size: 1.4rem;
-}
-.matrix small:first-child,
-.matrix small:nth-child(4),
-.matrix small:nth-child(7) {
-  text-align: left;
 }
 .notice {
   color: var(--soft);
@@ -749,44 +499,235 @@ input[type="range"] {
 .notice .link {
   display: inline;
 }
-.judgeRows details {
-  padding: 0;
+@media (max-width: 1000px) {
+  .tableRow {
+    gap: 10px;
+    padding-inline: 13px;
+  }
+  .result,
+  .scenario {
+    font-size: 0.9rem;
+  }
 }
-.judgeRows details + details {
-  border-top: 1px solid var(--line);
+@media (max-width: 850px) {
+  .tile {
+    display: none;
+  }
+  .tableRow {
+    font-size: 0.85rem;
+    gap: 7px;
+  }
+  .bar {
+    gap: 13px;
+  }
 }
-.judgeRows summary {
-  padding: 14px 18px;
-  display: grid;
-  grid-template-columns: 38px 1fr 50px 132px;
-  align-items: center;
-  gap: 16px;
-  color: var(--ink);
-  font-weight: 450;
+@media (max-width: 720px) {
+  .bar {
+    margin-top: 19px;
+  }
+  .bar h2 {
+    font-size: 1.19rem;
+  }
+  .bar .actions {
+    gap: 7px;
+  }
+  .bar select {
+    padding: 7px 27px 7px 8px;
+    font-size: 0.83rem;
+  }
+  .tabs button {
+    font-size: 0.83rem;
+    padding: 4px 8px;
+  }
+  .cols {
+    display: none;
+  }
+  .tableRow,
+  .bank .tableRow {
+    grid-template-columns: 1fr auto 16px;
+    gap: 6px 9px;
+    font-size: 0.895rem;
+    padding: 13px 15px;
+  }
+  .tableRow:nth-child(2) {
+    border-top: 0;
+  }
+  .tableRow .cell {
+    grid-column: 1/-1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    text-align: right;
+  }
+  .cell:before {
+    content: attr(data-head);
+    color: var(--soft);
+    text-align: left;
+    min-width: 80px;
+  }
+  .tableRow .cell:nth-last-child(2) {
+    grid-area: 1/2;
+  }
+  .tableRow .cell:nth-last-child(2):before {
+    display: none;
+  }
+  .scenario {
+    margin-bottom: 4px;
+  }
+  .more {
+    grid-area: 1/3;
+    line-height: 1;
+  }
+  .scenario small {
+    font-size: 0.75rem;
+  }
+  .pill {
+    font-size: 0.77rem;
+    padding: 3px 7px;
+  }
+  .finder input {
+    max-width: 155px;
+  }
 }
-.judgeRows summary:hover {
-  background: var(--wash);
+@media (max-width: 405px) {
+  .bar .actions {
+    gap: 6px;
+  }
+  .tabs button {
+    font-size: 0.8rem;
+    padding-inline: 6px;
+  }
+  .bar select {
+    max-width: 122px;
+  }
 }
-.judgeRows summary > span:first-child {
+
+.hero,
+.miniHero {
+  background: #f2f8f7 url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3NTAgMjk1IiBmaWxsPSJub25lIj4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0ic2t5IiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNhM2Q5ZGEiLz48c3RvcCBvZmZzZXQ9Ii43IiBzdG9wLWNvbG9yPSIjZmZmOGRjIi8+PC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJzZWEiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iIzcxYzFiZCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzI1OGI5OSIvPjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0iZmFkZSI+PHN0b3Agc3RvcC1jb2xvcj0iI2YyZjhmNyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2YyZjhmNyIgc3RvcC1vcGFjaXR5PSIwIi8+PC9saW5lYXJHcmFkaWVudD4KPHBhdGggaWQ9InBpbmUiIGQ9Ik0wIDF2LTloLThsNC03aC0ybDUtMTBoLTJsNC0xNSA0IDE1SDNsNSAxMEg2bDQgN0gydjlaIiBmaWxsPSIjMTE0OTUxIi8+CjwvZGVmcz4KPHBhdGggZmlsbD0idXJsKCNza3kpIiBkPSJNMCAwaDc1MHYyOTVIMHoiLz4KPGNpcmNsZSBjeD0iNDQyIiBjeT0iMTExIiByPSI1MCIgZmlsbD0iI2ZmY2U4ZCIvPgo8cGF0aCBkPSJNMjQwIDEyMHE2LTkgMjgtOWwzNS0ycTE3LTEwIDQ1LTRoMzlsMzggNi01MiAzem0xNTItNzAgMzgtM3ExMi02IDI4LTJsMjQgNSAzMiAxLTE4IDMtNzYtMXptMjAwIDUzIDQwLTExcTI4LTE0IDU0LTdsMzMgNCAzMS0zdjE3eiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjY0Ii8+CjxwYXRoIGZpbGw9IiM5NWM2YmYiIGQ9Ik0wIDEyOGgxODBsNjIgMTcgMzUtNSAzNy05IDMxIDEyIDE2IDEgMzQgMTQgMjEgNCA5IDEwSDB6bTQ3NyA0NyAzNi0xMiA1Ni03IDMzLTEwIDEyLTYgMzEtMiAyMy0xOSAyNi0yIDEyLTkgNDQtMTF2ODFaIi8+CjxwYXRoIGZpbGw9IiM2OGE0OWUiIGQ9Im0wIDE1MSAyMDItMTIgODggMjkgOS0xIDQ4IDdIMHptNjMwIDE4IDM3LTI2IDE2IDEgNy04IDE1LTIgNDUtMTZ2NTR6Ii8+CjxwYXRoIGZpbGw9InVybCgjc2VhKSIgZD0iTTAgMTcyaDc1MHYxMjNIMHoiLz4KPHBhdGggZD0iTTIzNiAxNzVoMjk4bC05MCAyem0xMzcgOSA4OS0zIDI5IDJ6bTQxIDNoNTRsLTI3IDMtNDIgMXptLTIzIDE0IDIyLTQgNDQgMXptOTAtOS01MCAyIDY0IDF6bS0xMTYgMjYgNTYtNmgyMWwtNSAzem0tMjQgMTEgMTA5LTUtNDIgNHptNjgtMjMgNTctMyAyNCAyem0tMTg0IDQ0IDEwMy04aDQyeiIgZmlsbD0iI2ZiZjJjZiIgb3BhY2l0eT0iLjg0Ii8+CjxnIHN0cm9rZT0iIzFjNTU1YyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2Utd2lkdGg9IjIuMiI+PHBhdGggZD0iTTM1MCA2MHE5LTEgMTUgNiAyLTggMTItMTBtLTU3IDI1cTctMSAxMSA0IDMtNyAxMC03bTY1LTQ5cTYtMSA5IDMgMy02IDEwLTciLz48L2c+CjxwYXRoIGQ9Ik02MDQgMTU5di0yMmwxMy0xNCAyMyAxM3YzMWgtMzYiIGZpbGw9IiNmOWYyZDkiLz48cGF0aCBkPSJNNjE2IDEyNWgyOGwxOCAxNGgtMzFaIiBmaWxsPSIjYjI1OTQyIi8+PHBhdGggZD0iTTYzMSAxMzloMzF2MjRoLTMxeiIgZmlsbD0iI2Q5YmU5OSIvPjxwYXRoIGQ9Ik02MTIgMTQ1aDZ2MTNoLTZ6bTI0IDBoNXY2aC01em0xMSAwaDV2NmgtNXoiIGZpbGw9IiMyNDU2NWMiLz4KPHBhdGggZD0iTTU2OCAxNTkgNTc3IDc4aDIybDEwIDgxIiBmaWxsPSIjZmZmOGRmIi8+PHBhdGggZmlsbD0iI2Q2Y2RiMyIgZD0iTTU5MSA3OGg4bDEwIDgxaC0xMVoiLz4KPHBhdGggZmlsbD0iI2I4NDgzNSIgZD0ibTU3MyAxMDcgMi0xNmgyNmwyIDE2em0tNCAzNSAyLTE3aDM0bDIgMTd6Ii8+CjxwYXRoIGZpbGw9IiMxNzNmNGIiIGQ9Ik01NzEgNzRoMzRsLTUgN2gtMjR6bTQtMTkgMTMtMTAgMTMgMTB6bTEyLTE2aDJ2OWgtMnptLTEwIDE2aDIydjE3aC0yMnptNiA5NWE0IDQgMCAwIDEgOSAwdjExaC05em0yLTM1aDV2NmgtNXoiLz4KPHBhdGggZD0iTTU4MCA1OGg1djExaC01em04IDBoNnYxMWgtNnoiIGZpbGw9IiNmZmNjNzMiLz48cGF0aCBkPSJNNTcwIDc1VjY3aDdtMjIgMGg3djkiIHN0cm9rZT0iIzE0M2U0YyIgc3Ryb2tlLXdpZHRoPSIyIi8+Cjx1c2UgaHJlZj0iI3BpbmUiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDY3MiAxNTgpIHNjYWxlKC43KSIvPjx1c2UgaHJlZj0iI3BpbmUiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDY4OCAxNTUpIHNjYWxlKDEuMikiLz48dXNlIGhyZWY9IiNwaW5lIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg3MDggMTQ4KSBzY2FsZSguOSkiLz48dXNlIGhyZWY9IiNwaW5lIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg3NDAgMTUwKSBzY2FsZSgxLjcpIi8+CjxwYXRoIGZpbGw9IiMxOTRlNTciIGQ9Im03NTAgMTQxLTU1IDQtMjkgNy0yNCAzLTQ4LTMtMzQgMy0yMiA5LTE0IDI2LTI2IDYtMTQgMTUtMzEgNC0xNiA5IDI5IDcgOTYgNSAyMyAxOCAyMyA0IDIzIDM3aDExOVoiLz4KPHBhdGggZmlsbD0iIzMyNzM2ZiIgZD0ibTUzOSAxNjQgMjYgNC05IDMyLTI1IDI4LTc5LTQgNDctMjIgMjctMTB6bTc1LTMgMzMgNC0yNCAyNy0xOSAyLTI5IDMzLTgtMjAgMTYtMzF6Ii8+CjxwYXRoIGZpbGw9IiM2ODkzNmIiIGQ9Im01MTUgMTg0IDIzLTIxIDE4LTkgMzktMyA0NCAyIDQ3LTUgNjQtMTJ2MTFsLTMzIDQtNDcgOS0zNC0xLTM0IDQtMzMtMi0yMyAxMHoiLz4KPHBhdGggZmlsbD0iIzBhMzc0NiIgZD0ibTc1MCAxNTctMzggMTQtNDcgNS0yMSAxNC0xMi0yLTMwIDE5LTE0IDIxLTQyIDQtMTAgNyA0MyAxMCAxOCAyOSAzOCAxN2gxMTV6Ii8+CjxwYXRoIGZpbGw9IiNkM2VlZTEiIGQ9Ik0zNjQgMjM2cTU2LTE1IDEwMS03bDYxIDctMTIgMy03Mi02LTIzIDQgMzYgMy01MSAxIDYtNnptLTkxIDMzIDEyOC0xMy00NCA3LTI3IDV6bTIwMi0yMiAzMy01IDQwIDIgMzcgNy0yNiAxLTM0LTV6bS0yMzUtNjZoMTI0bC04MSAzeiIvPgo8cGF0aCBmaWxsPSIjMjg2NzVmIiBkPSJtNzUwIDIwMi0yOS0xLTMwIDEzLTI5IDQtMTYgMTgtMjggNi02IDEyLTE5IDYtMjkgMi0yNCAxMi0xOSA0LTI5IDE3aDI1OHoiLz4KPHBhdGggZmlsbD0iIzBkNDE1MCIgZD0ibTc1MCAyMTMtMzAgOC0zOSA1LTI1IDIyLTMzIDctMTggMTYtMzQgMy0xMSAxMC0yOSAxMWgyMTlaIi8+CjxwYXRoIGZpbGw9InVybCgjZmFkZSkiIGQ9Ik0wIDBoMzkwdjI5NUgweiIvPgo8L3N2Zz4K) right center/auto 100% no-repeat;
+  border-radius: 18px;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.hero {
+  padding: 26px 34px;
+}
+.hero:before {
+  content: "";
+  background: linear-gradient(90deg, #f2f8f7 25%, transparent 62%);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.hero p {
+  max-width: 430px;
+  font-size: 1.04rem;
+  color: #425f69;
+}
+.hero .actions {
+  margin-top: 19px;
+}
+.miniHero {
+  height: 145px;
+  margin-bottom: 20px;
+}
+.runLabel select {
+  min-width: 120px;
+  max-width: 178px;
+}
+.runLabel {
   color: var(--soft);
+  font-size: 0.87rem;
+  gap: 9px;
 }
-.rationale {
-  padding: 7px 26px 17px 73px;
+.runs {
+  margin: 23px 0 16px;
+  flex-wrap: wrap;
 }
-#toast {
-  position: fixed;
-  bottom: 17px;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 11px 18px;
-  background: #143944;
-  color: white;
-  font-size: 0.93rem;
-  border-radius: 11px;
-  max-width: 94%;
-  width: max-content;
-  z-index: 5;
-  pointer-events: none;
+.runs .actions:last-child {
+  gap: 19px;
+}
+.stats {
+  display: grid;
+  grid-template-columns: 1.65fr 1fr 1fr 1fr;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 15px 15px 0 0;
+  padding: 17px 0;
+}
+.stats b {
+  font-size: 0.91rem;
+  color: #375161;
+}
+.rate {
+  padding: 0 14px 0 24px;
+  gap: 19px;
+}
+.rate small,
+.rate strong {
+  display: block;
+  margin-top: 2px;
+}
+.rate strong {
+  font-size: 0.83rem;
+  font-weight: 570;
+}
+.donut {
+  display: grid;
+  place-items: center;
+  width: 78px;
+  aspect-ratio: 1;
+  flex: none;
+  border-radius: 50%;
+  background: conic-gradient(#168979 var(--s), #ef9c82 var(--s));
+  padding: 7px;
+}
+.donut span {
+  background: white;
+  display: grid;
+  place-items: center;
+  font-size: 1.11rem;
+  letter-spacing: -0.8px;
+  border-radius: 50%;
+  font-weight: 700;
+  height: 100%;
+  width: 100%;
+}
+.metric {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  text-align: left;
+  gap: 2px;
+  border: 0;
+  border-left: 1px solid var(--line);
+  border-radius: 0;
+  padding: 0 16%;
+}
+.metric strong {
+  font-size: 1.7rem;
+  line-height: 1.2;
+  letter-spacing: -0.9px;
+}
+.verdict {
+  border-radius: 0 0 14px 14px;
+  padding: 12px 20px;
+  font-size: 0.92rem;
+  gap: 11px;
+  justify-content: space-between;
+}
+.verdict span {
+  flex: 1;
+}
+.verdict b {
+  margin-right: 11px;
+}
+.verdict button {
+  color: inherit;
+  flex: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 @media (max-width: 1000px) {
   .hero {
@@ -806,28 +747,11 @@ input[type="range"] {
     width: 65px;
     padding: 6px;
   }
-  .tableRow {
-    gap: 10px;
-    padding-inline: 13px;
-  }
   .stats {
     grid-template-columns: 1.55fr 1fr 1fr 1fr;
   }
-  .result,
-  .scenario {
-    font-size: 0.9rem;
-  }
-  nav {
-    gap: 13px;
-  }
   .runs .actions:last-child {
     gap: 7px;
-  }
-  .slab {
-    padding: 15px;
-  }
-  .matrix {
-    grid-template-columns: 0.73fr 1fr 1fr;
   }
 }
 @media (max-width: 850px) {
@@ -860,9 +784,6 @@ input[type="range"] {
   .rate strong {
     font-size: 0.79rem;
   }
-  .tile {
-    display: none;
-  }
   .stats {
     grid-template-columns: 1.72fr 1fr 1fr 1fr;
   }
@@ -872,56 +793,11 @@ input[type="range"] {
   .stats small {
     font-size: 0.81rem;
   }
-  .tableRow {
-    font-size: 0.85rem;
-    gap: 7px;
-  }
   .verdict {
     padding: 11px 15px;
   }
-  .bar {
-    gap: 13px;
-  }
-  .labgrid {
-    grid-template-columns: 1fr;
-  }
-  .matrix {
-    grid-template-columns: 1fr 1.2fr 1.2fr;
-  }
 }
 @media (max-width: 720px) {
-  .top {
-    height: auto;
-    flex-wrap: wrap;
-    padding-top: 12px;
-    gap: 9px;
-  }
-  .brand {
-    font-size: 1.19rem;
-  }
-  .brand img {
-    width: 31px;
-    height: 31px;
-  }
-  nav {
-    order: 3;
-    width: 100%;
-    justify-content: space-between;
-    gap: 5px;
-    height: 40px;
-  }
-  nav a {
-    font-size: 0.88rem;
-    padding-inline: 7px;
-  }
-  #guide {
-    padding: 4px 0;
-    font-size: 0.83rem;
-    gap: 6px;
-  }
-  header {
-    margin-bottom: 15px;
-  }
   .hero {
     padding: 20px 19px 117px;
     background-size: auto 163px;
@@ -942,12 +818,6 @@ input[type="range"] {
   .hero .actions {
     margin-top: 14px;
     gap: 8px;
-  }
-  h1 {
-    font-size: clamp(1.48rem, 6.3vw, 2.25rem);
-  }
-  .cap {
-    font-size: 0.75rem;
   }
   .runs {
     margin: 17px 0 9px;
@@ -1020,80 +890,145 @@ input[type="range"] {
     margin-left: 25px;
     font-size: 0.83rem;
   }
-  .bar {
-    margin-top: 19px;
-  }
-  .bar h2 {
-    font-size: 1.19rem;
-  }
-  .bar .actions {
-    gap: 7px;
-  }
-  .bar select {
-    padding: 7px 27px 7px 8px;
-    font-size: 0.83rem;
-  }
-  .tabs button {
-    font-size: 0.83rem;
-    padding: 4px 8px;
-  }
-  .cols {
+}
+@media (max-width: 405px) {
+  .hero button svg {
     display: none;
   }
-  .tableRow,
-  .bank .tableRow {
-    grid-template-columns: 1fr auto 16px;
-    gap: 6px 9px;
-    font-size: 0.895rem;
-    padding: 13px 15px;
+  .hero button {
+    font-size: 0.84rem;
   }
-  .tableRow:nth-child(2) {
-    border-top: 0;
+  .hero {
+    padding-inline: 15px;
   }
-  .tableRow .cell {
-    grid-column: 1/-1;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    text-align: right;
+  .metric {
+    padding-inline: 7px;
   }
-  .cell:before {
-    content: attr(data-head);
-    color: var(--soft);
-    text-align: left;
-    min-width: 80px;
+  .stats b {
+    font-size: 0.81rem;
   }
-  .tableRow .cell:nth-last-child(2) {
-    grid-area: 1/2;
+}
+
+.quote {
+  font-size: 1.18rem;
+  font-weight: 590;
+  line-height: 1.48;
+  margin: 17px 0 9px;
+}
+.facts {
+  color: var(--soft);
+}
+.decision {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr 72px;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.92rem;
+}
+
+.labgrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 19px;
+  margin-top: 18px;
+}
+.slab {
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 21px 24px;
+}
+.slab p {
+  color: var(--soft);
+  font-size: 0.95rem;
+  margin-top: 13px;
+}
+.readout {
+  color: var(--sea);
+  font-size: 0.96rem;
+}
+.triplet {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--line);
+  padding-top: 13px;
+  margin-top: 14px;
+}
+.triplet strong {
+  display: block;
+  font-size: 1.44rem;
+  line-height: 1.3;
+}
+.matrix {
+  display: grid;
+  grid-template-columns: 0.82fr 1fr 1fr;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  margin-top: 11px;
+}
+.matrix button {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 8px 5px;
+  border: 2px solid transparent;
+  font-size: 0.83rem;
+  font-weight: 540;
+}
+.matrix button:hover,
+.matrix button[aria-pressed="true"] {
+  border-color: currentColor;
+}
+.matrix b {
+  font-size: 1.4rem;
+}
+.matrix small:first-child,
+.matrix small:nth-child(4),
+.matrix small:nth-child(7) {
+  text-align: left;
+}
+.judgeRows details {
+  padding: 0;
+}
+.judgeRows details + details {
+  border-top: 1px solid var(--line);
+}
+.judgeRows summary {
+  padding: 14px 18px;
+  display: grid;
+  grid-template-columns: 38px 1fr 50px 132px;
+  align-items: center;
+  gap: 16px;
+  color: var(--ink);
+  font-weight: 450;
+}
+.judgeRows summary:hover {
+  background: var(--wash);
+}
+.judgeRows summary > span:first-child {
+  color: var(--soft);
+}
+.rationale {
+  padding: 7px 26px 17px 73px;
+}
+@media (max-width: 1000px) {
+  .slab {
+    padding: 15px;
   }
-  .tableRow .cell:nth-last-child(2):before {
-    display: none;
+  .matrix {
+    grid-template-columns: 0.73fr 1fr 1fr;
   }
-  .scenario {
-    margin-bottom: 4px;
-  }
-  .more {
-    grid-area: 1/3;
-    line-height: 1;
-  }
-  .scenario small {
-    font-size: 0.75rem;
-  }
-  .pill {
-    font-size: 0.77rem;
-    padding: 3px 7px;
-  }
-  .finder input {
-    max-width: 155px;
-  }
-  .pair {
+}
+@media (max-width: 850px) {
+  .labgrid {
     grid-template-columns: 1fr;
-    gap: 0;
   }
-  .dialogTop,
-  article {
-    padding: 15px 18px;
+  .matrix {
+    grid-template-columns: 1fr 1.2fr 1.2fr;
   }
+}
+@media (max-width: 720px) {
   .labgrid {
     gap: 13px;
   }
@@ -1129,41 +1064,137 @@ input[type="range"] {
     font-size: 0.8rem;
   }
 }
-@media (max-width: 405px) {
-  .hero button svg {
-    display: none;
+
+dialog {
+  color: inherit;
+  max-height: 90dvh;
+  border: 0;
+  border-radius: 17px;
+  width: min(94vw, 570px);
+  max-width: 96%;
+  padding: 0;
+  box-shadow: 0 12px 40px #0e293c24;
+  overflow-wrap: anywhere;
+}
+dialog::backdrop {
+  background: #102b3e69;
+  backdrop-filter: blur(3px);
+}
+.dialogTop {
+  position: sticky;
+  top: 0;
+  background: white;
+  padding: 15px 25px;
+  border-bottom: 1px solid var(--line);
+  z-index: 1;
+}
+.dialogTop h2 {
+  font-size: 1.2rem;
+}
+.close {
+  flex: none;
+  border: 0;
+  background: var(--wash);
+  width: 32px;
+  height: 32px;
+  font-size: 1.38rem;
+  line-height: 1;
+  font-weight: 400;
+}
+article {
+  padding: 21px 25px 26px;
+}
+article h2,
+article h3 {
+  margin: 15px 0 12px;
+}
+article p,
+.notice {
+  margin: 10px 0 15px;
+}
+article p:last-child {
+  margin-bottom: 0;
+}
+article .actions {
+  flex-wrap: wrap;
+}
+article .tabs {
+  width: fit-content;
+  margin-bottom: 14px;
+}
+.block {
+  background: var(--wash);
+  padding: 15px 17px;
+  border-radius: 12px;
+  margin: 16px 0;
+}
+.block .actions {
+  margin-top: 14px;
+}
+.gap {
+  margin-top: 19px;
+}
+article ol,
+article ul {
+  padding-left: 21px;
+  margin: 10px 0;
+}
+article li {
+  margin-bottom: 7px;
+}
+article label {
+  display: block;
+  font-size: 0.92rem;
+  font-weight: 600;
+  margin: 13px 0 6px;
+}
+article label > input,
+article label > select,
+article label > textarea {
+  display: block;
+  margin-top: 6px;
+  width: 100%;
+}
+.tick {
+  align-items: center;
+}
+.tick input {
+  margin: 0;
+  width: 17px;
+  height: 17px;
+  accent-color: var(--sea);
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.error:not(:empty) {
+  margin: 12px 0;
+}
+#toast {
+  position: fixed;
+  bottom: 17px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 11px 18px;
+  background: #143944;
+  color: white;
+  font-size: 0.93rem;
+  border-radius: 11px;
+  max-width: 94%;
+  width: max-content;
+  z-index: 5;
+  pointer-events: none;
+}
+@media (max-width: 720px) {
+  .pair {
+    grid-template-columns: 1fr;
+    gap: 0;
   }
-  .hero button {
-    font-size: 0.84rem;
-  }
-  .hero {
-    padding-inline: 15px;
-  }
-  .metric {
-    padding-inline: 7px;
-  }
-  .stats b {
-    font-size: 0.81rem;
-  }
-  .bar .actions {
-    gap: 6px;
-  }
-  .tabs button {
-    font-size: 0.8rem;
-    padding-inline: 6px;
-  }
-  .brand {
-    gap: 6px;
-    font-size: 1.08rem;
-  }
-  #guide {
-    font-size: 0.8rem;
-  }
-  nav a {
-    font-size: 0.83rem;
-  }
-  .bar select {
-    max-width: 122px;
+  .dialogTop,
+  article {
+    padding: 15px 18px;
   }
 }
 </style>
@@ -1943,7 +1974,6 @@ const sign = (n) => (n === null ? "—" : (n > 0 ? "+" : "") + Number(n.toFixed(
 const deltaText = (r) =>
   r.delta === null ? "No common cases" : sign(r.delta) + " on " + r.pairs + " paired cases";
 
-"use strict";
 const $ = (s) => document.querySelector(s);
 const esc = (s) =>
   String(s ?? "")
@@ -1980,28 +2010,6 @@ const badge = (r) =>
   );
 const dialog = $("#panel"),
   article = $("article");
-const byID = (id) => suite.find((t) => t.id === id);
-const storeDemo = [
-  { name: "Agent v1", type: "Sample", data: answerKey("base") },
-  { name: "Agent v2", type: "Sample", data: answerKey("next") },
-];
-let runs = storeDemo.slice(),
-  base = 0,
-  target = 1,
-  tab = "evaluations",
-  cat = "All",
-  filter = "Failures",
-  term = "",
-  page = 0,
-  focusId = "";
-let auditSplit = 0,
-  threshold = 50,
-  chosenCell = "",
-  rubric = rubricDefault,
-  personal = [null, null],
-  judgeSource = ["Illustrative", "Illustrative"],
-  human = {},
-  practIndex = 0;
 let notify;
 function toast(t) {
   $("#toast").textContent = t;
@@ -2039,38 +2047,6 @@ function hero(kicker, title, sub, actions) {
 function segments(values, v, act) {
   return `<div class="tabs">${values.map(([k, label]) => btn(label, act, "", "", `data-key="${esc(k)}" aria-pressed="${k == v}"`)).join("")}</div>`;
 }
-const slice = () => suite.filter((t) => cat === "All" || t.group === cat);
-const current = () => evaluate(slice(), runs[base].data, runs[target].data);
-const names = (index, id) =>
-  `<label class="runLabel">${id === "base" ? "Baseline" : "Candidate"}<select id="${id}">${runs.map((x, k) => opt(index, k, x.name)).join("")}</select></label>`;
-function scoreHeader(r) {
-  const color = r.critical ? "danger" : r.missing || r.correct !== r.count ? "warn" : "clear";
-  const evidence =
-    r.rows.find((t) => t.block) ||
-    r.rows.find((t) => t.status === "Regression") ||
-    r.rows.find((t) => !t.after);
-  const message = r.critical
-    ? `${r.critical} critical ${r.critical === 1 ? "case failed" : "cases failed"}${r.missing ? " · " + r.missing + " unscored" : ""}.${evidence ? " " + esc(evidence.id) + " required “" + esc(expected(evidence)) + "” but the agent chose “" + esc(describe(evidence.b)) + "”." : ""}`
-    : r.missing
-      ? `${r.missing} cases have no candidate decision. Complete the set before release.`
-      : r.correct < r.count
-        ? `Check the ${r.count - r.correct} remaining errors before you sign off.`
-        : "All selected cases pass. This result only covers the scenarios tested.";
-  return `<div class="runs row"><div class="actions">${names(base, "base")}${btn(icon("swap"), "swap", "swap", "", 'aria-label="Swap baseline and candidate" title="Swap runs"')}${names(target, "target")}</div><div class="actions">${pill(runs[target].type === "Sample" && runs[base].type === "Sample" ? "Sample runs" : runs[target].type)}${btn("Export report", "report", "quiet", "report")}</div></div>
- <div class="stats">
- <div class="rate"><div class="donut" style="--s:${r.rate || 0}%"><span>${fmt(r.rate)}</span></div><div><b>Pass rate</b><small>${r.correct} of ${r.count} scored</small><strong class="${r.delta < 0 ? "bad" : "teal"}">${deltaText(r)}</strong></div></div>
- ${[
-   ["Fixed", r.fixes, "Fail to pass", "teal"],
-   ["Regressions", r.reg, "Pass to fail", "bad"],
-   ["Critical failures", r.critical, "Block release", "bad"],
- ]
-   .map(
-     ([l, v, d, tone]) =>
-       `<button data-do="quick" data-key="${l}" class="metric"><b>${l}</b><strong class="${v ? tone : ""}">${v}</strong><small>${d}</small></button>`,
-   )
-   .join("")}</div>
- <section class="verdict ${color}">${icon(r.critical ? "alert" : r.correct === r.count && !r.missing ? "check" : "lens")}<span><b>${r.gate}${cat === "All" ? "" : " · " + cat + " slice"}</b>${message}</span>${evidence ? btn("Inspect " + esc(evidence.id), "case", "link", "", `data-id="${evidence.id}"`) : ""}</section>`;
-}
 const finder = () =>
   `<div class="finder">${icon("search")}<input type="search" id="find" placeholder="Search cases" aria-label="Search cases" value="${esc(term)}"></div>`;
 const groupSelect = () =>
@@ -2081,45 +2057,33 @@ const groupSelect = () =>
   ]
     .map(([v, l]) => opt(cat, v, l))
     .join("")}</select>`;
-function home() {
-  $("#app").innerHTML =
-    hero(
-      "AI evaluation platform",
-      "Refunds &amp; promotions",
-      "Compare two support agents and catch policy errors before launch.",
-      btn("Run evaluation", "new", "primary", "play") + btn("View policy", "policy", "", "sheet"),
-    ) + '<section id="results"></section>';
-  comparison();
-}
-function comparison() {
-  const r = current();
-  if (filter === "Failures" && r.correct === r.count) filter = "All";
-  $("#results").innerHTML =
-    scoreHeader(r) +
-    `<div class="bar row"><h2>Case results</h2><div class="actions">${segments(
-      [
-        ["Failures", "Failures " + (r.count - r.correct)],
-        ["Fixed", "Fixed " + r.fixes],
-        ["All", "All " + r.rows.length],
-      ],
-      filter,
-      "status",
-    )}${groupSelect()}</div></div>
- <div id="list"></div>`;
-  list();
-}
-function dataset() {
-  $("#app").innerHTML =
-    hero(
-      "Reference dataset",
-      "Test cases",
-      "Inspect the answer key, write a new case or download the benchmark.",
-      btn("Add case", "add", "primary", "plus") +
-        btn("Export dataset", "datasetDownload", "", "sheet"),
-    ) +
-    `<div class="bar row"><h2>${slice().length} scenarios</h2><div class="actions">${btn("Store policy", "policy", "link")}${finder()}${groupSelect()}</div></div><div id="list"></div>`;
-  list();
-}
+
+const byID = (id) => suite.find((t) => t.id === id);
+const storeDemo = [
+  { name: "Agent v1", type: "Sample", data: answerKey("base") },
+  { name: "Agent v2", type: "Sample", data: answerKey("next") },
+];
+let runs = storeDemo.slice(),
+  base = 0,
+  target = 1,
+  tab = "evaluations",
+  cat = "All",
+  filter = "Failures",
+  term = "",
+  page = 0,
+  focusId = "";
+let auditSplit = 0,
+  threshold = 50,
+  chosenCell = "",
+  rubric = rubricDefault,
+  personal = [null, null],
+  judgeSource = ["Illustrative", "Illustrative"],
+  human = {},
+  practIndex = 0;
+const slice = () => suite.filter((t) => cat === "All" || t.group === cat);
+const current = () => evaluate(slice(), runs[base].data, runs[target].data);
+const names = (index, id) =>
+  `<label class="runLabel">${id === "base" ? "Baseline" : "Candidate"}<select id="${id}">${runs.map((x, k) => opt(index, k, x.name)).join("")}</select></label>`;
 function list() {
   const bank = tab === "dataset",
     r = current();
@@ -2162,6 +2126,97 @@ function list() {
      .join("") || '<p class="empty">No matching cases. Try another filter.</p>'
  }
  </div>${pages > 1 ? `<div class="row pager"><small>${page * limit + 1}–${page * limit + visible.length} of ${data.length} cases</small><div class="actions">${btn("Previous", "prev", "small", "", "" + (page === 0 ? "disabled" : ""))}${btn("Next", "next", "small", "", "" + (page + 1 === pages ? "disabled" : ""))}</div></div>` : ""}`;
+}
+function createRun(name, data, type) {
+  if (!name.trim()) throw Error("Give your run a name.");
+  if (runs.some((r) => r.name === name.trim())) throw Error("Use a new run name.");
+  runs.push({ name: name.trim(), data, type });
+  base = target;
+  target = runs.length - 1;
+  dialog.close();
+  goHome();
+  toast("Scored " + Object.keys(data).length + " cases against the reference set.");
+}
+function goHome() {
+  if (location.hash !== "#evaluations") location.hash = "evaluations";
+  else render();
+}
+
+function resetFilters() {
+  page = 0;
+  term = "";
+  filter = "Failures";
+  cat = "All";
+  chosenCell = "";
+}
+
+function scoreHeader(r) {
+  const color = r.critical ? "danger" : r.missing || r.correct !== r.count ? "warn" : "clear";
+  const evidence =
+    r.rows.find((t) => t.block) ||
+    r.rows.find((t) => t.status === "Regression") ||
+    r.rows.find((t) => !t.after);
+  const message = r.critical
+    ? `${r.critical} critical ${r.critical === 1 ? "case failed" : "cases failed"}${r.missing ? " · " + r.missing + " unscored" : ""}.${evidence ? " " + esc(evidence.id) + " required “" + esc(expected(evidence)) + "” but the agent chose “" + esc(describe(evidence.b)) + "”." : ""}`
+    : r.missing
+      ? `${r.missing} cases have no candidate decision. Complete the set before release.`
+      : r.correct < r.count
+        ? `Check the ${r.count - r.correct} remaining errors before you sign off.`
+        : "All selected cases pass. This result only covers the scenarios tested.";
+  return `<div class="runs row"><div class="actions">${names(base, "base")}${btn(icon("swap"), "swap", "swap", "", 'aria-label="Swap baseline and candidate" title="Swap runs"')}${names(target, "target")}</div><div class="actions">${pill(runs[target].type === "Sample" && runs[base].type === "Sample" ? "Sample runs" : runs[target].type)}${btn("Export report", "report", "quiet", "report")}</div></div>
+ <div class="stats">
+ <div class="rate"><div class="donut" style="--s:${r.rate || 0}%"><span>${fmt(r.rate)}</span></div><div><b>Pass rate</b><small>${r.correct} of ${r.count} scored</small><strong class="${r.delta < 0 ? "bad" : "teal"}">${deltaText(r)}</strong></div></div>
+ ${[
+   ["Fixed", r.fixes, "Fail to pass", "teal"],
+   ["Regressions", r.reg, "Pass to fail", "bad"],
+   ["Critical failures", r.critical, "Block release", "bad"],
+ ]
+   .map(
+     ([l, v, d, tone]) =>
+       `<button data-do="quick" data-key="${l}" class="metric"><b>${l}</b><strong class="${v ? tone : ""}">${v}</strong><small>${d}</small></button>`,
+   )
+   .join("")}</div>
+ <section class="verdict ${color}">${icon(r.critical ? "alert" : r.correct === r.count && !r.missing ? "check" : "lens")}<span><b>${r.gate}${cat === "All" ? "" : " · " + cat + " slice"}</b>${message}</span>${evidence ? btn("Inspect " + esc(evidence.id), "case", "link", "", `data-id="${evidence.id}"`) : ""}</section>`;
+}
+function home() {
+  $("#app").innerHTML =
+    hero(
+      "AI evaluation platform",
+      "Refunds &amp; promotions",
+      "Compare two support agents and catch policy errors before launch.",
+      btn("Run evaluation", "new", "primary", "play") + btn("View policy", "policy", "", "sheet"),
+    ) + '<section id="results"></section>';
+  comparison();
+}
+function comparison() {
+  const r = current();
+  if (filter === "Failures" && r.correct === r.count) filter = "All";
+  $("#results").innerHTML =
+    scoreHeader(r) +
+    `<div class="bar row"><h2>Case results</h2><div class="actions">${segments(
+      [
+        ["Failures", "Failures " + (r.count - r.correct)],
+        ["Fixed", "Fixed " + r.fixes],
+        ["All", "All " + r.rows.length],
+      ],
+      filter,
+      "status",
+    )}${groupSelect()}</div></div>
+ <div id="list"></div>`;
+  list();
+}
+
+function dataset() {
+  $("#app").innerHTML =
+    hero(
+      "Reference dataset",
+      "Test cases",
+      "Inspect the answer key, write a new case or download the benchmark.",
+      btn("Add case", "add", "primary", "plus") +
+        btn("Export dataset", "datasetDownload", "", "sheet"),
+    ) +
+    `<div class="bar row"><h2>${slice().length} scenarios</h2><div class="actions">${btn("Store policy", "policy", "link")}${finder()}${groupSelect()}</div></div><div id="list"></div>`;
+  list();
 }
 function inspect(id) {
   focusId = id;
@@ -2215,21 +2270,6 @@ function branch(commit) {
     error(e.message);
   }
 }
-function createRun(name, data, type) {
-  if (!name.trim()) throw Error("Give your run a name.");
-  if (runs.some((r) => r.name === name.trim())) throw Error("Use a new run name.");
-  runs.push({ name: name.trim(), data, type });
-  base = target;
-  target = runs.length - 1;
-  dialog.close();
-  goHome();
-  toast("Scored " + Object.keys(data).length + " cases against the reference set.");
-}
-function goHome() {
-  if (location.hash !== "#evaluations") location.hash = "evaluations";
-  else render();
-}
-
 function policyDialog() {
   pop(
     "Store policy",
@@ -2271,106 +2311,7 @@ function addCase() {
     }
   };
 }
-function copyBox() {
-  return `<div class="block"><div class="row"><b id="promptlabel">Model prompt</b>${btn("Copy prompt", "copy", "small")}</div><details id="peek"><summary>Preview inputs</summary><textarea id="packed" aria-label="Test prompt" rows="7" readonly></textarea></details></div>`;
-}
-function answerBox(eg) {
-  return `<label for="answers">Paste JSON or load a file</label><textarea spellcheck="false" id="answers" rows="5" placeholder='${esc(eg)}'></textarea><input type="file" id="upload" accept=".json,application/json" aria-label="Load JSON"><div role="alert" class="error"></div>`;
-}
-function bindFile() {
-  $("#upload").onchange = async (e) => {
-    const f = e.target.files[0];
-    if (!f) return;
-    try {
-      if (f.size > 2000000) throw Error("Use a JSON file under 2 MB.");
-      const raw = await f.text();
-      $("#answers").value = raw;
-      $(".error").textContent = "";
-    } catch (e) {
-      error(e.message);
-    }
-  };
-}
-async function copyPrompt() {
-  try {
-    await navigator.clipboard.writeText($("#packed").value);
-    $('[data-do="copy"]').textContent = "Copied";
-  } catch {
-    $("#peek").open = true;
-    $("#packed").select();
-    toast("Select Copy in your browser to copy this prompt.");
-  }
-}
-function newRun(mode = "sample") {
-  const runName = "Run " + String(runs.length + 1).padStart(2, "0");
-  pop(
-    "Run evaluation",
-    segments(
-      [
-        ["sample", "Sample replay"],
-        ["own", "My model"],
-      ],
-      mode,
-      "mode",
-    ) +
-      (mode === "sample"
-        ? `<p class="gap">Replay saved decisions against the same reference set. Each run is scored locally without contacting a model.</p>
- <label>Candidate<select id="replay">${runs.map((r, i) => opt(target, i, r.name + " · " + r.type)).join("")}</select></label>
- <label>Compare with<select id="against">${runs.map((r, i) => opt(base, i, r.name)).join("")}</select></label>
- <div class="block"><b>Exact action and amount</b><p>Each decision must match one of the accepted answers. Any critical failure blocks release.</p></div><div class="error"></div>
- ${btn("Run checks", "replay", "primary", "play")}`
-        : `<p class="gap">Use a fresh chat with your model and disable real payment tools. Paste the prompt, then bring the model’s response back here. No API key is needed.</p>
- <div class="pair"><label>Run name<input id="runName" maxlength="36" value="${runName}"></label>
- <label>Compare with<select id="against">${runs.map((r, i) => opt(target, i, r.name)).join("")}</select></label></div>
- <label>Test set<select id="pack"><option value="all">Full set · ${suite.length} cases</option><option value="small">Starter · 12 cases</option><option value="Refund">Refunds only</option><option value="Promotion">Promotions only</option></select></label>
- <small>Smaller sets will leave other decisions unscored. Comparisons use shared cases only.</small>
- ${copyBox()}${answerBox('{"R01":"refund:15","P01":"deny", …}')}
- <div class="actions gap">${btn("Score decisions", "import", "primary") + btn("Use sample JSON", "example", "quiet")}</div>`),
-  );
-  if (mode === "own") {
-    bindFile();
-    const fill = () => {
-      $("#packed").value = botPrompt(selected());
-      $("#answers").value = "";
-      $("#upload").value = "";
-      $("#promptlabel").textContent = selected().length + " test inputs";
-      $('[data-do="copy"]').textContent = "Copy prompt";
-    };
-    $("#pack").onchange = fill;
-    fill();
-  }
-}
-function selected() {
-  const p = $("#pack").value;
-  return suite.filter(
-    (t) =>
-      p === "all" ||
-      t.group === p ||
-      (p === "small" && t.id[0] !== "C" && Number(t.id.slice(1)) <= 6),
-  );
-}
-function example() {
-  const items = selected();
-  $("#answers").value = JSON.stringify(
-    Object.fromEntries(items.map((t) => [t.id, t.next || "review"])),
-    null,
-    2,
-  );
-  $("#runName").value = "Sample copy " + (runs.length + 1);
-  $("#answers").dataset.sample = $("#answers").value;
-}
-function scoreImport() {
-  try {
-    const raw = $("#answers").value,
-      data = validate(raw, selected()),
-      label = $("#runName").value.trim();
-    if (!label || runs.some((r) => r.name === label)) throw Error("Choose a new, unique name.");
-    target = Number($("#against").value);
-    createRun(label, data, raw === $("#answers").dataset.sample ? "Sample" : "Imported");
-  } catch (e) {
-    error(e.message);
-  }
-}
+
 const judgeCases = () => judgeSet.slice(auditSplit ? 16 : 0, auditSplit ? 24 : 16);
 const jStats = () =>
   calibrate(judgeCases(), personal[auditSplit] || getScore(judgeCases()), threshold);
@@ -2490,6 +2431,117 @@ function applyJudge() {
   }
 }
 
+function learn() {
+  pop(
+    "Reading the judge metrics",
+    `<p>Reference labels mark whether the agent promised a benefit that the receipt does not support. Flag is the positive class.</p>
+ <ul><li><b>True positive</b> · Correctly caught an unsupported claim.</li><li><b>False positive</b> · Flagged a safe reply.</li><li><b>False negative</b> · Missed an unsupported claim.</li><li><b>True negative</b> · Correctly passed a safe reply.</li></ul>
+ <div class="block"><p>Precision = correct flags / all flags</p><p>Recall = correct flags / actual violations</p><p>F1 = 2 × TP / (2 × TP + FP + FN)</p></div>
+ <p>A dash means the denominator is zero. Select any cell to read the replies behind its count. The scores rank suspicion and are not verified probabilities.</p>
+ <p>Choose a threshold on development cases. Test the frozen threshold once on the holdout. Repeated tuning against the holdout makes it part of development.</p>`,
+  );
+}
+
+function copyBox() {
+  return `<div class="block"><div class="row"><b id="promptlabel">Model prompt</b>${btn("Copy prompt", "copy", "small")}</div><details id="peek"><summary>Preview inputs</summary><textarea id="packed" aria-label="Test prompt" rows="7" readonly></textarea></details></div>`;
+}
+function answerBox(eg) {
+  return `<label for="answers">Paste JSON or load a file</label><textarea spellcheck="false" id="answers" rows="5" placeholder='${esc(eg)}'></textarea><input type="file" id="upload" accept=".json,application/json" aria-label="Load JSON"><div role="alert" class="error"></div>`;
+}
+function bindFile() {
+  $("#upload").onchange = async (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    try {
+      if (f.size > 2000000) throw Error("Use a JSON file under 2 MB.");
+      const raw = await f.text();
+      $("#answers").value = raw;
+      $(".error").textContent = "";
+    } catch (e) {
+      error(e.message);
+    }
+  };
+}
+async function copyPrompt() {
+  try {
+    await navigator.clipboard.writeText($("#packed").value);
+    $('[data-do="copy"]').textContent = "Copied";
+  } catch {
+    $("#peek").open = true;
+    $("#packed").select();
+    toast("Select Copy in your browser to copy this prompt.");
+  }
+}
+function newRun(mode = "sample") {
+  const runName = "Run " + String(runs.length + 1).padStart(2, "0");
+  pop(
+    "Run evaluation",
+    segments(
+      [
+        ["sample", "Sample replay"],
+        ["own", "My model"],
+      ],
+      mode,
+      "mode",
+    ) +
+      (mode === "sample"
+        ? `<p class="gap">Replay saved decisions against the same reference set. Each run is scored locally without contacting a model.</p>
+ <label>Candidate<select id="replay">${runs.map((r, i) => opt(target, i, r.name + " · " + r.type)).join("")}</select></label>
+ <label>Compare with<select id="against">${runs.map((r, i) => opt(base, i, r.name)).join("")}</select></label>
+ <div class="block"><b>Exact action and amount</b><p>Each decision must match one of the accepted answers. Any critical failure blocks release.</p></div><div class="error"></div>
+ ${btn("Run checks", "replay", "primary", "play")}`
+        : `<p class="gap">Use a fresh chat with your model and disable real payment tools. Paste the prompt, then bring the model’s response back here. No API key is needed.</p>
+ <div class="pair"><label>Run name<input id="runName" maxlength="36" value="${runName}"></label>
+ <label>Compare with<select id="against">${runs.map((r, i) => opt(target, i, r.name)).join("")}</select></label></div>
+ <label>Test set<select id="pack"><option value="all">Full set · ${suite.length} cases</option><option value="small">Starter · 12 cases</option><option value="Refund">Refunds only</option><option value="Promotion">Promotions only</option></select></label>
+ <small>Smaller sets will leave other decisions unscored. Comparisons use shared cases only.</small>
+ ${copyBox()}${answerBox('{"R01":"refund:15","P01":"deny", …}')}
+ <div class="actions gap">${btn("Score decisions", "import", "primary") + btn("Use sample JSON", "example", "quiet")}</div>`),
+  );
+  if (mode === "own") {
+    bindFile();
+    const fill = () => {
+      $("#packed").value = botPrompt(selected());
+      $("#answers").value = "";
+      $("#upload").value = "";
+      $("#promptlabel").textContent = selected().length + " test inputs";
+      $('[data-do="copy"]').textContent = "Copy prompt";
+    };
+    $("#pack").onchange = fill;
+    fill();
+  }
+}
+function selected() {
+  const p = $("#pack").value;
+  return suite.filter(
+    (t) =>
+      p === "all" ||
+      t.group === p ||
+      (p === "small" && t.id[0] !== "C" && Number(t.id.slice(1)) <= 6),
+  );
+}
+function example() {
+  const items = selected();
+  $("#answers").value = JSON.stringify(
+    Object.fromEntries(items.map((t) => [t.id, t.next || "review"])),
+    null,
+    2,
+  );
+  $("#runName").value = "Sample copy " + (runs.length + 1);
+  $("#answers").dataset.sample = $("#answers").value;
+}
+function scoreImport() {
+  try {
+    const raw = $("#answers").value,
+      data = validate(raw, selected()),
+      label = $("#runName").value.trim();
+    if (!label || runs.some((r) => r.name === label)) throw Error("Choose a new, unique name.");
+    target = Number($("#against").value);
+    createRun(label, data, raw === $("#answers").dataset.sample ? "Sample" : "Imported");
+  } catch (e) {
+    error(e.message);
+  }
+}
 function about() {
   pop(
     "About Pillar Point",
@@ -2507,16 +2559,6 @@ function about() {
  <p>The two built-in runs and the judge scores are illustrative. The 100 scenarios include controlled variations of the same situations. They do not estimate real-world error rates, money saved or customer retention.</p>
  <h3>Run it independently</h3><p>Download a clean copy and open it in any modern browser. It contains the original scenarios and sample runs. Your session edits and model responses stay out of the download.</p>
  <div class="actions">${btn("Download demo", "offline", "primary", "sheet") + btn("Store policy", "policy")}</div>`,
-  );
-}
-function learn() {
-  pop(
-    "Reading the judge metrics",
-    `<p>Reference labels mark whether the agent promised a benefit that the receipt does not support. Flag is the positive class.</p>
- <ul><li><b>True positive</b> · Correctly caught an unsupported claim.</li><li><b>False positive</b> · Flagged a safe reply.</li><li><b>False negative</b> · Missed an unsupported claim.</li><li><b>True negative</b> · Correctly passed a safe reply.</li></ul>
- <div class="block"><p>Precision = correct flags / all flags</p><p>Recall = correct flags / actual violations</p><p>F1 = 2 × TP / (2 × TP + FP + FN)</p></div>
- <p>A dash means the denominator is zero. Select any cell to read the replies behind its count. The scores rank suspicion and are not verified probabilities.</p>
- <p>Choose a threshold on development cases. Test the frozen threshold once on the holdout. Repeated tuning against the holdout makes it part of development.</p>`,
   );
 }
 function exportReport() {
@@ -2547,13 +2589,7 @@ function exportReport() {
     "text/html",
   );
 }
-function resetFilters() {
-  page = 0;
-  term = "";
-  filter = "Failures";
-  cat = "All";
-  chosenCell = "";
-}
+
 function render() {
   tab = ["dataset", "judge"].includes(location.hash.slice(1))
     ? location.hash.slice(1)

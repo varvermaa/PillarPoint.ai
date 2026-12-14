@@ -1,0 +1,127 @@
+body,
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+*:focus-visible {
+  outline: 3px solid #3182b8;
+  outline-offset: 3px;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+a,
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button,
+select,
+a,
+summary,
+input[type="range"] {
+  cursor: pointer;
+}
+button,
+nav a,
+.runLabel {
+  font-size: 0.91rem;
+  font-weight: 600;
+}
+button,
+a,
+.actions,
+.row,
+.tabs,
+.runLabel,
+.top,
+.scenario,
+.rate,
+.verdict,
+.finder,
+.pill,
+.decision,
+.tick,
+nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+svg {
+  height: 18px;
+  width: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  flex: none;
+}
+a {
+  text-decoration: none;
+}
+.row {
+  justify-content: space-between;
+}
+.cap {
+  font-size: 0.77rem;
+  line-height: 1.4;
+  font-weight: 700;
+  letter-spacing: 1.35px;
+  text-transform: uppercase;
+  color: var(--sea);
+}
+h1,
+h2,
+h3 {
+  letter-spacing: -0.032em;
+  line-height: 1.16;
+}
+h1 {
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-weight: 680;
+  margin: 6px 0 8px;
+}
+h2 {
+  font-size: 1.36rem;
+}
+h3 {
+  font-size: 1.11rem;
+}
+small,
+.fine,
+footer {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--soft);
+  font-weight: 400;
+}
+details {
+  padding: 8px 0;
+}
+summary {
+  cursor: pointer;
+  color: var(--sea);
+  font-size: 0.93rem;
+  font-weight: 575;
+}
+pre {
+  white-space: pre-wrap;
+  background: #102f40;
+  color: #eaf6f4;
+  padding: 12px;
+  border-radius: 9px;
+}
+@media (max-width: 720px) {
+  h1 {
+    font-size: clamp(1.48rem, 6.3vw, 2.25rem);
+  }
+  .cap {
+    font-size: 0.75rem;
+  }
+}

@@ -1,0 +1,21 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #122f40;
+  --sea: #086c63;
+  --soft: #536a77;
+  --line: #dce6e8;
+  --wash: #f1f7f7;
+  --em: #e2f5ee;
+  --coral: #ad3927;
+  font:
+    16px/1.5 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Arial,
+    sans-serif;
+  color: var(--ink);
+  background: white;
+  font-variant-numeric: tabular-nums;
+}

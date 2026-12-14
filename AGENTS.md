@@ -43,7 +43,7 @@ Models: the SWE manager runs on Claude Opus with high reasoning effort; SWE agen
 | Eval gate | `evals/`, `scripts/eval-gate.mjs` | Scores `evals/runs/candidate.json` against `baseline.json`; blocks below 90% or on any critical regression. See `evals/README.md`. | None |
 | Repo config | `.github/` | `CODEOWNERS`, `dependabot.yml`, PR template, issue templates, `labels.yml` | - |
 
-Key files in `source/`: `cases.js` (synthetic cases, accepted actions), `core.js` (graders, comparison, judge metrics), `app.js` (UI and state), `template.html` / `style.css` / `*.svg` (layout and art).
+Key files in `source/`: `cases.js` (synthetic cases, accepted actions), `core.js` (graders, comparison, judge metrics), `ui/*.js` (UI and state, one file per view; the contract is in `source/ui/README.md`), `styles/*.css` (tokens, shell, components, views), `template.html` / `*.svg` (page shell and mark).
 
 ## Setup and verify
 

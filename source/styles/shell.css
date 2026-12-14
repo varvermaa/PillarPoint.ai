@@ -1,0 +1,94 @@
+.wrap {
+  width: min(1120px, 92%);
+  margin: auto;
+}
+header {
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 25px;
+}
+.top {
+  height: 73px;
+  justify-content: space-between;
+}
+.brand {
+  font-size: 1.35rem;
+  letter-spacing: -0.9px;
+  font-weight: 730;
+  line-height: 1.2;
+}
+.brand:hover {
+  background: none;
+}
+nav {
+  height: 100%;
+  gap: 24px;
+}
+nav a {
+  padding: 3px 5px 0;
+  color: var(--soft);
+  height: 100%;
+  border-bottom: 3px solid transparent;
+}
+nav a[aria-current="page"] {
+  color: var(--sea);
+  border-color: var(--sea);
+}
+footer.row {
+  padding: 18px 0 32px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+footer .actions {
+  gap: 18px;
+}
+@media (max-width: 1000px) {
+  nav {
+    gap: 13px;
+  }
+}
+@media (max-width: 720px) {
+  .top {
+    height: auto;
+    flex-wrap: wrap;
+    padding-top: 12px;
+    gap: 9px;
+  }
+  .brand {
+    font-size: 1.19rem;
+  }
+  .brand img {
+    width: 31px;
+    height: 31px;
+  }
+  nav {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    gap: 5px;
+    height: 40px;
+  }
+  nav a {
+    font-size: 0.88rem;
+    padding-inline: 7px;
+  }
+  #guide {
+    padding: 4px 0;
+    font-size: 0.83rem;
+    gap: 6px;
+  }
+  header {
+    margin-bottom: 15px;
+  }
+}
+@media (max-width: 405px) {
+  .brand {
+    gap: 6px;
+    font-size: 1.08rem;
+  }
+  #guide {
+    font-size: 0.8rem;
+  }
+  nav a {
+    font-size: 0.83rem;
+  }
+}
