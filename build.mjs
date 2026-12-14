@@ -43,6 +43,7 @@ const scriptFiles = [
   "ui/workspace.js",
   "ui/helpers.js",
   "ui/state.js",
+  "ui/policy.js",
   "ui/overview.js",
   "ui/findings.js",
   "ui/conversations.js",

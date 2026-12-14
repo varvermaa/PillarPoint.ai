@@ -7,7 +7,7 @@ This is a **prototype on a labeled sample workspace**: every screen shows `SAMPL
 
 ## Build order (`build.mjs`, fixed and explicit)
 
-- Scripts, one classic script: `cases.js`, `core.js`, `ui/workspace.js`, `ui/helpers.js`, `ui/state.js`, `ui/overview.js`, `ui/findings.js`, `ui/conversations.js`, `ui/connections.js`, `ui/evaluations.js`, `ui/test-cases.js`, `ui/judge.js`, `ui/runs.js`, `ui/shell.js`. Top-level functions and `const`s are shared across files, so prefix your own names. `shell.js` must stay last: it boots the app.
+- Scripts, one classic script: `cases.js`, `core.js`, `ui/workspace.js`, `ui/helpers.js`, `ui/state.js`, `ui/policy.js`, `ui/overview.js`, `ui/findings.js`, `ui/conversations.js`, `ui/connections.js`, `ui/evaluations.js`, `ui/test-cases.js`, `ui/judge.js`, `ui/runs.js`, `ui/shell.js`. Top-level functions and `const`s are shared across files, so prefix your own names. `shell.js` must stay last: it boots the app.
 - Styles, later wins ties: `tokens`, `base`, `shell`, `components`, `views-overview`, `views-findings`, `views-conversations`, `views-connections`, `views-evaluations`, `views-cases`, `views-judge`, `dialogs-runs`. Put media queries next to the component they change.
 - Fonts: IBM Plex Sans 400/500/600/700 and IBM Plex Mono 400/500 (latin woff2 from `@fontsource`, unmodified, in `source/fonts/`, licence in `source/fonts/OFL.txt`). `build.mjs` inlines them as base64 `@font-face` rules, so the app is still one offline file. Never inline the licence text (it contains a URL and the no-`http` test would fail).
 - `template.html` holds the page shell. There is no theme code and no storage anywhere (`test.mjs` enforces one script, no storage, no `http(s)://`).

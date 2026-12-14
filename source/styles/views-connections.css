@@ -27,3 +27,19 @@
 @media (max-width: 1200px) { .cx-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 1100px) { .cx-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 760px) { .cx-cards { grid-template-columns: minmax(0, 1fr); } }
+.cx-repo { display: flex; flex-direction: column; gap: var(--sp-2); width: 100%; max-width: 420px; margin-top: var(--sp-2); text-align: left; }
+.cx-repo .cx-note { min-height: 1.4em; }
+/* Status panel for the GitHub import: logo ring while working, then a check or a cross. Shape and text carry the result, not colour alone. */
+.cx-status { display: grid; justify-items: center; gap: var(--sp-4); padding: var(--sp-4) 0; text-align: center; outline: none; }
+.cx-status__text { margin: 0; max-width: 36ch; font-size: var(--fs-md); }
+.cx-ring { position: relative; display: grid; place-items: center; width: 96px; height: 96px; border: 3px solid var(--line); border-radius: 50%; }
+.cx-ring img { width: 44px; height: 44px; }
+.cx-status--working .cx-ring::before { content: ""; position: absolute; inset: -3px; border: 3px solid transparent; border-top-color: var(--accent); border-radius: 50%; animation: cx-spin 1s linear infinite; }
+.cx-status--ok .cx-ring { background: var(--ok-bg); border-color: var(--ok); }
+.cx-status--ok .cx-ring::after { content: ""; width: 16px; height: 30px; border: solid var(--ok); border-width: 0 4px 4px 0; transform: translateY(-3px) rotate(45deg); }
+.cx-status--fail .cx-ring { background: var(--critical-bg); border-color: var(--critical); }
+.cx-status--fail .cx-ring::before, .cx-status--fail .cx-ring::after { content: ""; position: absolute; width: 38px; height: 4px; background: var(--critical); border-radius: 2px; }
+.cx-status--fail .cx-ring::before { transform: rotate(45deg); }
+.cx-status--fail .cx-ring::after { transform: rotate(-45deg); }
+@keyframes cx-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .cx-status--working .cx-ring::before { animation: none; } }

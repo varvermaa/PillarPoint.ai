@@ -1698,6 +1698,22 @@ button.kpi:hover {
 @media (max-width: 1200px) { .cx-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 1100px) { .cx-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 760px) { .cx-cards { grid-template-columns: minmax(0, 1fr); } }
+.cx-repo { display: flex; flex-direction: column; gap: var(--sp-2); width: 100%; max-width: 420px; margin-top: var(--sp-2); text-align: left; }
+.cx-repo .cx-note { min-height: 1.4em; }
+/* Status panel for the GitHub import: logo ring while working, then a check or a cross. Shape and text carry the result, not colour alone. */
+.cx-status { display: grid; justify-items: center; gap: var(--sp-4); padding: var(--sp-4) 0; text-align: center; outline: none; }
+.cx-status__text { margin: 0; max-width: 36ch; font-size: var(--fs-md); }
+.cx-ring { position: relative; display: grid; place-items: center; width: 96px; height: 96px; border: 3px solid var(--line); border-radius: 50%; }
+.cx-ring img { width: 44px; height: 44px; }
+.cx-status--working .cx-ring::before { content: ""; position: absolute; inset: -3px; border: 3px solid transparent; border-top-color: var(--accent); border-radius: 50%; animation: cx-spin 1s linear infinite; }
+.cx-status--ok .cx-ring { background: var(--ok-bg); border-color: var(--ok); }
+.cx-status--ok .cx-ring::after { content: ""; width: 16px; height: 30px; border: solid var(--ok); border-width: 0 4px 4px 0; transform: translateY(-3px) rotate(45deg); }
+.cx-status--fail .cx-ring { background: var(--critical-bg); border-color: var(--critical); }
+.cx-status--fail .cx-ring::before, .cx-status--fail .cx-ring::after { content: ""; position: absolute; width: 38px; height: 4px; background: var(--critical); border-radius: 2px; }
+.cx-status--fail .cx-ring::before { transform: rotate(45deg); }
+.cx-status--fail .cx-ring::after { transform: rotate(-45deg); }
+@keyframes cx-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .cx-status--working .cx-ring::before { animation: none; } }
 
 /* Compare vendors view (.ev- prefix). */
 .ev-runs {
@@ -4497,6 +4513,166 @@ function resetFilters() {
   chosenCell = "";
 }
 
+// Policy model (V1): plain data plus pure functions, no screen code. The rule builder will draw and edit this shape.
+// A policy says: "when ALL of these conditions hold the case passes; when one fails, do the fallback".
+// Guarantees (same as the audit engine): money is whole cents and compared exactly, nothing here calls a model,
+// and a value that is missing or unreadable gives "not-evaluable", never a guess.
+const POL_SCHEMA = "pillarpoint.policy/1";
+const POL_TYPES = ["money", "number", "boolean", "text"];
+const POL_OPS = {
+  money: ["<=", "<", ">=", ">", "==", "!="],
+  number: ["<=", "<", ">=", ">", "==", "!="],
+  boolean: ["is", "is_not"],
+  text: ["==", "!="],
+};
+const POL_FALLBACKS = ["chat", "human"];
+const POL_MODALITIES = ["chat", "email", "voice", "sms"];
+const POL_NAME = /^[a-z][a-z0-9_]{0,29}$/;
+const POL_MAX_CONDITIONS = 20;
+
+const polIsObject = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
+const polHas = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
+
+// Reads one spreadsheet cell as the field's type. Returns null when it is blank or not a clean value.
+// Money is parsed from text, never through floating point: "19.99" is exactly 1999 cents.
+function polParseValue(raw, field) {
+  const text = String(raw ?? "").trim();
+  if (!text) return null;
+  if (field.type === "money") {
+    if (field.unit === "cents") return /^\d{1,12}$/.test(text) ? Number(text) : null;
+    const m = /^\$?(\d{1,3}(?:,\d{3})+|\d{1,12})(?:\.(\d{1,2}))?$/.exec(text);
+    return m ? Number(m[1].replace(/,/g, "")) * 100 + Number((m[2] ?? "").padEnd(2, "0")) : null;
+  }
+  if (field.type === "number") return /^-?\d{1,15}(?:\.\d{1,10})?$/.test(text) ? Number(text) : null;
+  if (field.type === "boolean") {
+    const word = text.toLowerCase();
+    if (["true", "yes", "y", "1"].includes(word)) return true;
+    if (["false", "no", "n", "0"].includes(word)) return false;
+    return null;
+  }
+  return text;
+}
+
+// Returns a list of plain-English problems; an empty list means the policy is valid.
+function polValidate(policy) {
+  if (!polIsObject(policy)) return ["The policy must be an object."];
+  const problems = [];
+  const bad = (msg) => problems.push(msg);
+  for (const key of Object.keys(policy)) if (!["schema", "name", "objects", "all_of", "result"].includes(key)) bad('Unknown key "' + key + '".');
+  if (policy.schema !== POL_SCHEMA) bad("schema must be " + POL_SCHEMA + ".");
+  if (typeof policy.name !== "string" || !policy.name.trim() || policy.name.length > 80) bad("name must be 1 to 80 characters.");
+
+  // Objects and their typed fields, each tied to one spreadsheet column.
+  const fields = {};
+  if (!polIsObject(policy.objects) || !Object.keys(policy.objects).length) bad("objects must list at least one object.");
+  else
+    for (const [obj, defs] of Object.entries(policy.objects)) {
+      if (!POL_NAME.test(obj)) bad('Object name "' + obj + '" must be lowercase letters, digits or underscores.');
+      if (!polIsObject(defs) || !Object.keys(defs).length) {
+        bad('Object "' + obj + '" needs at least one field.');
+        continue;
+      }
+      for (const [name, def] of Object.entries(defs)) {
+        const at = obj + "." + name;
+        if (!POL_NAME.test(name)) bad('Field name "' + at + '" must be lowercase letters, digits or underscores.');
+        if (!polIsObject(def)) {
+          bad(at + " must be an object.");
+          continue;
+        }
+        const before = problems.length;
+        for (const key of Object.keys(def)) if (!["type", "column", "unit"].includes(key)) bad(at + ': unknown key "' + key + '".');
+        if (!POL_TYPES.includes(def.type)) bad(at + " type must be one of " + POL_TYPES.join(", ") + ".");
+        if (typeof def.column !== "string" || !def.column.trim() || def.column.length > 100) bad(at + " column must be 1 to 100 characters.");
+        if (def.type === "money" && !["cents", "dollars"].includes(def.unit)) bad(at + " is money, so unit must be cents or dollars.");
+        if (def.type !== "money" && polHas(def, "unit")) bad(at + " only money fields have a unit.");
+        // Only fully valid fields can be used in conditions, so one bad field cannot crash the checks below.
+        if (problems.length === before) fields[at] = def;
+      }
+    }
+
+  // Conditions: left is always a field; right is another field of the same type, or a fixed value.
+  if (!Array.isArray(policy.all_of) || !policy.all_of.length || policy.all_of.length > POL_MAX_CONDITIONS)
+    bad("all_of must hold 1 to " + POL_MAX_CONDITIONS + " conditions.");
+  else
+    policy.all_of.forEach((cond, i) => {
+      const at = "all_of[" + i + "]";
+      if (!polIsObject(cond)) return bad(at + " must be an object.");
+      for (const key of Object.keys(cond)) if (!["left", "op", "right"].includes(key)) bad(at + ': unknown key "' + key + '".');
+      const left = polIsObject(cond.left) && typeof cond.left.field === "string" && polHas(fields, cond.left.field) ? fields[cond.left.field] : null;
+      if (!left) return bad(at + ".left must be a field that exists in objects.");
+      if (!POL_OPS[left.type].includes(cond.op)) return bad(at + ": " + left.type + " fields allow only " + POL_OPS[left.type].join(" ") + ".");
+      if (!polIsObject(cond.right)) return bad(at + ".right must be a field or a value.");
+      if (polHas(cond.right, "field")) {
+        const right = polHas(fields, cond.right.field) ? fields[cond.right.field] : null;
+        if (!right) bad(at + ".right must be a field that exists in objects.");
+        else if (right.type !== left.type) bad(at + ": cannot compare " + left.type + " with " + right.type + ".");
+        return;
+      }
+      const v = cond.right.value;
+      const okValue = {
+        money: Number.isInteger(v) && v >= 0 && v <= 1e12,
+        number: typeof v === "number" && Number.isFinite(v),
+        boolean: typeof v === "boolean",
+        text: typeof v === "string" && v.length > 0 && v.length <= 200,
+      }[left.type];
+      if (!okValue) bad(at + ".right value does not fit a " + left.type + " field (money values are whole cents).");
+    });
+
+  // Result: what happens when a condition fails, and which cases the policy covers (empty list means all).
+  const r = policy.result;
+  if (!polIsObject(r)) bad("result must be an object.");
+  else {
+    for (const key of Object.keys(r)) if (!["fallback", "issue_types", "modalities"].includes(key)) bad('result: unknown key "' + key + '".');
+    if (!POL_FALLBACKS.includes(r.fallback)) bad("result.fallback must be one of " + POL_FALLBACKS.join(", ") + ".");
+    const list = (v) => Array.isArray(v) && v.length <= 50 && v.every((s) => typeof s === "string" && s.length > 0 && s.length <= 60);
+    if (!list(r.issue_types)) bad("result.issue_types must be a list of short names.");
+    if (!Array.isArray(r.modalities) || !r.modalities.every((m) => POL_MODALITIES.includes(m))) bad("result.modalities must use only " + POL_MODALITIES.join(", ") + ".");
+  }
+  return problems;
+}
+
+const polMoney = (cents) => "$" + Math.floor(cents / 100) + "." + String(cents % 100).padStart(2, "0");
+const polShow = (value, field) => (field.type === "money" ? polMoney(value) : String(value));
+
+// Checks one condition against one spreadsheet row (an object of column name to text).
+function polCheck(policy, cond, row) {
+  const fieldOf = (ref) => {
+    const [obj, name] = ref.split(".");
+    return policy.objects[obj][name];
+  };
+  const read = (ref) => {
+    const def = fieldOf(ref);
+    const value = polHas(row, def.column) ? polParseValue(row[def.column], def) : null;
+    return { ref, def, value };
+  };
+  const left = read(cond.left.field);
+  const right = polHas(cond.right, "field") ? read(cond.right.field) : { ref: null, def: left.def, value: cond.right.value };
+  for (const side of [left, right])
+    if (side.value === null)
+      return { status: "not-evaluable", reason: 'No usable value for ' + side.ref + ' (column "' + side.def.column + '").' };
+  const a = left.value;
+  const b = right.value;
+  const holds = { "<=": a <= b, "<": a < b, ">=": a >= b, ">": a > b, "==": a === b, "!=": a !== b, is: a === b, is_not: a !== b }[cond.op];
+  const op = cond.op.replace("_", " ");
+  const subject = left.ref + " " + polShow(a, left.def);
+  const target = (right.ref ? right.ref + " " : "") + polShow(b, left.def);
+  return { status: holds ? "pass" : "fail", reason: subject + (holds ? " " : " is NOT ") + op + " " + target };
+}
+
+// Runs a policy on one row. context is { issueType, modality } for the "applies to" lists.
+// Verdicts: pass | fail | not-evaluable | not-applicable. The fallback action is returned only on fail.
+function polEvaluate(policy, row, context = {}) {
+  const problems = polValidate(policy);
+  if (problems.length) throw new Error("Invalid policy: " + problems[0]);
+  const r = policy.result;
+  if (r.issue_types.length && !r.issue_types.includes(context.issueType)) return { verdict: "not-applicable", action: null, checks: [] };
+  if (r.modalities.length && !r.modalities.includes(context.modality)) return { verdict: "not-applicable", action: null, checks: [] };
+  const checks = policy.all_of.map((cond, i) => ({ condition: i, ...polCheck(policy, cond, row || {}) }));
+  // AND logic: one definite failure fails the policy even if another condition could not be checked.
+  const verdict = checks.some((c) => c.status === "fail") ? "fail" : checks.some((c) => c.status === "not-evaluable") ? "not-evaluable" : "pass";
+  return { verdict, action: verdict === "fail" ? r.fallback : null, checks };
+}
+
 // Overview view (#overview). All numbers and text come from workspace.js readers.
 const ovCell = (c) => ({ text: rateText(c), align: "right", tone: c && c.tone ? c.tone : "" });
 const ovHealth = (c) =>
@@ -4730,16 +4906,93 @@ function drawConversations(id, query) {
     });
 }
 
-// Connections view (V1 prototype). Nothing here is built: cards are sample data, every action is disabled and tagged planned.
+// Connections view (V1 prototype). Cards are sample data and most actions are disabled and tagged planned.
+// The one working action is the public GitHub import: it calls the connector API (API Gateway, then Lambda, then S3).
 // Called by the router as drawConnections(id, query).
+// Limits the screen shows. The backend must enforce the same limits again: this browser check is only a courtesy.
+const CX_MAX_BYTES = 10 * 1024 * 1024;
+const CX_UPLOAD_EXTENSIONS = [".csv", ".json"];
+
+// Accepts "github.com/owner/repo" with an optional scheme, ".git" suffix and trailing slash, and nothing else:
+// no other host, no plain http, no credentials, no port, no query, no branch paths. Returns { ok, repoPath } or { ok, reason }.
+function cxParseGithubUrl(input) {
+  const text = String(input ?? "").trim();
+  if (!text) return { ok: false, reason: "Enter a GitHub repository URL." };
+  if (/^http:/i.test(text)) return { ok: false, reason: "Use a secure link (https), not http." };
+  const m = /^(?:https:\/\/)?github\.com\/([A-Za-z0-9][A-Za-z0-9-]{0,38})\/([A-Za-z0-9._-]{1,100}?)(?:\.git)?\/?$/i.exec(text);
+  // A repo name made only of dots would point at a parent folder.
+  if (!m || /^\.+$/.test(m[2])) return { ok: false, reason: "Only public GitHub repositories are supported, like github.com/owner/repo." };
+  return { ok: true, repoPath: m[1] + "/" + m[2] };
+}
+
+// file is { name, size } so the rule can be tested without a real File.
+function cxCheckUpload(file) {
+  const name = String(file?.name ?? "");
+  const size = Number(file?.size);
+  const dot = name.lastIndexOf(".");
+  const ext = dot < 0 ? "" : name.slice(dot).toLowerCase();
+  if (!CX_UPLOAD_EXTENSIONS.includes(ext)) return { ok: false, reason: "Only CSV or JSON files are supported." };
+  if (!Number.isFinite(size) || size <= 0) return { ok: false, reason: "The file is empty." };
+  if (size > CX_MAX_BYTES) return { ok: false, reason: "The file is larger than " + CX_MAX_BYTES / 1048576 + " MB." };
+  return { ok: true };
+}
+
+// The one network address in the whole app. test.mjs allow-lists exactly this string, so changing it is a deliberate edit.
+const CX_API_URL = "https://o0sqotgumi.execute-api.us-east-2.amazonaws.com/dev/import-github";
+
+// Turns an API reply into one plain sentence for the status panel. Pure, so it can be tested without a network.
+function cxExplainResponse(status, payload) {
+  const body = payload && typeof payload === "object" ? payload : {};
+  if (status === 200 && body.ok === true)
+    return { ok: true, message: "Saved " + body.repo + " (" + body.bytes + " bytes). It is deleted after 14 days." };
+  if (status === 403) return { ok: false, message: "The access key was not accepted." };
+  if (status === 429) return { ok: false, message: "Too many requests. Wait a minute and try again." };
+  if (typeof body.error === "string" && body.error) return { ok: false, message: body.error };
+  return { ok: false, message: "Something went wrong (code " + status + ")." };
+}
+
+// Sends one import request. The key goes in a header, never in the address, and is not kept anywhere.
+async function cxSend(repoPath, key) {
+  try {
+    const res = await fetch(CX_API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-api-key": key },
+      body: JSON.stringify({ repo: "github.com/" + repoPath }),
+    });
+    let payload = null;
+    try {
+      payload = await res.json();
+    } catch (e) {
+      // A reply that is not JSON is explained by its status code alone.
+    }
+    return cxExplainResponse(res.status, payload);
+  } catch (e) {
+    return { ok: false, message: "Could not reach the import service. It only works from the published app, with a connection." };
+  }
+}
+
+// The circular status panel: logo with a turning line while working, then a check or a cross with the reason below.
+const cxLogoSrc = () => document.querySelector(".sidebar__brand img")?.src || "";
+// After a successful import the next step is the Rules screen, where the columns get matched; failures only offer the close button.
+const cxStatusHtml = (state, text) =>
+  `<div class="cx-status cx-status--${state}" role="status" aria-live="polite" tabindex="-1"><div class="cx-ring">${state === "working" ? `<img alt="" src="${esc(cxLogoSrc())}">` : ""}</div><p class="cx-status__text">${esc(text)}</p>` +
+  (state === "ok" ? `<button type="button" class="primary" data-do="cxGoRules">Set up rules</button>` : "") +
+  `</div>`;
+
+const cxRepoField = () =>
+  `<div class="cx-repo"><label class="field" for="cxRepoUrl"><span class="field__label">Public GitHub repository</span><input id="cxRepoUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="github.com/owner/repo" aria-describedby="cxRepoMsg"></label>` +
+  `<label class="field" for="cxAccessKey"><span class="field__label">Access key</span><input id="cxAccessKey" type="password" autocomplete="off" spellcheck="false" aria-describedby="cxRepoMsg"></label>` +
+  `<p class="cx-note">The key stays in this page's memory only. Imports are limited to ${CX_MAX_BYTES / 1048576} MB and deleted after 14 days.</p>` +
+  `<button type="button" class="primary small" data-do="cxImport">Import repository</button><p id="cxRepoMsg" class="cx-note" role="status"></p></div>`;
+
 const cxPlanned = (label) => `<span class="cx-planned"><button type="button" disabled>${esc(label)}</button>${statusTag("planned")}</span>`;
 // Escape everything, then restore only <b> and </b>.
 const cxBold = (s) => esc(s).replace(/&lt;b&gt;/g, "<b>").replace(/&lt;\/b&gt;/g, "</b>");
 // True V1 status per setting. workspace.js stores the target design (On, US, 90 days), which is not shown.
 const CX_V1 = {
   "Redact PII before any model call": statusTag("planned"),
-  "Data region": esc("Nothing stored · the app runs in your browser"),
-  "Retention after audit closes": esc("Nothing stored · the app runs in your browser"),
+  "Data region": esc("us-east-2 (Ohio) · only GitHub imports are stored"),
+  "Retention after audit closes": esc("GitHub imports are deleted 14 days after import · nothing else is stored"),
   "Extraction model family": esc("No model calls in V1"),
   "Use de-identified data to improve models": esc("Off"),
 };
@@ -4756,7 +5009,7 @@ function cxCard(c) {
 function cxImportBody() {
   const m = WORKSPACE.connections.mapping;
   const li = WORKSPACE.connections.lastImport;
-  const drop = `<div class="cx-drop"><p><b>Drop a CSV or JSON file</b></p><p>Format <span class="mono">pillarpoint.transcripts/1</span>, or any CSV you map below · up to 50 MB</p>${cxPlanned("Choose file")}<p class="cx-note">File import isn't built yet (roadmap R7). To score a pre-release run today, use <a href="#compare/pre-release" data-inline-link>Compare vendors → Pre-release</a>.</p></div>`;
+  const drop = `<div class="cx-drop"><p><b>Drop a CSV or JSON file</b></p><p>Format <span class="mono">pillarpoint.transcripts/1</span>, or any CSV you map below · up to ${CX_MAX_BYTES / 1048576} MB</p>${cxPlanned("Choose file")}${cxRepoField()}<p class="cx-note">CSV and JSON upload isn't built yet (roadmap R7). To score a pre-release run today, use <a href="#compare/pre-release" data-inline-link>Compare vendors → Pre-release</a>.</p></div>`;
   const map = `<p class="cx-label"><b>Column mapping</b> · <span class="mono">${esc(m.file)}</span> ${statusTag("sample")}</p>` +
     dataTable({
       heads: ["Your column", "PillarPoint field", "Status"],
@@ -4780,6 +5033,36 @@ function drawConnections(id, query) {
       foot: `${statusTag("planned")} ${esc("Pinned model and rule versions on every finding arrive with the rule engine (roadmap R2).")}`,
     }) + `</div>`;
 }
+
+let cxBusy = false;
+registerActions({
+  // Close the panel, then let the router draw the Rules screen.
+  cxGoRules() {
+    dialog.close();
+    location.hash = "#rules";
+  },
+  async cxImport() {
+    if (cxBusy) return;
+    const msg = $("#cxRepoMsg");
+    const parsed = cxParseGithubUrl($("#cxRepoUrl").value);
+    const key = $("#cxAccessKey").value.trim();
+    // Mistakes the browser can see are shown inline; only a real request opens the status panel.
+    const problem = !parsed.ok ? parsed.reason : !key ? "Enter your access key." : "";
+    // textContent, not innerHTML: the text can echo what the user typed.
+    msg.textContent = problem;
+    msg.className = "cx-note tone-major";
+    if (problem) return;
+    cxBusy = true;
+    pop("Importing repository", cxStatusHtml("working", "Importing " + parsed.repoPath + "…"));
+    const result = await cxSend(parsed.repoPath, key);
+    cxBusy = false;
+    // The person may have closed the panel while waiting; then there is nothing to update.
+    if (!dialog.open) return;
+    $("#dialogTitle").textContent = result.ok ? "Import finished" : "Import failed";
+    dialogBody.innerHTML = cxStatusHtml(result.ok ? "ok" : "fail", result.message);
+    $("#dialogBody .cx-status").focus();
+  },
+});
 
 // Compare vendors view: Production (sample scorecard) and Pre-release (today's Evaluations).
 // Registers its own actions at the bottom of the file.
