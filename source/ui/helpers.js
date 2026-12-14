@@ -1,12 +1,14 @@
 // Shared helpers and the action registry. Owned by the foundation; see source/ui/README.md.
 const $ = (s) => document.querySelector(s);
+// Escapes text for HTML (element content and quoted attributes). Always use it for user,
+// case or run text. Written as plain /g replaces so static analysers recognise it.
 const esc = (s) =>
   String(s ?? "")
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 const art = {
   play: '<path d="M6 4v16l13-8z" fill="currentColor" stroke="none"/>',
   plus: '<path d="M12 4v16M4 12h16"/>',

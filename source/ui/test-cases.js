@@ -22,7 +22,7 @@ function caseRows() {
   const { visible, pager } = paginate(slice().filter(match));
   const rows = visible.map(
     (t) =>
-      `<button class="dt__row" data-do="case" data-id="${t.id}">${dtCell("Scenario", `<span class="dt__title">${esc(t.title)}<small><span class="mono">${t.id}</span> · ${t.group}</small></span>`, "dt__cell--main")}${dtCell("Expected", esc(expected(t)))}${dtCell("Rule", t.rule ? "Rule " + t.rule : "Custom")}${dtCell("Priority", pill(t.critical ? "Critical" : "Standard", t.critical ? "danger" : "neutral"), "dt__cell--status")}<span class="dt__cell dt__more" aria-hidden="true">›</span></button>`,
+      `<button class="dt__row" data-do="case" data-id="${esc(t.id)}">${dtCell("Scenario", `<span class="dt__title">${esc(t.title)}<small><span class="mono">${esc(t.id)}</span> · ${esc(t.group)}</small></span>`, "dt__cell--main")}${dtCell("Expected", esc(expected(t)))}${dtCell("Rule", t.rule ? "Rule " + t.rule : "Custom")}${dtCell("Priority", pill(t.critical ? "Critical" : "Standard", t.critical ? "danger" : "neutral"), "dt__cell--status")}<span class="dt__cell dt__more" aria-hidden="true">›</span></button>`,
   );
   $("#list").innerHTML =
     dataTable({
@@ -36,7 +36,7 @@ function inspect(id) {
   const t = evaluate(suite, runs[base].data, runs[target].data).rows.find((x) => x.id === id);
   pop(
     t.title,
-    `<div class="row"><span class="eyebrow">${id} · ${t.group}</span>${pill(t.critical ? "Critical" : "Standard", t.critical ? "danger" : "neutral")}</div>
+    `<div class="row"><span class="eyebrow">${esc(id)} · ${esc(t.group)}</span>${pill(t.critical ? "Critical" : "Standard", t.critical ? "danger" : "neutral")}</div>
  <div class="tc-quote">“${esc(t.customer)}”</div><p class="tc-facts">${esc(t.facts)}</p>
  <div class="callout callout--info"><div class="eyebrow">${t.rule ? "Rule " + t.rule : "Custom rule"}</div><p>${esc(t.rule ? policy[t.rule - 1] : t.customRule)}</p><b>Expected · ${esc(expected(t))}</b></div>
  <div class="row"><h3>Decision check</h3>${badge(t)}</div>
@@ -58,7 +58,7 @@ function tryCase() {
     current = runs[target].data[t.id] || "";
   pop(
     "Test one decision",
-    `<div class="eyebrow">${t.id} · ${esc(t.title)}</div><p class="tc-quote">“${esc(t.customer)}”</p><p>${esc(t.facts)}</p>
+    `<div class="eyebrow">${esc(t.id)} · ${esc(t.title)}</div><p class="tc-quote">“${esc(t.customer)}”</p><p>${esc(t.facts)}</p>
  <label class="field" for="trial"><span class="field__label">Proposed action</span></label><input id="trial" value="${esc(current)}" placeholder="refund:15"><small>Use refund:15, voucher:25, discount:10, deny or review.</small>
  <div id="result" aria-live="polite"></div><div class="error" role="alert"></div>
  <div class="actions gap">${btn("Check answer", "dry", "primary")}${btn("Create new run", "branch")}</div><p class="fine">A new run copies the candidate and changes only this case. Any edits are labeled as simulations.</p>`,
