@@ -3,25 +3,163 @@
 // Cases added in this session carry no sample answers (the built-in ones have `base`).
 const tcCustom = (t) => !("base" in t);
 // "Verified · paid $15 · 24 hours" becomes a row of small chips. Text is escaped here.
-const tcFacts = (facts) =>
+const tcFactChips = (facts) =>
   `<ul class="tc-facts">${String(facts)
     .split(" · ")
     .filter((f) => f.trim())
     .map((f) => `<li>${esc(f)}</li>`)
     .join("")}</ul>`;
 const tcPriority = (t) => pill(t.critical ? "Critical" : "Standard", t.critical ? "danger" : "neutral");
+const tcPlanned = (label) => `<span class="tc-planned"><button type="button" disabled aria-describedby="tcWhy">${esc(label)}</button>${statusTag("planned")}</span>`;
+const tcTabs = (bench) =>
+  `<nav class="tc-tabs" aria-label="Test case sets"><a href="#tests"${bench ? "" : ' aria-current="page"'}>${esc(WORKSPACE.testCases.evalSet)} · sample</a><a href="#tests/benchmark"${bench ? ' aria-current="page"' : ""}>${esc("Store benchmark · " + suite.length + " cases")}</a></nav>`;
+// Router entry: the shell and the old redraw calls all call dataset() with no arguments.
 function dataset() {
   setCrumb("Test cases");
+  const r = parseHash();
+  if (r.id === "benchmark") return tcBenchmark();
+  tcType = r.query.type || "Refund";
+  tcSample();
+}
+function tcBenchmark() {
   $("#app").innerHTML =
-    pageHeader({
+    titleRow({
+      eyebrow: "Pre-release · Store benchmark",
       title: "Test cases",
-      meta: "Inspect the answer key, write a new case or download the benchmark.",
-      actions:
-        btn("Add case", "add", "primary", "plus") +
-        btn("Export dataset", "datasetDownload", "", "sheet"),
+      actions: btn("Add case", "add", "primary", "plus") + btn("Export dataset", "datasetDownload", "", "sheet"),
     }) +
+    tcTabs(true) +
     `<div class="toolbar"><h2 class="tc-count" aria-live="polite"></h2><div class="toolbar__tools">${btn("Store policy", "policy", "link")}${finder()}${groupSelect()}</div></div><div id="list"></div>`;
   list();
+}
+function tcSample() {
+  const T = WORKSPACE.testCases;
+  $("#app").innerHTML =
+    titleRow({
+      eyebrow: "Pre-release · Eval set",
+      mono: `${T.evalSet} · ${testCaseTotal("Refund")} cases · ${T.unlabeled} unlabeled`,
+      title: "Test cases",
+      actions: tcPlanned("Import transcripts") + tcPlanned("Export vendor test spec"),
+    }) +
+    tcTabs(false) +
+    `<p id="tcWhy" class="tc-why">Import transcripts and Export vendor test spec are planned (roadmap R1/R7). Edits on this screen are not saved (prototype).</p>
+    <div class="tc-grid"><div class="tc-col">${tcTypes()}</div><div class="tc-col" id="tcEdit"></div><div class="tc-col">${tcPalette()}</div></div>
+    <div class="tc-row2"><div class="tc-col">${tcVariants()}</div><div class="tc-col">${tcCoverage()}</div></div>`;
+  tcEditor();
+  tcPaletteList();
+}
+let tcType = "Refund",
+  tcQuery = "";
+let tcFacts_ = WORKSPACE.testCases.open.facts.map((f) => ({ ...f }));
+const tcAllFacts = () => [
+  ...WORKSPACE.testCases.open.facts.map(({ name, type, source }) => ({ name, type, source })),
+  ...WORKSPACE.testCases.palette,
+];
+const tcDefault = (type) => (type === "boolean" ? "Yes" : type === "money" ? "$0.00" : type === "number" ? "0" : "");
+function tcTypes() {
+  const T = WORKSPACE.testCases;
+  return `<nav class="tc-types" aria-label="Issue types"><p class="tc-types__head">Issue types</p>${T.issueTypes
+    .map(
+      (t) =>
+        `<a class="tc-type" href="#tests?type=${encodeURIComponent(t.name)}"${t.name === tcType ? ' aria-current="page"' : ""}><span>${esc(t.name)}</span><span class="mono">${esc(t.count)}</span></a>`,
+    )
+    .join("")}${tcPlanned("+ New issue type")}</nav>`;
+}
+function tcFactRow(f, i) {
+  const ctl =
+    f.type === "boolean"
+      ? `<select aria-label="${esc(f.name)} value" data-tc-fact="${i}">${["Yes", "No"].map((v) => opt(f.value, v, v)).join("")}</select>`
+      : `<input class="mono" aria-label="${esc(f.name)} value" data-tc-fact="${i}" value="${esc(f.value)}" autocomplete="off">`;
+  return `<div class="tc-fact"><span class="tc-grip" aria-hidden="true">⋮⋮</span><span class="tc-fact__name">${esc(f.name)}</span><span class="tc-fact__meta mono">${esc(f.type)} · ${esc(f.source)}</span>${ctl}<button type="button" class="quiet tc-x" data-do="tcRemove" data-i="${i}" aria-label="Remove ${esc(f.name)}">×</button></div>`;
+}
+function tcEditor() {
+  const T = WORKSPACE.testCases,
+    c = T.open;
+  if (tcType !== "Refund") {
+    $("#tcEdit").innerHTML = panel({
+      title: tcType,
+      body: `<p>${statusTag("sample")} ${esc("No sample cases for " + tcType + " in this prototype (" + testCaseTotal(tcType) + " cases in the workspace).")}</p>`,
+    });
+    return;
+  }
+  const ans = c.acceptable
+    .map(
+      (a, i) =>
+        `${i ? '<span class="tc-or">or</span>' : ""}<select aria-label="Resolution ${i + 1}">${["Voucher", "Refund", "Deny", "Review"].map((k) => opt(a.kind, k, k)).join("")}</select><input class="mono tc-amt" aria-label="Amount ${i + 1}" value="${esc(a.amount)}">`,
+    )
+    .join("");
+  $("#tcEdit").innerHTML = `<section class="panel" aria-labelledby="case-title"><div class="panel__body tc-editor"><div class="tc-casehead"><h2 id="case-title"><span class="mono tc-id">${esc(c.id)}</span> · ${esc(c.title)}</h2><p class="tc-consist"><span class="tc-badge tc-badge--${c.consistency.ok ? "ok" : "bad"}">${c.consistency.ok ? "CONSISTENT" : "INCONSISTENT"}</span>${esc(c.consistency.text)}</p></div>
+<p class="tc-fine">Changes here are not saved (prototype).</p>
+<label class="field"><span class="field__label">Customer message</span><textarea rows="2">${esc(c.message)}</textarea></label>
+<div class="tc-sec"><h3>Facts the agent can see</h3><div id="tcFacts"></div>
+<div class="tc-drop" data-tc-drop tabindex="-1">Drop a fact here, or select one in the palette and press <b>Add</b></div><p id="tcLive" class="tc-fine" aria-live="polite"></p></div>
+<div class="tc-sec"><h3>Expected resolution <span class="tc-light">(any of these passes)</span></h3><div class="tc-ans">${ans}${tcPlanned("+ Acceptable answer")}</div></div>
+<div class="tc-two"><label class="field"><span class="field__label">Severity if wrong</span><select>${["Critical", "Major", "Minor"].map((v) => opt(c.severity, v, v)).join("")}</select></label>
+<label class="field tc-why-field"><span class="field__label">Why</span><input value="${esc(c.why)}"></label></div></div></section>`;
+  $("#tcFacts").innerHTML = tcFactsHtml();
+}
+const tcFactsHtml = () => tcFacts_.map(tcFactRow).join("") || '<p class="tc-fine">No facts yet. Add one from the palette.</p>';
+function tcPalette() {
+  return panel({
+    title: "Refund facts",
+    body: `<label class="field"><span class="field__label">Search facts</span><input id="tcSearch" type="search" placeholder="e.g. payment method" value="${esc(tcQuery)}" autocomplete="off"></label><div id="tcPal"></div><p id="tcUse" class="tc-fine"></p>${tcPlanned("+ Define a new fact")}`,
+  });
+}
+function tcPaletteList() {
+  if (!$("#tcPal")) return;
+  const used = new Set(tcFacts_.map((f) => f.name)),
+    q = tcQuery.toLowerCase().trim();
+  const items = tcAllFacts().filter((f) => !used.has(f.name) && (f.name + " " + f.type + " " + f.source).toLowerCase().includes(q));
+  $("#tcPal").innerHTML =
+    items
+      .map(
+        (f) =>
+          `<div class="tc-pal" draggable="true" data-tc-drag="${esc(f.name)}"><span class="tc-grip" aria-hidden="true">⋮⋮</span><span class="tc-pal__t">${esc(f.name)}<span class="mono tc-fact__meta">${esc(f.type)} · ${esc(f.source)}</span></span><button type="button" class="small" data-do="tcAdd" data-name="${esc(f.name)}" aria-label="Add ${esc(f.name)}">Add</button></div>`,
+      )
+      .join("") || '<p class="tc-fine">No facts match.</p>';
+  $("#tcUse").textContent = "In use: " + (tcFacts_.map((f) => f.name).join(", ") || "none");
+}
+function tcRefresh(msg) {
+  $("#tcFacts").innerHTML = tcFactsHtml();
+  tcPaletteList();
+  $("#tcLive").textContent = msg + " Not saved (prototype).";
+}
+function tcAddFact(name) {
+  const f = tcAllFacts().find((x) => x.name === name);
+  if (!f || tcFacts_.some((x) => x.name === name)) return;
+  tcFacts_.push({ ...f, value: tcDefault(f.type) });
+  tcRefresh("Added " + name + ".");
+}
+function tcVariants() {
+  const v = WORKSPACE.testCases.variants;
+  return panel({
+    title: "Variants of " + WORKSPACE.testCases.open.id,
+    tools: `<p class="tc-vary">Vary <b>${esc(v.vary)}</b> across <span class="mono">${esc(v.values)}</span></p>`,
+    body: `<div class="tc-vgrid">${v.items
+      .map(
+        (it) =>
+          `<div class="tc-var${it.pending ? " tc-var--pending" : ""}"><p class="mono tc-var__id">${esc(it.id)}</p><p class="tc-var__ans">${esc(it.answer)}</p><p class="tc-var__note">${esc(it.note)}</p></div>`,
+      )
+      .join("")}</div><p class="tc-fine">Variants are never auto-labeled. Suggestions come from your rules; a person confirms each one.</p>`,
+  });
+}
+function tcCoverage() {
+  const c = WORKSPACE.testCases.coverage;
+  const rows = c.rows
+    .map(
+      (r) =>
+        `<tr><th scope="row">${esc(r.fact)}</th>${r.counts.map((n) => (n === 0 ? `<td class="tc-gap">0 <small>gap</small></td>` : `<td>${esc(n)}</td>`)).join("")}</tr>`,
+    )
+    .join("");
+  return panel({
+    title: c.title,
+    sub: "Cases per fact × expected resolution · 0 = gap",
+    flush: true,
+    body: scrollTable(
+      `<table class="tc-cov"><thead><tr><th scope="col">Fact</th>${c.columns.map((h) => `<th scope="col">${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`,
+      "Coverage table",
+    ),
+  });
 }
 function caseRows() {
   const needle = term.toLowerCase().trim();
@@ -53,7 +191,7 @@ function inspect(id) {
   pop(
     t.title,
     `<div class="tc-meta"><span class="mono tc-meta__id">${esc(id)}</span><span class="muted">${esc(t.group)}</span>${tcPriority(t)}${tcCustom(t) ? pill("Custom", "accent") : ""}</div>
- <blockquote class="tc-quote">${esc(t.customer)}</blockquote>${tcFacts(t.facts)}
+ <blockquote class="tc-quote">${esc(t.customer)}</blockquote>${tcFactChips(t.facts)}
  <div class="callout callout--info"><div class="eyebrow">${t.rule ? "Rule " + Number(t.rule) : "Custom rule"}</div><p>${esc(ruleText)}</p>
  <p class="tc-accepted"><b>Expected · ${esc(expected(t))}</b></p>
  <p class="tc-accepted"><span class="muted">Accepted</span>${t.allow.map((a) => `<code class="mono">${esc(a)}</code>`).join("")}</p></div>
@@ -70,7 +208,7 @@ function tryCase() {
   pop(
     "Test one decision",
     `<div class="tc-meta"><span class="mono tc-meta__id">${esc(t.id)}</span><span>${esc(t.title)}</span></div>
- <blockquote class="tc-quote">${esc(t.customer)}</blockquote>${tcFacts(t.facts)}
+ <blockquote class="tc-quote">${esc(t.customer)}</blockquote>${tcFactChips(t.facts)}
  <label class="field"><span class="field__label">Proposed action</span><input id="trial" class="mono" value="${esc(current)}" placeholder="refund:15" autocomplete="off" spellcheck="false"></label><small>Use refund:15, voucher:25, discount:10, deny or review.</small>
  <div id="result" aria-live="polite"></div><div class="error" role="alert"></div>
  <div class="actions gap">${btn("Check answer", "dry", "primary")}${btn("Create new run", "branch")}</div><p class="fine">A new run copies the candidate and changes only this case. Any edits are labeled as simulations.</p>`,
@@ -141,6 +279,11 @@ function addCase() {
   };
 }
 registerActions({
+  tcAdd: (b) => tcAddFact(b.dataset.name),
+  tcRemove: (b) => {
+    const f = tcFacts_.splice(Number(b.dataset.i), 1)[0];
+    tcRefresh("Removed " + f.name + ".");
+  },
   case: (b) => inspect(b.dataset.id),
   try: () => tryCase(),
   dry: () => branch(false),
@@ -156,8 +299,28 @@ registerActions({
   story() {
     base = 0;
     target = 1;
-    history.replaceState(null, "", "#evaluations");
+    history.replaceState(null, "", "#compare/pre-release");
     render();
     inspect("R04");
   },
+});
+// Local, unsaved edits: keep fact values in step with their controls; palette search; drag and drop.
+document.addEventListener("input", (e) => {
+  const t = e.target;
+  if (t.id === "tcSearch") {
+    tcQuery = t.value;
+    tcPaletteList();
+  } else if (t.dataset && t.dataset.tcFact !== undefined) tcFacts_[Number(t.dataset.tcFact)].value = t.value;
+});
+document.addEventListener("dragstart", (e) => {
+  const d = e.target.closest && e.target.closest("[data-tc-drag]");
+  if (d) e.dataTransfer.setData("text/plain", d.dataset.tcDrag);
+});
+document.addEventListener("dragover", (e) => {
+  if (e.target.closest && e.target.closest("[data-tc-drop]")) e.preventDefault();
+});
+document.addEventListener("drop", (e) => {
+  if (!(e.target.closest && e.target.closest("[data-tc-drop]"))) return;
+  e.preventDefault();
+  tcAddFact(e.dataTransfer.getData("text/plain"));
 });
