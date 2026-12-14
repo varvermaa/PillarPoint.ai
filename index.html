@@ -1472,8 +1472,35 @@ button.kpi:hover {
   .cv-table .dtable th[scope="row"] a { display: inline-flex; align-items: center; min-height: 44px; }
 }
 
-/* Connections view styles. Owner: the Connections engineer. Prefix every class with .cx- and use tokens only
-   (no hex or rgba). Put media queries next to the component they change. */
+/* Connections view styles. Prefix .cx-, tokens only. */
+.cx-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-4); margin-bottom: var(--sp-5); }
+.cx-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 16px 18px; display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; }
+.cx-card--off { background: var(--major-tint); border-color: var(--major-line); }
+.cx-card--off .cx-what { color: var(--major-text); }
+.cx-card__head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--sp-2); }
+.cx-card h2 { margin: 0; font-size: 17px; font-weight: 600; }
+.cx-card p { margin: 0; }
+.cx-what { font-size: var(--fs-sm); }
+.cx-scopes { font-size: var(--fs-xs); color: var(--ink-muted); overflow-wrap: anywhere; }
+.cx-sync { font-size: var(--fs-sm); color: var(--ink-muted); }
+.cx-planned { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); align-self: flex-start; }
+.cx-grid { display: grid; grid-template-columns: minmax(0, 680fr) minmax(0, 422fr); gap: 20px; align-items: start; }
+.cx-drop { border: 1.5px dashed var(--line-strong); border-radius: var(--r-lg); padding: 24px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-4); }
+.cx-drop p { margin: 0; font-size: var(--fs-sm); }
+.cx-note { color: var(--ink-muted); }
+.cx-label { margin: 0 0 var(--sp-2); font-size: var(--fs-sm); }
+.cx-last { margin-top: var(--sp-4); background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-lg); padding: var(--sp-3) var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-2); }
+.cx-last > p { margin: 0; font-size: var(--fs-sm); }
+.cx-errors { list-style: none; margin: 0; padding: 0; font-size: var(--fs-sm); }
+.cx-errors li { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); padding: 10px 0; border-top: 1px solid var(--line); }
+.cx-errors li > .mono { flex: 0 0 76px; color: var(--ink-muted); }
+.cx-errors li > span:last-child { flex: 1 1 220px; min-width: 0; }
+.cx-more { color: var(--ink-muted); font-weight: 600; }
+.cx-dh { display: flex; justify-content: space-between; gap: var(--sp-3); padding: 12px 16px; border-bottom: 1px solid var(--line); font-size: var(--fs-sm); }
+.cx-dh b { text-align: right; font-weight: 600; }
+@media (max-width: 1200px) { .cx-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1100px) { .cx-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) { .cx-cards { grid-template-columns: minmax(0, 1fr); } }
 
 /* Evaluations view. Owner: T1 (.ev- prefix). Basic styling from the foundation. */
 .ev-runs {
@@ -3751,19 +3778,55 @@ function drawConversations(id, query) {
     });
 }
 
-// Connections view. STUB from the foundation: replace the body of drawConnections() with the real screen.
-// Owner: the Connections engineer. You own this file and styles/views-connections.css (class prefix .cx-).
-// Preview: docs/product/design/preview/app-connections.html.
-// Read data from workspace.js, build markup with the helpers in helpers.js, and register any
-// data-do actions you add with registerActions() at the bottom of this file.
-// Called by the router as drawConnections(id, query): the hash is #connections/<id>?k=v.
-function drawConnections(id, query) {
-  $("#app").innerHTML =
-    auditTitleRow("Connections") +
-    panel({
-      title: "Connections",
-      body: `<p>This screen is built by the <b>Connections</b> engineer in <span class="mono">source/ui/connections.js</span>.</p>`,
+// Connections view (V1 prototype). Nothing here is built: cards are sample data, every action is disabled and tagged planned.
+// Called by the router as drawConnections(id, query).
+const cxPlanned = (label) => `<span class="cx-planned"><button type="button" disabled>${esc(label)}</button>${statusTag("planned")}</span>`;
+// Escape everything, then restore only <b> and </b>.
+const cxBold = (s) => esc(s).replace(/&lt;b&gt;/g, "<b>").replace(/&lt;\/b&gt;/g, "</b>");
+// True V1 status per setting. workspace.js stores the target design (On, US, 90 days), which is not shown.
+const CX_V1 = {
+  "Redact PII before any model call": statusTag("planned"),
+  "Data region": esc("Nothing stored · the app runs in your browser"),
+  "Retention after audit closes": esc("Nothing stored · the app runs in your browser"),
+  "Extraction model family": esc("No model calls in V1"),
+  "Use de-identified data to improve models": esc("Off"),
+};
+
+function cxCard(c) {
+  return `<section class="cx-card${c.connected ? "" : " cx-card--off"}" aria-label="${esc(c.name)}"><div class="cx-card__head"><h2>${esc(c.name)}</h2>${c.connected ? factChip("CONNECTED", "match") : severityTag("major", "NOT CONNECTED")}</div>` +
+    `<p class="cx-what">${esc(c.what)}</p>` +
+    (c.scopes ? `<p class="mono cx-scopes">${esc(c.scopes)}</p>` : "") +
+    (c.synced ? `<p class="cx-sync">${esc(c.synced + (c.name === "Help desk" ? " · " + fmtInt(contactsTotal()) + " this period" : ""))}</p>` : "") +
+    (c.action ? cxPlanned(c.action) : "") +
+    `<p class="cx-tag">${statusTag("sample")}</p></section>`;
+}
+
+function cxImportBody() {
+  const m = WORKSPACE.connections.mapping;
+  const li = WORKSPACE.connections.lastImport;
+  const drop = `<div class="cx-drop"><p><b>Drop a CSV or JSON file</b></p><p>Format <span class="mono">pillarpoint.transcripts/1</span>, or any CSV you map below · up to 50 MB</p>${cxPlanned("Choose file")}<p class="cx-note">File import isn't built yet (roadmap R7). To score a pre-release run today, use <a href="#compare/pre-release" data-inline-link>Compare vendors → Pre-release</a>.</p></div>`;
+  const map = `<p class="cx-label"><b>Column mapping</b> · <span class="mono">${esc(m.file)}</span> ${statusTag("sample")}</p>` +
+    dataTable({
+      heads: ["Your column", "PillarPoint field", "Status"],
+      rows: m.rows.map((r) => [r.column, r.field, { text: r.status === "matched" ? "✓ matched" : "? confirm", tone: r.status === "matched" ? "ok" : "major" }]),
+      mono: true, rowHead: false, label: "Column mapping",
     });
+  const last = `<div class="cx-last"><p><b>Last import</b> · ${esc(fmtInt(li.rows) + " rows")} · <span class="tone-ok">${esc(fmtInt(li.imported) + " imported and grading")}</span> · <span class="tone-major">${esc(fmtInt(li.attention) + " need attention")}</span> ${statusTag("sample")}</p>${cxPlanned("Download the " + li.attention + " rows")}<ul class="cx-errors">${li.errors.map((e) => `<li><span class="mono">${esc("Row " + e.row)}</span><span>${cxBold(e.html)}${e.more ? ` <span class="cx-more">${esc("+" + e.more + " more")}</span>` : ""}</span></li>`).join("")}</ul></div>`;
+  return drop + map + last;
+}
+
+function drawConnections(id, query) {
+  const dh = WORKSPACE.connections.dataHandling;
+  $("#app").innerHTML =
+    titleRow({ eyebrow: "Connectors aren't built yet. These cards show the sample workspace; every planned connection is read-only.", title: "Connections", actions: cxPlanned("+ Add connection") }) +
+    `<div class="cx-cards">${WORKSPACE.connections.cards.map(cxCard).join("")}</div>` +
+    `<div class="cx-grid">` +
+    panel({ title: "Import AI vendor transcripts", sub: "For vendors without an API connection, and for pre-release test runs", body: cxImportBody() }) +
+    panel({
+      title: "Data handling", flush: true,
+      body: dh.map(([label]) => `<div class="cx-dh"><span>${esc(label)}</span><b>${CX_V1[label] ?? statusTag("planned")}</b></div>`).join(""),
+      foot: `${statusTag("planned")} ${esc("Pinned model and rule versions on every finding arrive with the rule engine (roadmap R2).")}`,
+    }) + `</div>`;
 }
 
 // Evaluations view: page header, run selectors, KPI strip, gate callout, results table.
