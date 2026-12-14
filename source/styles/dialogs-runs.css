@@ -1,132 +1,92 @@
+/* Dialogs, toast, and the run/import/about dialogs. Owner: T4 (.rn- prefix).
+   The dialog frame (#panel, .dialog__head, .dialog__body) belongs to the foundation. */
 dialog {
-  color: inherit;
-  max-height: 90dvh;
-  border: 0;
-  border-radius: 17px;
-  width: min(94vw, 570px);
+  width: min(94vw, 560px);
   max-width: 96%;
+  max-height: 90dvh;
   padding: 0;
-  box-shadow: 0 12px 40px #0e293c24;
+  color: var(--text);
+  background: var(--surface-1);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-pop);
   overflow-wrap: anywhere;
 }
-dialog::backdrop {
-  background: #102b3e69;
-  backdrop-filter: blur(3px);
+dialog.wide {
+  width: min(94vw, 860px);
 }
-.dialogTop {
+dialog::backdrop {
+  background: var(--overlay);
+}
+.dialog__head {
   position: sticky;
   top: 0;
-  background: white;
-  padding: 15px 25px;
-  border-bottom: 1px solid var(--line);
   z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--surface-1);
+  border-bottom: 1px solid var(--border);
 }
-.dialogTop h2 {
-  font-size: 1.2rem;
+.dialog__head h2 {
+  font-size: var(--fs-lg);
 }
-.close {
-  flex: none;
-  border: 0;
-  background: var(--wash);
-  width: 32px;
-  height: 32px;
-  font-size: 1.38rem;
-  line-height: 1;
-  font-weight: 400;
+.dialog__body {
+  padding: var(--sp-4);
 }
-article {
-  padding: 21px 25px 26px;
+.dialog__body h2,
+.dialog__body h3 {
+  margin: var(--sp-4) 0 var(--sp-2);
 }
-article h2,
-article h3 {
-  margin: 15px 0 12px;
+.dialog__body p {
+  margin: var(--sp-2) 0 var(--sp-3);
 }
-article p,
-.notice {
-  margin: 10px 0 15px;
-}
-article p:last-child {
+.dialog__body p:last-child {
   margin-bottom: 0;
 }
-article .actions {
-  flex-wrap: wrap;
+.dialog__body li {
+  margin-bottom: var(--sp-2);
 }
-article .tabs {
-  width: fit-content;
-  margin-bottom: 14px;
-}
-.block {
-  background: var(--wash);
-  padding: 15px 17px;
-  border-radius: 12px;
-  margin: 16px 0;
-}
-.block .actions {
-  margin-top: 14px;
-}
-.gap {
-  margin-top: 19px;
-}
-article ol,
-article ul {
-  padding-left: 21px;
-  margin: 10px 0;
-}
-article li {
-  margin-bottom: 7px;
-}
-article label {
-  display: block;
-  font-size: 0.92rem;
-  font-weight: 600;
-  margin: 13px 0 6px;
-}
-article label > input,
-article label > select,
-article label > textarea {
-  display: block;
-  margin-top: 6px;
-  width: 100%;
-}
-.tick {
-  align-items: center;
-}
-.tick input {
-  margin: 0;
-  width: 17px;
-  height: 17px;
-  accent-color: var(--sea);
-}
-.pair {
+.dialog__body .pair {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: var(--sp-3);
 }
-.error:not(:empty) {
-  margin: 12px 0;
+.dialog__body .seg {
+  margin-bottom: var(--sp-3);
 }
 #toast {
   position: fixed;
-  bottom: 17px;
+  bottom: var(--sp-4);
   left: 50%;
+  z-index: 30;
   transform: translateX(-50%);
-  padding: 11px 18px;
-  background: #143944;
-  color: white;
-  font-size: 0.93rem;
-  border-radius: 11px;
-  max-width: 94%;
   width: max-content;
-  z-index: 5;
+  max-width: 94%;
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--surface-3);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-pop);
+  font-size: var(--fs-sm);
   pointer-events: none;
 }
-@media (max-width: 720px) {
-  .pair {
+@media (max-width: 640px) {
+  dialog {
+    width: 100%;
+    max-width: 100%;
+    max-height: 92dvh;
+    margin: auto 0 0;
+    border-radius: var(--r-lg) var(--r-lg) 0 0;
+  }
+  dialog.wide {
+    width: 100%;
+  }
+  .dialog__body .pair {
     grid-template-columns: 1fr;
     gap: 0;
-  }
-  .dialogTop,
-  article {
-    padding: 15px 18px;
   }
 }

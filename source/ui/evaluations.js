@@ -1,5 +1,9 @@
+// Evaluations view: page header, run selectors, KPI strip, gate callout, results table.
+// Owner: T1. Registers its own actions at the bottom of the file.
+const runSelect = (index, id) =>
+  `<label class="ev-run">${id === "base" ? "Baseline" : "Candidate"}<select id="${id}">${runs.map((x, k) => opt(index, k, x.name)).join("")}</select></label>`;
 function scoreHeader(r) {
-  const color = r.critical ? "danger" : r.missing || r.correct !== r.count ? "warn" : "clear";
+  const tone = r.critical ? "danger" : r.missing || r.correct !== r.count ? "warn" : "ok";
   const evidence =
     r.rows.find((t) => t.block) ||
     r.rows.find((t) => t.status === "Regression") ||
@@ -11,37 +15,40 @@ function scoreHeader(r) {
       : r.correct < r.count
         ? `Check the ${r.count - r.correct} remaining errors before you sign off.`
         : "All selected cases pass. This result only covers the scenarios tested.";
-  return `<div class="runs row"><div class="actions">${names(base, "base")}${btn(icon("swap"), "swap", "swap", "", 'aria-label="Swap baseline and candidate" title="Swap runs"')}${names(target, "target")}</div><div class="actions">${pill(runs[target].type === "Sample" && runs[base].type === "Sample" ? "Sample runs" : runs[target].type)}${btn("Export report", "report", "quiet", "report")}</div></div>
- <div class="stats">
- <div class="rate"><div class="donut" style="--s:${r.rate || 0}%"><span>${fmt(r.rate)}</span></div><div><b>Pass rate</b><small>${r.correct} of ${r.count} scored</small><strong class="${r.delta < 0 ? "bad" : "teal"}">${deltaText(r)}</strong></div></div>
- ${[
-   ["Fixed", r.fixes, "Fail to pass", "teal"],
-   ["Regressions", r.reg, "Pass to fail", "bad"],
-   ["Critical failures", r.critical, "Block release", "bad"],
- ]
-   .map(
-     ([l, v, d, tone]) =>
-       `<button data-do="quick" data-key="${l}" class="metric"><b>${l}</b><strong class="${v ? tone : ""}">${v}</strong><small>${d}</small></button>`,
-   )
-   .join("")}</div>
- <section class="verdict ${color}">${icon(r.critical ? "alert" : r.correct === r.count && !r.missing ? "check" : "lens")}<span><b>${r.gate}${cat === "All" ? "" : " · " + cat + " slice"}</b>${message}</span>${evidence ? btn("Inspect " + esc(evidence.id), "case", "link", "", `data-id="${evidence.id}"`) : ""}</section>`;
+  const kpis = [
+    kpi({
+      label: "Pass rate",
+      value: fmt(r.rate),
+      sub: `${r.correct} of ${r.count} scored · <span class="${r.delta < 0 ? "tone-danger" : "tone-ok"}">${deltaText(r)}</span>`,
+    }),
+    ...[
+      ["Fixed", r.fixes, "Fail to pass", "ok"],
+      ["Regressions", r.reg, "Pass to fail", "danger"],
+      ["Critical failures", r.critical, "Block release", "danger"],
+    ].map(([label, v, sub, t]) => kpi({ label, value: v, sub, tone: v ? t : "", act: "quick" })),
+    kpi({ label: "Unscored", value: r.missing, sub: "No candidate decision", tone: r.missing ? "warn" : "neutral" }),
+  ].join("");
+  return `<div class="ev-runs"><div class="actions">${runSelect(base, "base")}${btn(icon("swap"), "swap", "icon-btn", "", 'aria-label="Swap baseline and candidate" title="Swap runs"')}${runSelect(target, "target")}${pill(runs[target].type === "Sample" && runs[base].type === "Sample" ? "Sample runs" : runs[target].type)}</div></div>
+ <div class="kpi-grid">${kpis}</div>
+ ${callout(tone, `<b>${r.gate}${cat === "All" ? "" : " · " + cat + " slice"}</b> · ${message}${evidence ? " " + btn("Inspect " + esc(evidence.id), "case", "link", "", `data-id="${evidence.id}"`) : ""}`, r.critical ? "alert" : r.correct === r.count && !r.missing ? "check" : "lens", "ev-gate")}`;
 }
 function home() {
   $("#app").innerHTML =
-    hero(
-      "AI evaluation platform",
-      "Refunds &amp; promotions",
-      "Compare two support agents and catch policy errors before launch.",
-      btn("Run evaluation", "new", "primary", "play") + btn("View policy", "policy", "", "sheet"),
-    ) + '<section id="results"></section>';
+    pageHeader({
+      title: "Evaluations",
+      meta: "Compare two support agents and catch policy errors before launch.",
+      actions:
+        btn("Run evaluation", "new", "primary", "play") + btn("Export report", "report", "", "report"),
+    }) + '<section id="results"></section>';
   comparison();
 }
 function comparison() {
   const r = current();
   if (filter === "Failures" && r.correct === r.count) filter = "All";
+  setCrumb("Evaluations", runs[target].name + " vs " + runs[base].name);
   $("#results").innerHTML =
     scoreHeader(r) +
-    `<div class="bar row"><h2>Case results</h2><div class="actions">${segments(
+    `<div class="toolbar"><h2>Case results</h2><div class="toolbar__tools">${segments(
       [
         ["Failures", "Failures " + (r.count - r.correct)],
         ["Fixed", "Fixed " + r.fixes],
@@ -52,4 +59,64 @@ function comparison() {
     )}${groupSelect()}</div></div>
  <div id="list"></div>`;
   list();
+}
+function resultRows() {
+  const r = current();
+  const data = r.rows.filter(
+    (t) =>
+      filter === "All" ||
+      (filter === "Failures" && !t.after && t.b) ||
+      (filter === "Regressions" && t.status === "Regression") ||
+      (filter === "Critical failures" && t.block) ||
+      t.status === filter,
+  );
+  const { visible, pager } = paginate(data);
+  const rows = visible.map(
+    (t) =>
+      `<button class="dt__row" data-do="case" data-id="${t.id}">${dtCell("Scenario", `<span class="dt__title">${esc(t.title)}<small><span class="mono">${t.id}</span> · ${t.group}${t.block ? " · Critical" : ""}</small></span>`, "dt__cell--main")}${dtCell("Expected", esc(expected(t)))}${dtCell("Baseline", esc(describe(t.a)))}${dtCell("Candidate", esc(describe(t.b)), !t.after && t.b ? "tone-danger" : "")}${dtCell("Change", badge(t), "dt__cell--status")}<span class="dt__cell dt__more" aria-hidden="true">›</span></button>`,
+  );
+  $("#list").innerHTML =
+    (["Regressions", "Critical failures"].includes(filter)
+      ? `<div class="filter-note">Showing ${filter.toLowerCase()} ${btn("Clear filter ×", "clear", "link")}</div>`
+      : "") +
+    dataTable({
+      heads: ["Scenario", "Expected", "Baseline", "Candidate", "Change", ""],
+      cols: "minmax(0,2fr) minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr) 104px 12px",
+      rows,
+    }) +
+    pager;
+}
+registerActions({
+  swap() {
+    [base, target] = [target, base];
+    page = 0;
+    comparison();
+  },
+  // status, quick and clear all set the result filter; quick (KPI cards) also scrolls to the table
+  status(b) {
+    setFilter(b);
+  },
+  quick(b) {
+    setFilter(b);
+    $("#results .toolbar").scrollIntoView({ block: "nearest" });
+  },
+  clear(b) {
+    setFilter(b);
+  },
+  next() {
+    page += 1;
+    list();
+    $(".toolbar").scrollIntoView({ block: "start" });
+  },
+  prev() {
+    page -= 1;
+    list();
+    $(".toolbar").scrollIntoView({ block: "start" });
+  },
+  report: () => exportReport(),
+});
+function setFilter(b) {
+  filter = b.dataset.key || "All";
+  page = 0;
+  comparison();
 }

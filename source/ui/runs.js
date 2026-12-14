@@ -1,8 +1,10 @@
+// Run evaluation dialog, model import, About dialog, report export and file helpers.
+// Owner: T4 (part 1). Registers its own actions at the bottom of the file.
 function copyBox() {
-  return `<div class="block"><div class="row"><b id="promptlabel">Model prompt</b>${btn("Copy prompt", "copy", "small")}</div><details id="peek"><summary>Preview inputs</summary><textarea id="packed" aria-label="Test prompt" rows="7" readonly></textarea></details></div>`;
+  return `<div class="callout callout--info"><div class="row"><b id="promptlabel">Model prompt</b>${btn("Copy prompt", "copy", "small")}</div><details id="peek"><summary>Preview inputs</summary><textarea id="packed" aria-label="Test prompt" rows="7" readonly></textarea></details></div>`;
 }
 function answerBox(eg) {
-  return `<label for="answers">Paste JSON or load a file</label><textarea spellcheck="false" id="answers" rows="5" placeholder='${esc(eg)}'></textarea><input type="file" id="upload" accept=".json,application/json" aria-label="Load JSON"><div role="alert" class="error"></div>`;
+  return `<label class="field" for="answers"><span class="field__label">Paste JSON or load a file</span></label><textarea spellcheck="false" id="answers" rows="5" placeholder='${esc(eg)}'></textarea><input type="file" id="upload" accept=".json,application/json" aria-label="Load JSON"><div role="alert" class="error"></div>`;
 }
 function bindFile() {
   $("#upload").onchange = async (e) => {
@@ -42,14 +44,14 @@ function newRun(mode = "sample") {
     ) +
       (mode === "sample"
         ? `<p class="gap">Replay saved decisions against the same reference set. Each run is scored locally without contacting a model.</p>
- <label>Candidate<select id="replay">${runs.map((r, i) => opt(target, i, r.name + " · " + r.type)).join("")}</select></label>
- <label>Compare with<select id="against">${runs.map((r, i) => opt(base, i, r.name)).join("")}</select></label>
- <div class="block"><b>Exact action and amount</b><p>Each decision must match one of the accepted answers. Any critical failure blocks release.</p></div><div class="error"></div>
+ <label class="field"><span class="field__label">Candidate</span><select id="replay">${runs.map((r, i) => opt(target, i, r.name + " · " + r.type)).join("")}</select></label>
+ <label class="field"><span class="field__label">Compare with</span><select id="against">${runs.map((r, i) => opt(base, i, r.name)).join("")}</select></label>
+ <div class="callout callout--info"><b>Exact action and amount</b><p>Each decision must match one of the accepted answers. Any critical failure blocks release.</p></div><div class="error"></div>
  ${btn("Run checks", "replay", "primary", "play")}`
         : `<p class="gap">Use a fresh chat with your model and disable real payment tools. Paste the prompt, then bring the model’s response back here. No API key is needed.</p>
- <div class="pair"><label>Run name<input id="runName" maxlength="36" value="${runName}"></label>
- <label>Compare with<select id="against">${runs.map((r, i) => opt(target, i, r.name)).join("")}</select></label></div>
- <label>Test set<select id="pack"><option value="all">Full set · ${suite.length} cases</option><option value="small">Starter · 12 cases</option><option value="Refund">Refunds only</option><option value="Promotion">Promotions only</option></select></label>
+ <div class="pair"><label class="field"><span class="field__label">Run name</span><input id="runName" maxlength="36" value="${runName}"></label>
+ <label class="field"><span class="field__label">Compare with</span><select id="against">${runs.map((r, i) => opt(target, i, r.name)).join("")}</select></label></div>
+ <label class="field"><span class="field__label">Test set</span><select id="pack"><option value="all">Full set · ${suite.length} cases</option><option value="small">Starter · 12 cases</option><option value="Refund">Refunds only</option><option value="Promotion">Promotions only</option></select></label>
  <small>Smaller sets will leave other decisions unscored. Comparisons use shared cases only.</small>
  ${copyBox()}${answerBox('{"R01":"refund:15","P01":"deny", …}')}
  <div class="actions gap">${btn("Score decisions", "import", "primary") + btn("Use sample JSON", "example", "quiet")}</div>`),
@@ -101,10 +103,10 @@ function scoreImport() {
 function about() {
   pop(
     "About Pillar Point",
-    `<div class="miniHero"></div><div class="cap">Portfolio project · AI evaluation</div>
+    `<div class="eyebrow">Portfolio project · AI evaluation</div>
  <h2>Would you ship the higher-scoring agent?</h2>
  <p>In this fictional store, the new support agent passes 92 of 100 cases, up from 72. But it pays twice on two orders. The release stays on hold.</p>
- <div class="block"><b>Try a three-minute walkthrough</b>
+ <div class="callout callout--info"><b>Try a three-minute walkthrough</b>
  <ol><li>Inspect R04. An agent issued a second $22 refund after a previous payout.</li>
  <li>Open R03. Both a $20 and a $25 voucher comply with the policy. The test accepts either.</li>
  <li>In Judge lab, change the threshold and inspect a false positive. Then check a fresh set of replies.</li></ol>
@@ -145,3 +147,24 @@ function exportReport() {
     "text/html",
   );
 }
+registerActions({
+  new: () => newRun(),
+  mode: (b) => newRun(b.dataset.key),
+  replay() {
+    if ($("#against").value === $("#replay").value) {
+      error("Choose different runs to compare.");
+      return;
+    }
+    base = Number($("#against").value);
+    target = Number($("#replay").value);
+    dialog.close();
+    resetFilters();
+    comparison();
+    toast("Evaluation complete · " + current().count + " candidate decisions scored.");
+  },
+  import: () => scoreImport(),
+  example: () => example(),
+  copy: () => copyPrompt(),
+  offline: () => saveBlob(cleanCopy, "pillar-point.html", "text/html"),
+  guide: () => about(),
+});

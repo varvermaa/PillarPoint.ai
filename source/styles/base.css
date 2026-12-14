@@ -1,3 +1,14 @@
+/* Reset, typography and small utilities. No component styling here. */
+* {
+  box-sizing: border-box;
+}
+html {
+  font: var(--fs-md) / var(--lh) var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  -webkit-text-size-adjust: 100%;
+}
 body,
 h1,
 h2,
@@ -5,12 +16,40 @@ h3,
 p {
   margin: 0;
 }
-*:focus-visible {
-  outline: 3px solid #3182b8;
-  outline-offset: 3px;
+body {
+  min-height: 100dvh;
 }
 body:has(dialog[open]) {
   overflow: hidden;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+  font-weight: 600;
+}
+h1 {
+  font-size: var(--fs-xl);
+}
+h2 {
+  font-size: var(--fs-lg);
+}
+h3 {
+  font-size: var(--fs-md);
+}
+small,
+.fine {
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
 }
 a,
 button,
@@ -27,34 +66,13 @@ summary,
 input[type="range"] {
   cursor: pointer;
 }
-button,
-nav a,
-.runLabel {
-  font-size: 0.91rem;
-  font-weight: 600;
-}
-button,
-a,
-.actions,
-.row,
-.tabs,
-.runLabel,
-.top,
-.scenario,
-.rate,
-.verdict,
-.finder,
-.pill,
-.decision,
-.tick,
-nav {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 svg {
-  height: 18px;
-  width: 18px;
+  height: 16px;
+  width: 16px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
@@ -62,66 +80,91 @@ svg {
   stroke-linecap: round;
   flex: none;
 }
-a {
-  text-decoration: none;
+details {
+  padding: var(--sp-2) 0;
+}
+summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 500;
+}
+pre {
+  margin: var(--sp-2) 0 0;
+  white-space: pre-wrap;
+  background: var(--surface-3);
+  color: var(--text);
+  font: var(--fs-sm) / 1.5 var(--font-mono);
+  padding: var(--sp-3);
+  border-radius: var(--r-md);
+}
+ol,
+ul {
+  padding-left: 20px;
+}
+/* Utilities shared by every view */
+.row,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
 }
 .row {
   justify-content: space-between;
 }
-.cap {
-  font-size: 0.77rem;
+.actions {
+  flex-wrap: wrap;
+}
+.gap {
+  margin-top: var(--sp-4);
+}
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.93em;
+}
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.muted {
+  color: var(--text-muted);
+}
+.eyebrow {
+  font-size: var(--fs-xs);
   line-height: 1.4;
-  font-weight: 700;
-  letter-spacing: 1.35px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--sea);
+  color: var(--text-muted);
 }
-h1,
-h2,
-h3 {
-  letter-spacing: -0.032em;
-  line-height: 1.16;
+/* Text tone utilities, for status text only */
+.tone-ok {
+  color: var(--ok);
 }
-h1 {
-  font-size: clamp(2rem, 4vw, 2.75rem);
-  font-weight: 680;
-  margin: 6px 0 8px;
+.tone-warn {
+  color: var(--warn);
 }
-h2 {
-  font-size: 1.36rem;
+.tone-danger {
+  color: var(--danger);
 }
-h3 {
-  font-size: 1.11rem;
+.skip {
+  position: absolute;
+  left: var(--sp-2);
+  top: -48px;
+  z-index: 20;
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--accent-bg);
+  color: var(--accent-fg);
+  border-radius: var(--r-md);
 }
-small,
-.fine,
-footer {
-  font-size: 0.875rem;
-  line-height: 1.5;
-  color: var(--soft);
-  font-weight: 400;
+.skip:focus {
+  top: var(--sp-2);
 }
-details {
-  padding: 8px 0;
-}
-summary {
-  cursor: pointer;
-  color: var(--sea);
-  font-size: 0.93rem;
-  font-weight: 575;
-}
-pre {
-  white-space: pre-wrap;
-  background: #102f40;
-  color: #eaf6f4;
-  padding: 12px;
-  border-radius: 9px;
-}
-@media (max-width: 720px) {
-  h1 {
-    font-size: clamp(1.48rem, 6.3vw, 2.25rem);
-  }
-  .cap {
-    font-size: 0.75rem;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

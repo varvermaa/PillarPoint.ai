@@ -18,7 +18,7 @@ The first check stops at the first unlabeled case. Fill in [your labels](learn/l
 
 ## Run it
 
-Open the app at **https://varvermaa.github.io/PillarPoint.ai/app/**, or download the repository and open [index.html](index.html) in a modern browser. The project website is at https://varvermaa.github.io/PillarPoint.ai/. Everything the app needs is embedded in that one file. No account, API key, server, third-party packages or network connection is required. The page keeps its working state in memory. Export results before refreshing.
+Open the app at **https://varvermaa.github.io/PillarPoint.ai/app/**, or download the repository and open [index.html](index.html) in a modern browser. The project website is at https://varvermaa.github.io/PillarPoint.ai/. Everything the app needs is embedded in that one file. No account, API key, server, third-party packages or network connection is required. The page keeps its working state in memory, so export results before refreshing. Only your light or dark theme choice is saved in the browser.
 
 ## Two-minute walkthrough
 

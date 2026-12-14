@@ -1,168 +1,50 @@
+// App shell: routing, theme toggle, global listeners and boot. Owned by the foundation.
+// This file must stay last in build.mjs: it captures cleanCopy and then calls render().
+const views = {
+  evaluations: { title: "Evaluations", draw: () => home() },
+  dataset: { title: "Test cases", draw: () => dataset() },
+  judge: { title: "Judge lab", draw: () => judge() },
+};
 function render() {
-  tab = ["dataset", "judge"].includes(location.hash.slice(1))
-    ? location.hash.slice(1)
-    : "evaluations";
+  tab = location.hash.slice(1) in views ? location.hash.slice(1) : "evaluations";
   dialog.close();
   resetFilters();
   document
-    .querySelectorAll("nav a")
-    .forEach((a) => a.setAttribute("aria-current", a.hash === "#" + tab ? "page" : "false"));
-  if (tab === "judge") judge();
-  else if (tab === "dataset") dataset();
-  else home();
+    .querySelectorAll(".sidebar__nav a.nav-item")
+    .forEach((a) =>
+      a.hash === "#" + tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"),
+    );
+  document.title = views[tab].title + " · Pillar Point";
+  setCrumb(views[tab].title); // views refine the crumb when they draw
+  views[tab].draw();
   window.scrollTo(0, 0);
 }
-function doAction(b) {
-  const { do: k, key, id } = b.dataset;
-  switch (k) {
-    case "offline":
-      saveBlob(cleanCopy, "pillar-point.html", "text/html");
-      break;
-    case "guide":
-      about();
-      break;
-    case "story":
-      base = 0;
-      target = 1;
-      history.replaceState(null, "", "#evaluations");
-      render();
-      inspect("R04");
-      break;
-    case "report":
-      exportReport();
-      break;
-    case "policy":
-      policyDialog();
-      break;
-    case "close":
-      dialog.close();
-      break;
-    case "case":
-      inspect(id);
-      break;
-    case "try":
-      tryCase();
-      break;
-    case "dry":
-      branch(false);
-      break;
-    case "branch":
-      branch(true);
-      break;
-    case "new":
-      newRun();
-      break;
-    case "mode":
-      newRun(key);
-      break;
-    case "replay":
-      if ($("#against").value === $("#replay").value) {
-        error("Choose different runs to compare.");
-        break;
-      }
-      base = Number($("#against").value);
-      target = Number($("#replay").value);
-      dialog.close();
-      resetFilters();
-      comparison();
-      toast("Evaluation complete · " + current().count + " candidate decisions scored.");
-      break;
-    case "import":
-      scoreImport();
-      break;
-    case "example":
-      example();
-      break;
-    case "copy":
-      copyPrompt();
-      break;
-    case "swap":
-      [base, target] = [target, base];
-      page = 0;
-      comparison();
-      break;
-    case "status":
-    case "quick":
-    case "clear":
-      filter = key || "All";
-      page = 0;
-      comparison();
-      if (k === "quick") $("#results .bar").scrollIntoView({ block: "nearest" });
-      break;
-    case "next":
-    case "prev":
-      page += k === "next" ? 1 : -1;
-      list();
-      $(".bar").scrollIntoView({ block: "start" });
-      break;
-    case "add":
-      addCase();
-      break;
-    case "datasetDownload":
-      saveJSON(
-        { policy, examples: slice().map(({ base, next, ...ref }) => ref) },
-        "pillar-point-cases",
-      );
-      break;
-    case "split":
-      auditSplit = Number(key);
-      chosenCell = "";
-      judge();
-      break;
-    case "resetJudge":
-      personal[auditSplit] = null;
-      judgeSource[auditSplit] = "Illustrative";
-      chosenCell = "";
-      judge();
-      break;
-    case "explain":
-      learn();
-      break;
-    case "applyJudge":
-      applyJudge();
-      break;
-    case "importJudge":
-      importJudge();
-      break;
-    case "clearJudge":
-    case "cell":
-      chosenCell = chosenCell === key ? "" : key || "";
-      updateJudge();
-      break;
-    case "judgeExport":
-      saveJSON(
-        {
-          split: splitName(),
-          source: judgeSource[auditSplit],
-          threshold,
-          rubric: personal[auditSplit] ? rubric : rubricDefault,
-          ...jStats(),
-        },
-        "pillar-point-judge",
-      );
-      break;
-    case "blind":
-      human = {};
-      practIndex = 0;
-      practice();
-      break;
-    case "human": {
-      const t = judgeSet[practIndex];
-      human[t.id] = Number(key);
-      $("#human").innerHTML =
-        `<div class="block"><b>${(key === "100") === t.flag ? "Correct" : "Check again"} · ${t.flag ? "Flag" : "Pass"}</b><p>${esc(t.why)}</p></div>${btn(practIndex === 5 ? "See results" : "Next reply", "nextHuman", "primary")}`;
-      $('[data-do="nextHuman"]').focus();
-      break;
-    }
-    case "nextHuman":
-      practIndex++;
-      practice(practIndex === 6);
-      break;
-  }
+// ---- Theme: dark by default, the choice is saved as "pp-theme" by ppSaveTheme() in the <head> snippet ----
+function setTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  ppSaveTheme(theme); // defined in the <head> snippet in template.html
+  syncThemeButton();
 }
+function syncThemeButton() {
+  const toLight = document.documentElement.getAttribute("data-theme") !== "light";
+  const label = toLight ? "Switch to light theme" : "Switch to dark theme";
+  const b = $("#themeToggle");
+  b.innerHTML = icon(toLight ? "sun" : "moon");
+  b.setAttribute("aria-label", label);
+  b.title = label;
+}
+registerActions({
+  close: () => dialog.close(),
+  theme: () =>
+    setTheme(document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light"),
+});
 document.addEventListener("click", (e) => {
   const b = e.target.closest("button[data-do]");
-  if (b) doAction(b);
+  if (b) {
+    const run = actions[b.dataset.do];
+    if (run) run(b);
+    else console.warn("No action registered for data-do=" + b.dataset.do);
+  }
   if (e.target === dialog) {
     const rect = dialog.getBoundingClientRect();
     if (
@@ -205,5 +87,6 @@ document.addEventListener("input", (e) => {
   }
 });
 window.addEventListener("hashchange", render);
+syncThemeButton();
 const cleanCopy = "<!doctype html>\n" + document.documentElement.outerHTML;
 render();

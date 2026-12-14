@@ -28,7 +28,7 @@ const scriptFiles = [
   "ui/runs.js",
   "ui/shell.js",
 ];
-const css = styleFiles.map(read).join("\n").replaceAll("COAST_ASSET", img("coast.svg"));
+const css = styleFiles.map(read).join("\n");
 const js = scriptFiles.map(read).join("\n");
 const html = read("template.html")
   .replaceAll("MARK_ASSET", img("mark.svg"))

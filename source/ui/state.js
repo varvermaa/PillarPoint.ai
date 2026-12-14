@@ -22,50 +22,22 @@ let auditSplit = 0,
   practIndex = 0;
 const slice = () => suite.filter((t) => cat === "All" || t.group === cat);
 const current = () => evaluate(slice(), runs[base].data, runs[target].data);
-const names = (index, id) =>
-  `<label class="runLabel">${id === "base" ? "Baseline" : "Candidate"}<select id="${id}">${runs.map((x, k) => opt(index, k, x.name)).join("")}</select></label>`;
-function list() {
-  const bank = tab === "dataset",
-    r = current();
-  const match = (t) =>
-    [t.id, t.title, t.customer, t.facts, t.why, ...t.allow]
-      .join(" ")
-      .toLowerCase()
-      .includes(term.toLowerCase().trim());
-  const data = bank
-    ? slice().filter(match)
-    : r.rows.filter(
-        (t) =>
-          filter === "All" ||
-          (filter === "Failures" && !t.after && t.b) ||
-          (filter === "Regressions" && t.status === "Regression") ||
-          (filter === "Critical failures" && t.block) ||
-          t.status === filter,
-      );
+// Shared pagination for both tables. Page size is 10. Returns the visible slice and the pager html.
+function paginate(data, noun = "cases") {
   const limit = 10,
     pages = Math.max(1, Math.ceil(data.length / limit));
   page = Math.max(0, Math.min(page, pages - 1));
   const visible = data.slice(page * limit, page * limit + limit);
-  const heads = bank
-    ? ["Scenario", "Expected action", "Policy rule", "Priority"]
-    : ["Scenario", "Expected", "Baseline", "Candidate", "Change"];
-  const cell = (name, v, c = "") => `<span class="cell ${c}" data-head="${name}">${v}</span>`;
-  $("#list").innerHTML =
-    `${!bank && ["Regressions", "Critical failures"].includes(filter) ? `<div class="actions highlight">Showing ${filter.toLowerCase()} ${btn("Clear filter ×", "clear", "link")}</div>` : ""}
- <div class="caseTable ${bank ? "bank" : ""}"><div class="tableRow cols">${heads.map((h) => "<span>" + h + "</span>").join("")}<span></span></div>
- ${
-   visible
-     .map(
-       (
-         t,
-       ) => `<button class="tableRow result" data-do="case" data-id="${t.id}"><span class="scenario"><span class="tile ${t.group === "Promotion" ? "purple" : ""}">${icon(t.group === "Promotion" ? "tag" : "coin")}</span><span>${esc(t.title)}<small>${t.id} · ${t.group}${!bank && t.block ? " · Critical" : ""}</small></span></span>
- ${cell("Expected", esc(expected(t)))}
- ${bank ? cell("Rule", t.rule ? "Rule " + t.rule : "Custom") + cell("Priority", pill(t.critical ? "Critical" : "Standard", t.critical ? "coral" : "neutral")) : cell("Baseline", esc(describe(t.a))) + cell("Candidate", esc(describe(t.b)), !t.after && t.b ? "bad" : "") + cell("Change", badge(t))}
- <span class="more" aria-hidden="true">+</span></button>`,
-     )
-     .join("") || '<p class="empty">No matching cases. Try another filter.</p>'
- }
- </div>${pages > 1 ? `<div class="row pager"><small>${page * limit + 1}–${page * limit + visible.length} of ${data.length} cases</small><div class="actions">${btn("Previous", "prev", "small", "", "" + (page === 0 ? "disabled" : ""))}${btn("Next", "next", "small", "", "" + (page + 1 === pages ? "disabled" : ""))}</div></div>` : ""}`;
+  const pager =
+    pages > 1
+      ? `<div class="row pager"><small>${page * limit + 1}–${page * limit + visible.length} of ${data.length} ${noun}</small><div class="actions">${btn("Previous", "prev", "small", "", "" + (page === 0 ? "disabled" : ""))}${btn("Next", "next", "small", "", "" + (page + 1 === pages ? "disabled" : ""))}</div></div>`
+      : "";
+  return { visible, pager };
+}
+// Fills #list. Evaluations rows live in evaluations.js, the dataset rows in test-cases.js.
+function list() {
+  if (tab === "dataset") caseRows();
+  else resultRows();
 }
 function createRun(name, data, type) {
   if (!name.trim()) throw Error("Give your run a name.");
