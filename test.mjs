@@ -70,7 +70,8 @@ test("offline document has two embedded scripts and no external runtime dependen
   const doc = read((process.argv[2] || ".") + "/index.html");
   assert.ok(!/https?:\/\//.test(doc));
   // Exactly two scripts: the theme bootstrap (#theme-init) and the app script.
-  const scripts = [...doc.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)];
+  // Case-insensitive and tolerant of "</script >" so an odd tag cannot slip past the count.
+  const scripts = [...doc.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script[^>]*>/gi)];
   assert.equal(scripts.length, 2);
   const theme = scripts.find((m) => /\bid="theme-init"/.test(m[1]));
   const app = scripts.find((m) => m[1].trim() === "");
