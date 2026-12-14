@@ -17,6 +17,26 @@ Pitch explanations accordingly. Statistics, metrics and evaluation ideas (precis
 - **Explain before acting on anything hard to reverse** (deleting, force-pushing, changing repo Settings) and let the owner confirm.
 - **Flag data quality and correctness problems loudly**, never bury them. Report test and CI results honestly, including failures.
 
+## SWE team onboarding for the sample audit workspace
+
+Start in the PillarPoint.ai checkout. The sibling `aws-ai-agent` repo contains the FastAPI learning project. Read the owner decisions in [the product package](docs/product/README.md), then [the product brief](docs/product/BRIEF.md) and [the screen spec](docs/product/DESIGN_SPEC.md). The current milestone is a navigable audit workspace with labeled sample data, the public landing page, and a Python pseudocode map. The existing run evaluator, case library and judge calibration still work locally. The Phase 7 simulator is paused.
+
+| Role and branch | Owns | First acceptance check |
+| --- | --- | --- |
+| App engineer on `feat/ui-foundation` | `source/`, app build, generated HTML and app tests | Open the built app offline. Follow the refund finding for conversation #48213 from Findings to its evidence. Confirm the order shows $15 paid and the ledger shows $20 refunded. Test the case library, run comparison and judge calibration. |
+| Website engineer on `feat/site-v3` | `website/` and its Pages smoke check | Preview the static export under `/PillarPoint.ai/` at 390 and 1440 pixels. Follow “Open the app” to `/PillarPoint.ai/app/`. Review the illustrative labels and visible owner placeholders. |
+| Audit engineer on `feat/audit-contracts` | `audit/` example contracts, pseudocode and pipeline map | Trace #48213 from transcript to finding. Amounts use integer cents. The owner writes R-07 and the Right check in tutor mode. |
+| SWE manager and moderator | Shared interfaces, sample consistency and integration | Rebuild from source, compare sidebar and group totals, exercise all seven routes, run the combined checks and report the tested commit IDs. |
+| Owner | Product decisions, tutor exercises and release | Review the local feature branches, push from VS Code, open PRs and merge one at a time after checks pass. |
+
+### First local run
+
+1. At the repo root, run `node --version` (22+) and `python3 --version` (3.10+). On the app branch, run `node build.mjs` and `node test.mjs`. Open the generated `index.html` in a browser.
+2. On the website branch, run `npm ci` and `npm run qc` from `website/`. From the repo root, run `PAGES_BASE_PATH=/PillarPoint.ai bash scripts/build-pages.sh` to build the combined site. See the setup table below for the full checks.
+3. On the audit branch, read `audit/README.md` beside the four JSON examples in `audit/contracts/`. The next engineering slice adds contract validation. The owner then implements R-07 and Right, followed by Real, Stuck, extraction, statistics and connectors in separate changes.
+
+Keep sample counts and customer data distinguishable in the UI, downloads and public copy. Refer questions about booking, sign-in, SOC 2, prices and vendor importer support to the owner when they affect a release. Include the branch, checks run, a reproducible example and any open decision in each handoff.
+
 ## Default feature workflow
 
 Models: the SWE manager runs on Claude Opus with high reasoning effort; SWE agents run on Claude Sonnet with medium effort.
