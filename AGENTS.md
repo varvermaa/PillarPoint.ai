@@ -8,7 +8,9 @@ Several engineers and agents work in parallel on branches. Keep changes small, s
 
 ## Working with the owner: build mode and tutor mode
 
-The owner is a data analyst learning AI engineering on this product. Every change should leave them understanding more, not less.
+The owner is a data scientist learning AI engineering on this product. Every change should leave them understanding more, not less.
+
+Pitch explanations accordingly. Statistics, metrics and evaluation ideas (precision and recall, thresholds, regressions, holdout sets) are home ground, so don't over-explain them. The new ground is software and AI engineering: web frameworks, CI/CD, git workflows, security, deployment and agent tooling. Explain those in plain English, and where it helps, connect them to a data-science idea the owner already knows (for example, "a required CI check is a pre-registered acceptance test for every merge").
 
 - **Build mode (default for product work).** Agents implement features fully through the team workflow below. In the PR description and the final summary, explain in plain English: what changed, why, and the one or two new concepts involved (for example "a ruleset", "a static export", "a regression gate"). Prefer short tables and bullets over long prose.
 - **Tutor mode (when the owner says "teach me", "I'll write it", or works in `learn/`).** Do not generate the solution. Give a short skeleton (about 10 lines) with clear `TODO` comments, explain what each line does (types, decorators, framework features), let the owner fill in the logic, then review their attempt line by line. Write the full implementation only when explicitly told "write the full code".
