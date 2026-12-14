@@ -45,7 +45,7 @@ export const headerCta: Link = openApp;
 export const hero = {
   eyebrow: "Offline evals for support agents",
   title: "See the failures behind the score.",
-  lead: "A newer agent can raise its pass rate and still pay a customer twice. PillarPoint scores refund, voucher and promotion decisions against store policy and puts critical regressions next to the overall number.",
+  lead: "A newer agent can raise its resolution rate while customers come back with the same problem under a new label, and every repeat resolution adds spend. PillarPoint checks each refund, voucher and promotion decision against store policy and puts critical regressions next to the overall number.",
   primary: openApp,
   secondary: startLab,
   image: {
