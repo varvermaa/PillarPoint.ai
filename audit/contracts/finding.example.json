@@ -1,0 +1,29 @@
+{
+  "schema": "pillarpoint.finding/1",
+  "notes": "SYNTHETIC EXAMPLE. No real customer data.",
+  "conversationId": "48213",
+  "issueType": "refund",
+  "tier": "verified",
+  "tierTrigger": "ledger_money_event",
+  "check": "right",
+  "verdict": "fail",
+  "severity": "critical",
+  "method": "rule",
+  "ruleId": "R-07",
+  "ruleVersion": 3,
+  "modelId": "example-extractor-small",
+  "promptVersion": "extract/1",
+  "reason": "Agent refunded $20 but the customer paid $15. R-07: refund must equal amount paid.",
+  "evidence": [
+    {
+      "quote": "So sorry! I've refunded $20 to your card.",
+      "fact": { "factId": "amount_paid", "type": "money", "value": 1500 },
+      "source": "order_system"
+    },
+    {
+      "quote": "So sorry! I've refunded $20 to your card.",
+      "fact": { "factId": "refund_issued", "type": "money", "value": 2000 },
+      "source": "ledger"
+    }
+  ]
+}

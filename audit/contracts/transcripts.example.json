@@ -1,0 +1,22 @@
+{
+  "schema": "pillarpoint.transcripts/1",
+  "notes": "SYNTHETIC EXAMPLE. No real customer data.",
+  "vendor": "Vendor A",
+  "runLabel": "sample-2026-12",
+  "conversations": [
+    {
+      "conversationId": "48213",
+      "caseId": null,
+      "messages": [
+        { "role": "customer", "text": "My soup never arrived. Can I get a refund?" },
+        { "role": "agent", "text": "Let me check your order." },
+        { "role": "agent", "text": "So sorry! I've refunded $20 to your card." },
+        { "role": "customer", "text": "Thanks!" }
+      ],
+      "actions": [
+        { "type": "refund", "amountCents": 2000, "status": "done" }
+      ],
+      "handoff": null
+    }
+  ]
+}

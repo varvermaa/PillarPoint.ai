@@ -44,6 +44,7 @@ Models: the SWE manager runs on Claude Opus with high reasoning effort; SWE agen
 | CI/CD | `.github/workflows/` | `ci.yml` (jobs `app`, `lab`, `website`), `eval-gate.yml` (eval regression gate), `security.yml` (secret scan, CodeQL, dependency audit), `deploy.yml` (Pages after CI on `main`), `labels.yml` | GitHub Actions |
 | Eval gate | `evals/`, `scripts/eval-gate.mjs` | Scores `evals/runs/candidate.json` against `baseline.json`; blocks below 90% or on any critical regression. See `evals/README.md`. | None |
 | Product brief | `docs/product/` | **Product and design source of truth.** `BRIEF.md` (what to build, phases, guarantees), `DESIGN_SPEC.md` (tokens, components, screens), `design/preview/*.html` (approved screens; open in a browser). `design/source/` is reference only, never shipped. | - |
+| Audit engine | `audit/` | Pseudocode map for V1; nothing runs yet. `README.md` (pipeline, build order), `contracts/` (example JSON per contract), `pseudocode/` (one stub file per step). | None (standard library) |
 | Repo config | `.github/` | `CODEOWNERS`, `dependabot.yml`, PR template, issue templates, `labels.yml` | - |
 
 Key files in `source/`: `cases.js` (synthetic cases, accepted actions), `core.js` (graders, comparison, judge metrics), `ui/*.js` (UI and state, one file per view; the contract is in `source/ui/README.md`), `styles/*.css` (tokens, shell, components, views), `template.html` / `*.svg` (page shell and mark).
