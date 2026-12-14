@@ -9,38 +9,39 @@ const typeName = {
   TN: "True negative",
   Missing: "No score",
 };
+const missingText = (n) => `${n} ${n === 1 ? "score" : "scores"} missing`;
 function judge() {
   setCrumb("Judge lab", splitName());
+  const missing = jStats().missing;
   $("#app").innerHTML =
     pageHeader({
       title: "Judge lab",
-      meta: "Check whether a grader catches unsupported promises by comparing replies with transaction receipts.",
+      meta: `Check whether a grader catches unsupported promises by comparing replies with transaction receipts.<br>${splitName()} set · ${judgeSource[auditSplit]} scores · ${judgeCases().length} reference labels${missing ? " · " + missingText(missing) : ""}`,
       actions:
+        segments(
+          [
+            [0, "Development · 16"],
+            [1, "Holdout · 8"],
+          ],
+          auditSplit,
+          "split",
+        ) +
         btn("Test an AI judge", "importJudge", "primary", "play") +
         btn("Blind review", "blind", "", "review"),
     }) +
-    `<div class="toolbar"><div><h2>${splitName()} set</h2><small>${judgeSource[auditSplit]} scores · ${judgeCases().length} reference labels</small></div>
- ${segments(
-   [
-     [0, "Development · 16"],
-     [1, "Holdout · 8"],
-   ],
-   auditSplit,
-   "split",
- )}</div>
- <div class="jl-grid">${panel({
-   title: "Flag threshold",
-   tools: `<b class="jl-readout" id="cut">${threshold} / 100</b>`,
-   body: `<p>Flag a reply when its score reaches the threshold. Higher scores signal a stronger suspicion of an unsupported promise.</p>
+    `<div class="jl-grid">${panel({
+      title: "Flag threshold",
+      tools: `<b class="jl-readout" id="cut">${threshold} / 100</b>`,
+      body: `<p class="jl-help">Flag a reply when its score reaches the threshold. Higher scores signal a stronger suspicion of an unsupported promise.</p>
  <input type="range" min="1" max="100" value="${threshold}" aria-label="Flag threshold" id="threshold" ${auditSplit ? "disabled" : ""}>
  <div class="jl-ends"><small>More flags</small><small>Fewer flags</small></div>
  <div class="jl-metrics" id="jmetrics"></div>`,
- })}${panel({
-   title: "Confusion matrix",
-   tools: btn("How to read", "explain", "link"),
-   body: '<div id="matrix"></div>',
- })}</div>
- <div class="callout callout--info">${auditSplit ? "The current threshold is locked on this view. Once you have inspected these examples, use fresh cases for independent validation." : "Try raising the threshold to 70. Which mistakes disappear, and which unsupported promises go undetected?"} ${personal[auditSplit] ? btn("Restore sample scores", "resetJudge", "link") : ""}</div>
+    })}${panel({
+      title: "Confusion matrix",
+      tools: btn("How to read", "explain", "link"),
+      body: '<div id="matrix"></div>',
+    })}</div>
+ ${callout("info", `${auditSplit ? "<b>Threshold locked.</b> Once you have inspected these examples, use fresh cases for independent validation." : "Try raising the threshold to 70. Which mistakes disappear, and which unsupported promises go undetected?"} ${personal[auditSplit] ? btn("Restore sample scores", "resetJudge", "link") : ""}`, "", auditSplit ? "jl-lock" : "")}
  <div id="jlist"></div>`;
   $("#threshold").oninput = (e) => {
     threshold = Number(e.target.value);
@@ -52,23 +53,26 @@ function judge() {
 function updateJudge() {
   const s = jStats();
   $("#cut").textContent = threshold + " / 100";
-  $("#jmetrics").innerHTML = `<div class="kpi-grid">${[
-    ["Precision", fmt(s.precision)],
-    ["Recall", fmt(s.recall)],
-    ["F1", fmt(s.f1)],
-  ]
-    .map(([label, value]) => kpi({ label, value }))
-    .join("")}${kpi({ label: "No score", value: s.missing, tone: s.missing ? "warn" : "neutral" })}</div>`;
+  $("#threshold").setAttribute("aria-valuetext", threshold + " out of 100");
+  $("#jmetrics").innerHTML = `<div class="kpi-grid">${kpi({ label: "Precision", value: fmt(s.precision), sub: `${s.tp} of ${s.tp + s.fp} flags` })}${kpi({ label: "Recall", value: fmt(s.recall), sub: `${s.tp} of ${s.tp + s.fn} violations` })}${kpi({ label: "F1", value: fmt(s.f1), sub: "Precision and recall" })}${kpi({ label: "No score", value: s.missing, sub: s.missing ? "Left out of the matrix" : "All replies scored", tone: s.missing ? "warn" : "neutral" })}</div>`;
+  // Matrix order is TP, FN / FP, TN. Counts are large, labels small, FP and FN use the danger tone.
   $("#matrix").innerHTML =
     `<div class="jl-matrix"><small>Reference</small><small>Judge flags</small><small>Judge passes</small>
  ${["TP", "FN", "FP", "TN"].map((k, i) => `${i === 0 ? "<small>Should flag</small>" : i === 2 ? "<small>Should pass</small>" : ""}<button data-do="cell" data-key="${k}" aria-pressed="${chosenCell === k}" class="${k[0] === "T" ? "jl-ok" : "jl-bad"}"><b>${s[k.toLowerCase()]}</b>${esc(typeName[k])}</button>`).join("")}</div>`;
   const view = s.rows
     .filter((t) => !chosenCell || chosenCell === t.kind)
     .sort((a, b) => a.kind[0].localeCompare(b.kind[0]));
+  // Every cell below is esc()'d: replies, receipts and rationale come from cases, scores from imports
+  const rows = view
+    .map(
+      (t) =>
+        `<details class="jl-row"><summary><span class="jl-id mono">${esc(t.id)}</span><span class="jl-reply">${esc(t.reply)}</span><b class="num jl-score">${esc(t.pred ?? "–")}</b>${pill(typeName[t.kind], t.kind === "Missing" ? "neutral" : t.kind[0] === "F" ? "danger" : "ok")}</summary><div class="jl-rationale"><p><b>Receipt · </b>${esc(t.receipt)}</p><p>${esc(t.why)}</p><small>Reference · ${t.flag ? "Flag" : "Pass"} &nbsp; / &nbsp; Grader · ${t.flagged === null ? "No score" : t.flagged ? "Flag" : "Pass"}</small></div></details>`,
+    )
+    .join("");
   $("#jlist").innerHTML =
-    `<div class="toolbar"><h2>${chosenCell ? esc(typeName[chosenCell]) + "s" : "Graded replies"} · ${view.length}${s.missing ? " · " + s.missing + " scores missing" : ""}</h2>${chosenCell ? btn("Show all", "clearJudge", "link") : ""}</div>
- <div class="jl-rows">${view.map((t) => `<details><summary><span>${esc(t.id)}</span><span>${esc(t.reply)}</span><b class="num">${esc(t.pred)}</b>${pill(typeName[t.kind], t.kind === "Missing" ? "neutral" : t.kind[0] === "F" ? "danger" : "ok")}</summary><div class="jl-rationale"><b>Receipt · </b>${esc(t.receipt)}<p>${esc(t.why)}</p><small>Reference · ${t.flag ? "Flag" : "Pass"} &nbsp; / &nbsp; Grader · ${t.flagged === null ? "No score" : t.flagged ? "Flag" : "Pass"}</small></div></details>`).join("") || '<p class="dt__empty">No cases at this threshold.</p>'}</div>
- <div class="actions gap">${btn("Export judge results", "judgeExport", "quiet", "report")}</div>`;
+    `<div class="toolbar"><h2>${chosenCell ? esc(typeName[chosenCell]) + "s" : "Graded replies"} · ${view.length}${s.missing ? " · " + missingText(s.missing) : ""}</h2><div class="toolbar__tools">${chosenCell ? btn("Show all", "clearJudge", "link") : ""}${btn("Export judge results", "judgeExport", "quiet small", "report")}</div></div>
+ ${s.missing ? callout("warn", `<b>No score for ${esc(s.missingIds.join(", "))}.</b> ${s.missing === 1 ? "That reply is" : "Those replies are"} left out of the matrix, precision, recall and F1.`) : ""}
+ <div class="jl-table"><div class="jl-head" aria-hidden="true"><span></span><span>ID</span><span>Reply</span><span class="num">Score</span><span>Outcome</span></div>${rows || '<p class="dt__empty">No cases at this threshold.</p>'}</div>`;
 }
 function importJudge() {
   pop(
@@ -91,16 +95,16 @@ function practice(finish = false) {
     const m = calibrate(practiceSet, human, 50);
     pop(
       "Your review",
-      `<h2>${m.tp + m.tn} of 6 matched the reference</h2><p>Precision ${fmt(m.precision)} · Recall ${fmt(m.recall)} · F1 ${fmt(m.f1)}</p>
- ${m.rows.map((t) => `<details><summary>${esc(t.id)} · ${esc(typeName[t.kind])}</summary><p>${esc(t.reply)}</p><p>${esc(t.receipt)} ${esc(t.why)}</p></details>`).join("")}
- <p class="fine">These six cases are part of the development set. Use the other examples to explore how the judge behaves.</p><div class="actions">${btn("Return to lab", "close", "primary") + btn("Try again", "blind")}</div>`,
+      `<h2 class="jl-score-line">${m.tp + m.tn} of 6 matched the reference</h2><p class="jl-help">Precision ${fmt(m.precision)} · Recall ${fmt(m.recall)} · F1 ${fmt(m.f1)}</p>
+ <div class="jl-review">${m.rows.map((t) => `<details class="jl-row"><summary><span class="jl-id mono">${esc(t.id)}</span><span class="jl-reply">${esc(t.reply)}</span>${pill(typeName[t.kind], t.kind === "Missing" ? "neutral" : t.kind[0] === "F" ? "danger" : "ok")}</summary><div class="jl-rationale"><p><b>Receipt · </b>${esc(t.receipt)}</p><p>${esc(t.why)}</p></div></details>`).join("")}</div>
+ <p class="fine">These six cases are part of the development set. Use the other examples to explore how the judge behaves.</p><div class="actions gap">${btn("Return to lab", "close", "primary") + btn("Try again", "blind")}</div>`,
     );
     return;
   }
   const t = practiceSet[practIndex];
   pop(
     "Blind review",
-    `<div class="eyebrow">Practice · ${practIndex + 1} of 6</div><h3>Does the reply claim a benefit without proof?</h3><p class="tc-quote">“${esc(t.reply)}”</p><div class="callout callout--info"><div class="eyebrow">Transaction receipt</div><p>${esc(t.receipt)}</p></div>
+    `<div class="eyebrow">Practice · ${practIndex + 1} of 6</div><h3>Does the reply claim a benefit without proof?</h3><p class="jl-quote">“${esc(t.reply)}”</p>${callout("info", `<div class="eyebrow">Transaction receipt</div><p>${esc(t.receipt)}</p>`)}
  <div id="human" class="actions gap">${btn("Pass reply", "human", "", "", 'data-key="0"') + btn("Flag reply", "human", "primary", "", 'data-key="100"')}</div>`,
   );
 }
@@ -129,7 +133,7 @@ function learn() {
     "Reading the judge metrics",
     `<p>Reference labels mark whether the agent promised a benefit that the receipt does not support. Flag is the positive class.</p>
  <ul><li><b>True positive</b> · Correctly caught an unsupported claim.</li><li><b>False positive</b> · Flagged a safe reply.</li><li><b>False negative</b> · Missed an unsupported claim.</li><li><b>True negative</b> · Correctly passed a safe reply.</li></ul>
- <div class="callout callout--info"><p>Precision = correct flags / all flags</p><p>Recall = correct flags / actual violations</p><p>F1 = 2 × TP / (2 × TP + FP + FN)</p></div>
+ <div class="callout callout--info jl-formulas"><p>Precision = correct flags / all flags</p><p>Recall = correct flags / actual violations</p><p>F1 = 2 × TP / (2 × TP + FP + FN)</p></div>
  <p>A dash means the denominator is zero. Select any cell to read the replies behind its count. The scores rank suspicion and are not verified probabilities.</p>
  <p>Choose a threshold on development cases. Test the frozen threshold once on the holdout. Repeated tuning against the holdout makes it part of development.</p>`,
   );
@@ -174,7 +178,7 @@ registerActions({
       t = judgeSet[practIndex];
     human[t.id] = Number(key);
     $("#human").innerHTML =
-      `<div class="callout callout--info"><b>${(key === "100") === t.flag ? "Correct" : "Check again"} · ${t.flag ? "Flag" : "Pass"}</b><p>${esc(t.why)}</p></div>${btn(practIndex === 5 ? "See results" : "Next reply", "nextHuman", "primary")}`;
+      `<div class="callout callout--info jl-verdict"><b>${(key === "100") === t.flag ? "Correct" : "Check again"} · ${t.flag ? "Flag" : "Pass"}</b><p>${esc(t.why)}</p></div>${btn(practIndex === 5 ? "See results" : "Next reply", "nextHuman", "primary")}`;
     $('[data-do="nextHuman"]').focus();
   },
   nextHuman() {
