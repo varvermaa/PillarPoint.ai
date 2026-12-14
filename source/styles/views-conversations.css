@@ -7,5 +7,5 @@
 .cv-v--none { color: var(--ink-muted); }
 .cv-planned { display: inline-flex; align-items: center; gap: var(--sp-2); }
 @media (max-width: 760px) {
-  .dtable th[scope="row"] a { display: inline-flex; align-items: center; min-height: 44px; }
+  .cv-table .dtable th[scope="row"] a { display: inline-flex; align-items: center; min-height: 44px; }
 }

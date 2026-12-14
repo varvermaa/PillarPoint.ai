@@ -1,5 +1,4 @@
 // Conversations view: a truthful list of the sample transcripts in WORKSPACE.conversations.
-const cvPlanned = (label) => `<span class="cv-planned"><button type="button" disabled>${esc(label)}</button>${statusTag("planned")}</span>`;
 const cvVerdict = (r) => `<span class="cv-v cv-v--${r.ok === true ? "ok" : r.ok === false ? "bad" : "none"}">${r.ok === true ? "✓" : r.ok === false ? "✕" : "…"} ${esc(r.text)}</span>`;
 function cvRow(c) {
   // sub looks like "Refund · AI agent: Vendor A · Dec 12, 14:06"
@@ -24,11 +23,11 @@ function drawConversations(id, query) {
     panel({
       title: "Sample conversations",
       flush: true,
-      body: dataTable({
+      body: '<div class="cv-table">' + dataTable({
         heads: ["Conversation", "Issue type", "AI agent", "Time", "Right", "Real", "Stuck", "Severity"],
         rows: Object.values(WORKSPACE.conversations).map(cvRow),
         minWidth: 760,
         label: "Sample conversations",
-      }),
+      }) + "</div>",
     });
 }
