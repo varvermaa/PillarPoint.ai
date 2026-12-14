@@ -4,6 +4,31 @@ Instructions for AI coding agents (Claude Code, Copilot, Cursor, others) and a f
 
 Several engineers and agents work in parallel on branches. Keep changes small, scoped and verified.
 
+**This file is a living document.** The product and this repo evolve as the owner learns AI engineering. When a mistake, a better practice or a new convention is discovered, add it here (usually to *Gotchas*) in the same PR or a follow-up `docs:` PR.
+
+## Working with the owner: build mode and tutor mode
+
+The owner is a data analyst learning AI engineering on this product. Every change should leave them understanding more, not less.
+
+- **Build mode (default for product work).** Agents implement features fully through the team workflow below. In the PR description and the final summary, explain in plain English: what changed, why, and the one or two new concepts involved (for example "a ruleset", "a static export", "a regression gate"). Prefer short tables and bullets over long prose.
+- **Tutor mode (when the owner says "teach me", "I'll write it", or works in `learn/`).** Do not generate the solution. Give a short skeleton (about 10 lines) with clear `TODO` comments, explain what each line does (types, decorators, framework features), let the owner fill in the logic, then review their attempt line by line. Write the full implementation only when explicitly told "write the full code".
+- **Explain before acting on anything hard to reverse** (deleting, force-pushing, changing repo Settings) and let the owner confirm.
+- **Flag data quality and correctness problems loudly**, never bury them. Report test and CI results honestly, including failures.
+
+## Default feature workflow
+
+1. **SWE manager** (one agent) reads the code, writes a short plan, splits the work into parallel tasks with clear file ownership and a shared contract (names, tokens, function signatures), and lists questions only the owner can answer.
+2. **SWE agents** (one per task) each work in their own branch, ideally a separate git worktree, commit only, and report `NEEDS OWNER:` items instead of guessing. A foundation task that unblocks the others merges first.
+3. **Moderator** (the main session) routes questions, makes clear-cut calls, escalates product decisions, checks the branches for conflicts and runs the combined checks.
+4. **PRs** are merged one at a time; use *Update branch* when behind `main`. Required checks gate the merge; **Deploy** publishes after CI passes on `main`. The manager reviews the integrated result and the live site is checked.
+
+## Code style
+
+- **Simple and readable over clever.** Linear, top-to-bottom functions with descriptive names. Avoid custom classes, inheritance, deep abstraction layers and "frameworks inside the app" unless there is a clear need. Prefer plain objects, arrays and functions (JS) and plain dicts, lists and functions (Python).
+- **Comment the why, not the what.** One short comment above non-obvious logic.
+- **Python tooling:** the lab is standard-library only and runs with `python3`. If a Python tool is ever needed for development, use `uv` (`uv run`, `uv add`); never `pip`, `poetry` or `conda`.
+- **JavaScript tooling:** the eval app needs only Node 22+. The website uses `npm` with the committed `package-lock.json` (`npm ci`).
+
 ## Project map
 
 | Area | Path | What it is | Runtime deps |
@@ -12,7 +37,8 @@ Several engineers and agents work in parallel on branches. Keep changes small, s
 | App tests | `test.mjs` | Regression tests, built-in `node:test` | None |
 | Python lab | `learn/` | Six-phase "build it yourself" lab: `check.py` (checker), `workbook.py` (learner code), `labels.json`, `data/` | None (Python 3.10+) |
 | Website | `website/` | Next.js 16 static marketing site, self-contained. See `website/README.md`. | npm, `package-lock.json` |
-| CI/CD | `.github/workflows/` | `ci.yml` (jobs `app`, `lab`, `website`), `deploy.yml` (Pages after CI on `main`), `labels.yml` | GitHub Actions |
+| CI/CD | `.github/workflows/` | `ci.yml` (jobs `app`, `lab`, `website`), `eval-gate.yml` (eval regression gate), `security.yml` (secret scan, CodeQL, dependency audit), `deploy.yml` (Pages after CI on `main`), `labels.yml` | GitHub Actions |
+| Eval gate | `evals/`, `scripts/eval-gate.mjs` | Scores `evals/runs/candidate.json` against `baseline.json`; blocks below 90% or on any critical regression. See `evals/README.md`. | None |
 | Repo config | `.github/` | `CODEOWNERS`, `dependabot.yml`, PR template, issue templates, `labels.yml` | - |
 
 Key files in `source/`: `cases.js` (synthetic cases, accepted actions), `core.js` (graders, comparison, judge metrics), `app.js` (UI and state), `template.html` / `style.css` / `*.svg` (layout and art).
@@ -31,6 +57,8 @@ Run from the repo root unless stated. Requirements: Node.js 22+, Python 3.10+.
 | Lab | `python3 learn/check.py <phase>` (`1`-`6`, `all`, `prompt`) | Checks a learner's progress. On a fresh checkout phase 1 exits 1 at P01 by design (labels are blank). Do not "fix" that by filling in `labels.json`. |
 | Website | `cd website && npm ci && npm run qc` | Ends with `PASS check:site` (typecheck, lint, prettier, build, site checks) |
 | Website (full) | `cd website && npm run qc:full` | Adds pa11y and Lighthouse; needs a local Chrome |
+| Eval gate | `node --test scripts/eval-gate.test.mjs && node scripts/eval-gate.mjs` | Tests pass and the gate prints `PASS` |
+| Live site (CI parity) | `cd website && npm ci && cd .. && bash scripts/build-pages.sh` | Builds `_site/` exactly as Deploy does (website at `/`, eval app at `/app/`) |
 
 ## Definition of done
 
@@ -54,6 +82,10 @@ Run from the repo root unless stated. Requirements: Node.js 22+, Python 3.10+.
 - **GitHub Actions upgrades move together.** `actions/upload-pages-artifact` and `actions/deploy-pages` must be bumped in the same PR; bumping one alone broke the deploy. Dependabot groups all action bumps for this reason.
 - **CI job names are load-bearing.** The `main` ruleset requires checks named exactly `App tests and build`, `Python lab sanity checks` and `Website QC`. Renaming a job (its `name:`) blocks every merge.
 - **`learn/check.py 1` failing on a clean checkout is expected.** It is the learner's first exercise.
+- **A green CI does not prove the deploy works.** `deploy-pages` only runs after merge. `scripts/build-pages.sh` is shared by CI and Deploy so PRs at least build the exact site; still watch the **Deploy** run after each merge.
+- **Required checks must run on every PR.** A path-filtered workflow never reports on PRs outside its paths, so making it required blocks those PRs forever. That is why the eval gate has no path filter.
+- **GitHub Pages serves this project under `/PillarPoint.ai/`.** Website links and assets need the base path (`PAGES_BASE_PATH`); the eval app lives at `/app/`.
+- **Code owners cannot approve their own PRs.** With a single maintainer, "Require review from Code Owners" would block every merge; enable it once a second reviewer joins.
 
 ## Never
 
