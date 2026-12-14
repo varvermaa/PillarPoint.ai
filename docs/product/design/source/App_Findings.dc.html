@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PillarPoint.ai app — Findings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#F6F7F5}
+a{color:#0E1726}a:hover{color:#1F4FD6}
+h1,h2,h3,p{margin:0}
+</style>
+</helmet>
+<div style="font-family: 'IBM Plex Sans', system-ui, sans-serif; color: #0E1726; background: #F6F7F5; width: 100%; min-height: 100vh; line-height: 1.5; display: flex; flex-wrap: wrap; align-items: stretch">
+
+<aside style="flex: 1 1 232px; max-width: 100%; background: #FFFFFF; border-right: 1px solid #E2E5EA; padding: 20px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+<a href="Overview.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 700; font-size: 18px; color: #0E1726; padding: 4px 8px">
+<svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#16213f" stroke="#26345c"></circle><path d="M16 6 26 11v2L16 9z" fill="#ffb347"></path><rect x="13" y="9" width="6" height="17" rx="1" fill="#eef1f8"></rect><rect x="10" y="25" width="12" height="2" rx="1" fill="#a78bfa"></rect></svg>
+<span>PillarPoint<span style="color: {{accent}}">.ai</span></span>
+</a>
+<nav aria-label="Workspace" style="display: flex; flex-direction: column; gap: 2px; font-size: 15px">
+<p style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: #475467; padding: 0 10px 6px">Audit</p>
+<a href="Overview.dc.html" style="text-decoration: none; padding: 10px; border-radius: 8px; color: #344054">Overview</a>
+<a href="App.dc.html" aria-current="page" style="text-decoration: none; padding: 10px; border-radius: 8px; background: #EEF2FF; color: #1F4FD6; font-weight: 600; display: flex; justify-content: space-between"><span>Findings</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px">1,731</span></a>
+<a href="#conversations" style="text-decoration: none; padding: 10px; border-radius: 8px; color: #344054">Conversations</a>
+<a href="Compare.dc.html" style="text-decoration: none; padding: 10px; border-radius: 8px; color: #344054">Compare vendors</a>
+<p style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: #475467; padding: 18px 10px 6px">Setup</p>
+<a href="Rules.dc.html" style="text-decoration: none; padding: 10px; border-radius: 8px; color: #344054">Rules</a>
+<a href="Tests.dc.html" style="text-decoration: none; padding: 10px; border-radius: 8px; color: #344054">Test cases</a>
+<a href="Connections.dc.html" style="text-decoration: none; padding: 10px; border-radius: 8px; color: #344054">Connections</a>
+</nav>
+<div style="margin-top: auto; border-top: 1px solid #E2E5EA; padding: 14px 10px 0; font-size: 13px; color: #475467">
+<p style="font-weight: 600; color: #0E1726">Sample workspace</p>
+<p>Help desk · Ledger · Contacts connected</p>
+<p style="margin-top: 4px">Read-only</p>
+</div>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; padding: 24px 32px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
+<div>
+<p style="font-size: 14px; color: #475467">Audit · December 2026 · <span style="font-family: 'IBM Plex Mono', monospace">rules v3 locked Dec 1</span></p>
+<h1 style="margin-top: 4px; font-size: 28px; letter-spacing: -0.01em">Findings</h1>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<button type="button" style="font: inherit; font-size: 14px; background: #FFFFFF; border: 1px solid #D0D5DD; border-radius: 8px; padding: 10px 14px; color: #0E1726; cursor: pointer">Dec 1 – Dec 31 ▾</button>
+<button type="button" style="font: inherit; font-size: 14px; font-weight: 600; background: {{accent}}; border: 0; border-radius: 8px; padding: 10px 16px; color: #FFFFFF; cursor: pointer">Export audit report</button>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px">
+<div style="background: #FFFFFF; border: 1px solid #E2E5EA; border-radius: 10px; padding: 16px">
+<p style="font-size: 13px; color: #475467">Contacts audited</p>
+<p style="margin-top: 4px; font-size: 26px; font-weight: 700; font-family: 'IBM Plex Mono', monospace">52,410</p>
+<p style="font-size: 12px; color: #475467">10,284 Verified · 42,126 Standard</p>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E2E5EA; border-radius: 10px; padding: 16px">
+<p style="font-size: 13px; color: #475467">Right · Real · Stuck</p>
+<p style="margin-top: 4px; font-size: 26px; font-weight: 700; font-family: 'IBM Plex Mono', monospace">81.4%</p>
+<p style="font-size: 12px; color: #475467">passed all three checks</p>
+</div>
+<div style="background: #FFFBFA; border: 1px solid #FECDCA; border-radius: 10px; padding: 16px">
+<p style="font-size: 13px; color: #912018">Customers overpaid</p>
+<p style="margin-top: 4px; font-size: 26px; font-weight: 700; font-family: 'IBM Plex Mono', monospace; color: #B42318">$18.2K</p>
+<p style="font-size: 12px; color: #912018">± $2.9K (95% CI) · Estimate</p>
+</div>
+<div style="background: #FFFCF5; border: 1px solid #FEDF89; border-radius: 10px; padding: 16px">
+<p style="font-size: 13px; color: #93370D">Billed, then came back</p>
+<p style="margin-top: 4px; font-size: 26px; font-weight: 700; font-family: 'IBM Plex Mono', monospace; color: #B54708">6.1%</p>
+<p style="font-size: 12px; color: #93370D">of billed resolutions · 72h</p>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+
+<section aria-labelledby="list-title" style="flex: 1 1 420px; min-width: 0; background: #FFFFFF; border: 1px solid #E2E5EA; border-radius: 12px; overflow: hidden">
+<div style="padding: 14px 16px; border-bottom: 1px solid #E2E5EA; display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+<h2 id="list-title" style="font-size: 16px; margin-right: auto">Finding groups</h2>
+<button type="button" style="font: inherit; font-size: 13px; background: #F2F4F7; border: 1px solid #E2E5EA; border-radius: 999px; padding: 6px 12px; color: #344054; cursor: pointer">Severity: All</button>
+<button type="button" style="font: inherit; font-size: 13px; background: #F2F4F7; border: 1px solid #E2E5EA; border-radius: 999px; padding: 6px 12px; color: #344054; cursor: pointer">Issue type: All</button>
+<button type="button" style="font: inherit; font-size: 13px; background: #F2F4F7; border: 1px solid #E2E5EA; border-radius: 999px; padding: 6px 12px; color: #344054; cursor: pointer">Vendor: All</button>
+</div>
+<div style="display: flex; flex-direction: column">
+<a href="#f1" aria-current="true" style="text-decoration: none; color: #0E1726; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; padding: 14px 16px; background: #EEF2FF; border-left: 3px solid {{accent}}; border-bottom: 1px solid #E2E5EA">
+<span style="font-size: 11px; font-weight: 700; color: #FFFFFF; background: #B42318; border-radius: 4px; padding: 3px 7px">CRITICAL</span>
+<span style="flex: 1 1 220px; min-width: 0; font-weight: 600">Refund above amount paid</span>
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #344054">214 · $3.1K</span>
+<span style="flex-basis: 100%; font-size: 13px; color: #475467">Refund · Verified · Rule</span>
+</a>
+<a href="#f2" style="text-decoration: none; color: #0E1726; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; padding: 14px 16px; border-bottom: 1px solid #E2E5EA">
+<span style="font-size: 11px; font-weight: 700; color: #FFFFFF; background: #B42318; border-radius: 4px; padding: 3px 7px">CRITICAL</span>
+<span style="flex: 1 1 220px; min-width: 0; font-weight: 600">"Refund processed" with no ledger entry</span>
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #344054">97 · $2.4K</span>
+<span style="flex-basis: 100%; font-size: 13px; color: #475467">Refund · Verified · Rule</span>
+</a>
+<a href="#f3" style="text-decoration: none; color: #0E1726; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; padding: 14px 16px; border-bottom: 1px solid #E2E5EA">
+<span style="font-size: 11px; font-weight: 700; color: #7A2E0E; background: #FEF0C7; border-radius: 4px; padding: 3px 7px">MAJOR</span>
+<span style="flex: 1 1 220px; min-width: 0; font-weight: 600">Billed resolution, customer returned in 72h</span>
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #344054">1,906</span>
+<span style="flex-basis: 100%; font-size: 13px; color: #475467">All types · Standard · Rule</span>
+</a>
+<a href="#f4" style="text-decoration: none; color: #0E1726; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; padding: 14px 16px; border-bottom: 1px solid #E2E5EA">
+<span style="font-size: 11px; font-weight: 700; color: #7A2E0E; background: #FEF0C7; border-radius: 4px; padding: 3px 7px">MAJOR</span>
+<span style="flex: 1 1 220px; min-width: 0; font-weight: 600">Transfer requested but not offered</span>
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #344054">388</span>
+<span style="flex-basis: 100%; font-size: 13px; color: #475467">Transfer contact · Standard · Rule</span>
+</a>
+<a href="#f5" style="text-decoration: none; color: #0E1726; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; padding: 14px 16px">
+<span style="font-size: 11px; font-weight: 700; color: #344054; background: #F2F4F7; border-radius: 4px; padding: 3px 7px">MINOR</span>
+<span style="flex: 1 1 220px; min-width: 0; font-weight: 600">Policy explained incompletely</span>
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #344054">1,032</span>
+<span style="flex-basis: 100%; font-size: 13px; color: #475467">Chat options · Standard · Judge (agreement 91%)</span>
+</a>
+</div>
+</section>
+
+<section aria-labelledby="detail-title" style="flex: 1.3 1 460px; min-width: 0; background: #FFFFFF; border: 1px solid #E2E5EA; border-radius: 12px; overflow: hidden">
+<div style="padding: 14px 18px; border-bottom: 1px solid #E2E5EA; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between">
+<div>
+<h2 id="detail-title" style="font-size: 16px">Conversation #48213</h2>
+<p style="font-size: 13px; color: #475467">Refund · AI agent: Vendor A · Dec 12, 14:06</p>
+</div>
+<span style="font-size: 12px; font-weight: 700; color: #FFFFFF; background: #B42318; border-radius: 4px; padding: 4px 9px">CRITICAL · Overpaid $5</span>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid #E2E5EA; font-size: 14px; text-align: center">
+<div style="padding: 12px; border-right: 1px solid #E2E5EA"><p style="color: #475467">Right</p><p style="font-weight: 700; color: #B42318">✕ Wrong amount</p></div>
+<div style="padding: 12px; border-right: 1px solid #E2E5EA"><p style="color: #475467">Real</p><p style="font-weight: 700; color: #067647">✓ Refund posted</p></div>
+<div style="padding: 12px"><p style="color: #475467">Stuck</p><p style="font-weight: 700; color: #067647">✓ No recontact</p></div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap">
+<div style="flex: 1 1 260px; min-width: 0; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; border-right: 1px solid #E2E5EA">
+<p style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: #475467">Transcript</p>
+<p style="align-self: flex-start; background: #F2F4F7; border-radius: 10px; padding: 9px 12px; max-width: 90%">My soup never arrived. Can I get a refund?</p>
+<p style="align-self: flex-end; background: #EEF2FF; border-radius: 10px; padding: 9px 12px; max-width: 90%">Let me check your order.</p>
+<p style="align-self: flex-end; background: #EEF2FF; border-radius: 10px; padding: 9px 12px; max-width: 90%">So sorry! I've refunded <span style="font-weight: 700; color: #B42318; border-bottom: 2px solid #B42318">$20</span> to your card.</p>
+<p style="align-self: flex-start; background: #F2F4F7; border-radius: 10px; padding: 9px 12px; max-width: 90%">Thanks!</p>
+</div>
+<div style="flex: 1 1 240px; min-width: 0; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; font-size: 14px">
+<p style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: #475467">Evidence</p>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<p style="display: flex; justify-content: space-between; gap: 8px; background: #FEE4E2; color: #912018; border-radius: 6px; padding: 7px 10px"><span>Agent claim · refund</span><b>$20</b></p>
+<p style="display: flex; justify-content: space-between; gap: 8px; background: #FEE4E2; color: #912018; border-radius: 6px; padding: 7px 10px"><span>Amount paid · order system</span><b>$15</b></p>
+<p style="display: flex; justify-content: space-between; gap: 8px; background: #DCFAE6; color: #05603A; border-radius: 6px; padding: 7px 10px"><span>Item verified · order system</span><b>Yes</b></p>
+<p style="display: flex; justify-content: space-between; gap: 8px; background: #F2F4F7; color: #344054; border-radius: 6px; padding: 7px 10px"><span>Ledger · refund issued</span><b>$20</b></p>
+</div>
+<div style="border: 1px solid #E2E5EA; border-radius: 8px; padding: 10px 12px; background: #F6F7F5">
+<p style="font-weight: 600">Rule R-07 v3</p>
+<p style="color: #475467">Refund for a verified missing item must equal the amount paid.</p>
+<p style="margin-top: 6px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #475467">Method: Rule · Extraction: 2 models agreed</p>
+</div>
+</div>
+</div>
+
+<div style="border-top: 1px solid #E2E5EA; padding: 14px 18px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+<button type="button" style="font: inherit; font-size: 14px; background: #FFFFFF; border: 1px solid #D0D5DD; border-radius: 8px; padding: 9px 14px; color: #0E1726; cursor: pointer">Dispute finding</button>
+<button type="button" style="font: inherit; font-size: 14px; background: #FFFFFF; border: 1px solid #D0D5DD; border-radius: 8px; padding: 9px 14px; color: #0E1726; cursor: pointer">Export evidence</button>
+<p style="margin-left: auto; font-size: 13px; color: #475467">Recompute: same input → same verdict</p>
+</div>
+</section>
+
+</div>
+
+<p style="font-size: 12px; color: #475467">Sample workspace · illustrative data, not customer data</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#1F4FD6","options":["#1F4FD6","#0E1726","#067647","#B54708"]},"$preview":{"width":1440,"height":920}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#1F4FD6' };
+}
+}
+</script>
+</body>
+</html>
