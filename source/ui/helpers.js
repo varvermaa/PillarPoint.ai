@@ -93,7 +93,7 @@ function runLoader(steps, done) {
   function finish() {
     loaderBusy = false;
     $("#panel .close").disabled = false;
-    done();
+    if (dialog.open) done(); // closed from outside mid-run (for example browser Back): drop the run
   }
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
     paint(1);
