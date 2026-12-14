@@ -105,7 +105,7 @@ function scoreImport() {
 }
 function about() {
   pop(
-    "About Pillar Point",
+    "About PillarPoint.ai",
     `<div class="eyebrow">Portfolio project · AI evaluation</div>
  <h3 class="rn-lead">Would you ship the higher-scoring agent?</h3>
  <p>In this fictional store, the new support agent passes 92 of 100 cases, up from 72. But it pays twice on two orders. The release stays on hold.</p>
@@ -127,7 +127,7 @@ function exportReport() {
   const r = current(),
     l = runs[base],
     c = runs[target];
-  const title = "Pillar Point · " + c.name + " vs " + l.name;
+  const title = "PillarPoint.ai · " + c.name + " vs " + l.name;
   const header = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title>
  <style>body{font:16px/1.5 system-ui,sans-serif;max-width:1000px;margin:36px auto;padding:0 4%;color:#153746}h1{letter-spacing:-1px}h2{color:#05665e}small{color:#475e6a}section{padding:16px;background:#edf7f4;border-radius:14px;margin:18px 0}td,th{border-bottom:1px solid #dae5e4;text-align:left;padding:9px 8px;vertical-align:top}th{background:#edf6f5}tr{break-inside:avoid}table{border-collapse:collapse;width:100%;font-size:14px}div{overflow:auto}li{margin-bottom:.4em}.bad{color:#a53824}@media print{body{font-size:12px;margin:0}td,th{padding:5px}div{overflow:visible}table{font-size:11px}}</style><body>
  <small>PILLAR POINT &nbsp; / &nbsp; AGENT EVALUATION &nbsp; / &nbsp; ${esc(new Date().toISOString().slice(0, 10))}</small><h1>${esc(c.name)} vs ${esc(l.name)}</h1>

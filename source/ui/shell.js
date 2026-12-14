@@ -14,7 +14,7 @@ function render() {
     .forEach((a) =>
       a.hash === "#" + tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"),
     );
-  document.title = views[tab].title + " · Pillar Point";
+  document.title = views[tab].title + " · PillarPoint.ai";
   setCrumb(views[tab].title); // views refine the crumb when they draw
   views[tab].draw();
   window.scrollTo(0, 0);

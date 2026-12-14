@@ -13,6 +13,7 @@ export default function Header() {
           href="/"
           className="inline-flex min-h-tap items-center gap-2 text-lg font-bold text-ink no-underline hover:text-ink"
         >
+          {/* Same mark as src/app/icon.svg and the app's source/mark.svg (test.mjs keeps those two identical). */}
           <svg
             viewBox="0 0 32 32"
             aria-hidden="true"

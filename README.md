@@ -2,9 +2,9 @@
 
 **An offline evaluation platform for customer support agents handling refunds, vouchers and promotions.**
 
-A newer agent passes 92% of cases, up from 72%. Would you release it? In this synthetic benchmark, the new version fixes 22 cases and introduces two critical regressions. Both would pay a customer twice. Pillar Point puts those failures next to the overall score.
+A newer agent passes 92% of cases, up from 72%. Would you release it? In this synthetic benchmark, the new version fixes 22 cases and introduces two critical regressions. Both would pay a customer twice. PillarPoint.ai puts those failures next to the overall score.
 
-![Pillar Point coastline](source/coast.svg)
+![PillarPoint.ai lighthouse checking a flock of AI outputs](website/public/hero.svg)
 
 ## Build it yourself
 

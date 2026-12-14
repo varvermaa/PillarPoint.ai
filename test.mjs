@@ -200,3 +200,6 @@ test("first-run results, status ordering and display helpers", () => {
   assert.equal(get("deltaText({delta:null})"), "No common cases");
   assert.equal(get("deltaText(evaluate(suite,answerKey('base'),answerKey('next')))"), "+20 pp on 100 paired cases");
 });
+test("the app logo and the website favicon are the same file, so the brand cannot drift", () => {
+  assert.equal(read("source/mark.svg"), read("website/src/app/icon.svg"));
+});

@@ -2,9 +2,9 @@
 <html lang="en" data-theme="dark">
 <head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pillar Point · AI evaluation platform</title>
+<title>PillarPoint.ai · AI evaluation platform</title>
 <meta name="description" content="Compare support agents, inspect refund and promotion mistakes, and calibrate an AI judge against labeled replies.">
-<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NiA0NiI+PHJlY3Qgd2lkdGg9IjQ2IiBoZWlnaHQ9IjQ2IiByeD0iMTMiIGZpbGw9IiMwODNlNGMiLz48cGF0aCBmaWxsPSIjZjRjMjg5IiBkPSJNMjMgNSAxNiAxMWgxNFoiLz48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMTkgMTJoOHY1aC04em0tMiA2aDEydjJoLTFsMiAxMS02LTItOCAyIDItMTFoLTF6Ii8+PHBhdGggZmlsbD0iIzY2ZDNiYyIgZD0ibTYgMTEgMTEgMnYzTDUgMTh6bTM0IDAtMTEgMnYzbDEyIDJ6Ii8+PHBhdGggZD0iTTYgMzJxNSAzIDExIDB0MTIgMCAxMSAwTTkgMzdxNCAyIDkgMHQxMSAwIDggMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNzVkZGM0IiBzdHJva2Utd2lkdGg9IjIuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+Cg==">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIj48dGl0bGU+UGlsbGFyUG9pbnQuYWk8L3RpdGxlPjxjaXJjbGUgY3g9IjE2IiBjeT0iMTYiIHI9IjE1IiBmaWxsPSIjMTYyMTNmIiBzdHJva2U9IiMyNjM0NWMiLz48cGF0aCBkPSJNMTYgNiAyNiAxMXYyTDE2IDl6IiBmaWxsPSIjZmZiMzQ3Ii8+PHJlY3QgeD0iMTMiIHk9IjkiIHdpZHRoPSI2IiBoZWlnaHQ9IjE3IiByeD0iMSIgZmlsbD0iI2VlZjFmOCIvPjxyZWN0IHg9IjEwIiB5PSIyNSIgd2lkdGg9IjEyIiBoZWlnaHQ9IjIiIHJ4PSIxIiBmaWxsPSIjYTc4YmZhIi8+PC9zdmc+Cg==">
 <script id="theme-init">
 /* Theme bootstrap, the ONLY code that touches storage. It applies the saved theme before the
    CSS paints (no flash; dark is the default) and exposes ppSaveTheme() for the toggle in
@@ -34,6 +34,7 @@
   --text-muted: #aab3c1;
   --text-subtle: #8f99a8;
   --accent: #79a6ff; /* links, focus, selected */
+  --brand-amber: #ffb347; /* the ".ai" in the logo; same as the website */
   --accent-bg: #2f5fc4; /* primary button fill, white text */
   --accent-fg: #ffffff;
   --accent-soft: rgba(121, 166, 255, 0.14);
@@ -64,6 +65,7 @@
   --text-muted: #47515e;
   --text-subtle: #5b6675;
   --accent: #2353bd;
+  --brand-amber: #9a5b00; /* darker amber so ".ai" stays readable on white */
   --accent-bg: #2353bd;
   --accent-fg: #ffffff;
   --accent-soft: rgba(35, 83, 189, 0.1);
@@ -317,6 +319,9 @@ ul {
 }
 .sidebar__brand:hover {
   text-decoration: none;
+}
+.sidebar__brand .brand-ai {
+  color: var(--brand-amber);
 }
 .sidebar__brand img {
   width: 24px;
@@ -1734,7 +1739,7 @@ dialog::backdrop {
 <a class="skip" href="#app">Skip to content</a>
 <div class="app">
 <aside class="app__sidebar">
-<a class="sidebar__brand" href="#evaluations"><img alt="" height="24" width="24" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NiA0NiI+PHJlY3Qgd2lkdGg9IjQ2IiBoZWlnaHQ9IjQ2IiByeD0iMTMiIGZpbGw9IiMwODNlNGMiLz48cGF0aCBmaWxsPSIjZjRjMjg5IiBkPSJNMjMgNSAxNiAxMWgxNFoiLz48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMTkgMTJoOHY1aC04em0tMiA2aDEydjJoLTFsMiAxMS02LTItOCAyIDItMTFoLTF6Ii8+PHBhdGggZmlsbD0iIzY2ZDNiYyIgZD0ibTYgMTEgMTEgMnYzTDUgMTh6bTM0IDAtMTEgMnYzbDEyIDJ6Ii8+PHBhdGggZD0iTTYgMzJxNSAzIDExIDB0MTIgMCAxMSAwTTkgMzdxNCAyIDkgMHQxMSAwIDggMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNzVkZGM0IiBzdHJva2Utd2lkdGg9IjIuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+Cg=="><span>Pillar Point</span></a>
+<a class="sidebar__brand" href="#evaluations"><img alt="" height="24" width="24" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIj48dGl0bGU+UGlsbGFyUG9pbnQuYWk8L3RpdGxlPjxjaXJjbGUgY3g9IjE2IiBjeT0iMTYiIHI9IjE1IiBmaWxsPSIjMTYyMTNmIiBzdHJva2U9IiMyNjM0NWMiLz48cGF0aCBkPSJNMTYgNiAyNiAxMXYyTDE2IDl6IiBmaWxsPSIjZmZiMzQ3Ii8+PHJlY3QgeD0iMTMiIHk9IjkiIHdpZHRoPSI2IiBoZWlnaHQ9IjE3IiByeD0iMSIgZmlsbD0iI2VlZjFmOCIvPjxyZWN0IHg9IjEwIiB5PSIyNSIgd2lkdGg9IjEyIiBoZWlnaHQ9IjIiIHJ4PSIxIiBmaWxsPSIjYTc4YmZhIi8+PC9zdmc+Cg=="><span>PillarPoint<span class="brand-ai">.ai</span></span></a>
 <nav class="sidebar__nav" aria-label="Main">
 <a class="nav-item" href="#evaluations"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20V10m6 10V4m6 16v-7M3 20h18"/></svg>Evaluations</a>
 <a class="nav-item" href="#dataset"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Test cases</a>
@@ -3404,7 +3409,7 @@ function scoreImport() {
 }
 function about() {
   pop(
-    "About Pillar Point",
+    "About PillarPoint.ai",
     `<div class="eyebrow">Portfolio project · AI evaluation</div>
  <h3 class="rn-lead">Would you ship the higher-scoring agent?</h3>
  <p>In this fictional store, the new support agent passes 92 of 100 cases, up from 72. But it pays twice on two orders. The release stays on hold.</p>
@@ -3426,7 +3431,7 @@ function exportReport() {
   const r = current(),
     l = runs[base],
     c = runs[target];
-  const title = "Pillar Point · " + c.name + " vs " + l.name;
+  const title = "PillarPoint.ai · " + c.name + " vs " + l.name;
   const header = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title>
  <style>body{font:16px/1.5 system-ui,sans-serif;max-width:1000px;margin:36px auto;padding:0 4%;color:#153746}h1{letter-spacing:-1px}h2{color:#05665e}small{color:#475e6a}section{padding:16px;background:#edf7f4;border-radius:14px;margin:18px 0}td,th{border-bottom:1px solid #dae5e4;text-align:left;padding:9px 8px;vertical-align:top}th{background:#edf6f5}tr{break-inside:avoid}table{border-collapse:collapse;width:100%;font-size:14px}div{overflow:auto}li{margin-bottom:.4em}.bad{color:#a53824}@media print{body{font-size:12px;margin:0}td,th{padding:5px}div{overflow:visible}table{font-size:11px}}</style><body>
  <small>PILLAR POINT &nbsp; / &nbsp; AGENT EVALUATION &nbsp; / &nbsp; ${esc(new Date().toISOString().slice(0, 10))}</small><h1>${esc(c.name)} vs ${esc(l.name)}</h1>
@@ -3505,7 +3510,7 @@ function render() {
     .forEach((a) =>
       a.hash === "#" + tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"),
     );
-  document.title = views[tab].title + " · Pillar Point";
+  document.title = views[tab].title + " · PillarPoint.ai";
   setCrumb(views[tab].title); // views refine the crumb when they draw
   views[tab].draw();
   window.scrollTo(0, 0);

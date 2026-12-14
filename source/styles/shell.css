@@ -39,6 +39,9 @@
 .sidebar__brand:hover {
   text-decoration: none;
 }
+.sidebar__brand .brand-ai {
+  color: var(--brand-amber);
+}
 .sidebar__brand img {
   width: 24px;
   height: 24px;

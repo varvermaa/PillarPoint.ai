@@ -16,6 +16,7 @@
   --text-muted: #aab3c1;
   --text-subtle: #8f99a8;
   --accent: #79a6ff; /* links, focus, selected */
+  --brand-amber: #ffb347; /* the ".ai" in the logo; same as the website */
   --accent-bg: #2f5fc4; /* primary button fill, white text */
   --accent-fg: #ffffff;
   --accent-soft: rgba(121, 166, 255, 0.14);
@@ -46,6 +47,7 @@
   --text-muted: #47515e;
   --text-subtle: #5b6675;
   --accent: #2353bd;
+  --brand-amber: #9a5b00; /* darker amber so ".ai" stays readable on white */
   --accent-bg: #2353bd;
   --accent-fg: #ffffff;
   --accent-soft: rgba(35, 83, 189, 0.1);
