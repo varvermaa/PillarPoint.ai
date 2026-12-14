@@ -255,3 +255,206 @@
     justify-self: end;
   }
 }
+
+/* ---- Rules screen: tabs, lock banner, rule list and rule detail ---- */
+.jl-planned {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.jl-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-4);
+}
+.jl-tabs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--sp-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  color: var(--ink);
+  background: var(--surface);
+  text-decoration: none;
+  font-weight: 500;
+}
+.jl-tabs a[aria-current="page"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--surface);
+}
+.jl-lockbar {
+  background: var(--accent-soft);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 14px 18px;
+  margin-bottom: var(--sp-4);
+}
+.jl-rs {
+  display: grid;
+  grid-template-columns: 440px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.jl-list {
+  overflow: hidden;
+}
+.jl-group {
+  padding: var(--sp-3) var(--sp-4) var(--sp-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+.jl-group:not(:first-child) {
+  border-top: 1px solid var(--line);
+  margin-top: var(--sp-2);
+}
+.jl-rule {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-height: 44px;
+  padding: 10px var(--sp-4) 10px 19px;
+  color: var(--ink);
+  text-decoration: none;
+  border-left: 3px solid transparent;
+}
+.jl-rule:hover {
+  background: var(--neutral-bg);
+}
+.jl-rule[aria-current="true"] {
+  background: var(--accent-soft);
+  border-left-color: var(--accent);
+}
+.jl-rule[aria-current="true"] .jl-rule__title {
+  font-weight: 600;
+}
+.jl-rule__title .mono {
+  color: var(--ink-muted);
+  font-weight: 400;
+}
+.jl-rule__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-xs);
+  color: var(--ink-muted);
+}
+.jl-detail {
+  padding: var(--sp-4) 18px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  min-width: 0;
+}
+.jl-detail h2 .mono {
+  color: var(--ink-muted);
+}
+.jl-label {
+  font-weight: 600;
+}
+.jl-logic {
+  margin: var(--sp-2) 0 0;
+  background: var(--ink);
+  color: var(--surface);
+  border-radius: var(--r-lg);
+  padding: 16px 18px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  line-height: 1.7;
+  overflow-x: auto;
+}
+.jl-boxes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--sp-3);
+}
+.jl-box {
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: var(--sp-3);
+  min-width: 0;
+}
+.jl-box ul {
+  list-style: none;
+  margin: var(--sp-2) 0 0;
+  padding: 0;
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+.jl-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-3);
+}
+.jl-tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: var(--sp-3);
+}
+.jl-tile > span {
+  color: var(--ink-muted);
+}
+.jl-tile > b {
+  font-family: var(--font-mono);
+  font-size: var(--fs-lg);
+}
+.jl-tile > small {
+  color: var(--ink-muted);
+}
+.jl-tile--critical {
+  background: var(--critical-tint);
+  border-color: var(--critical-line);
+}
+.jl-tile--critical > b {
+  color: var(--critical);
+}
+.jl-engine {
+  color: var(--ink-muted);
+  font-size: var(--fs-sm);
+}
+.jl-history {
+  list-style: none;
+  margin: var(--sp-2) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.jl-history li {
+  display: flex;
+  gap: var(--sp-3);
+}
+.jl-history .mono {
+  flex: none;
+  color: var(--ink-muted);
+}
+.jl-history li:first-child .mono {
+  color: var(--accent);
+  font-weight: 500;
+}
+@media (max-width: 1100px) {
+  .jl-rs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .jl-tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .jl-boxes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .jl-history li {
+    flex-direction: column;
+    gap: 0;
+  }
+}

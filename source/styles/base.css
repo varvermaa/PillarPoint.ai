@@ -16,9 +16,6 @@ h3,
 p {
   margin: 0;
 }
-body {
-  min-height: 100dvh;
-}
 body:has(dialog[open]) {
   overflow: hidden;
 }
@@ -30,6 +27,8 @@ h3 {
 }
 h1 {
   font-size: var(--fs-xl);
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 h2 {
   font-size: var(--fs-lg);
@@ -51,13 +50,18 @@ a {
 a:hover {
   text-decoration: underline;
 }
-a,
+a {
+  font: inherit;
+}
 button,
 input,
 select,
 textarea {
   font: inherit;
   color: inherit;
+}
+a[data-inline-link] {
+  text-decoration: underline;
 }
 button,
 select,
@@ -129,10 +133,11 @@ ul {
   color: var(--text-muted);
 }
 .eyebrow {
+  font-family: var(--font-mono);
   font-size: var(--fs-xs);
   line-height: 1.4;
-  font-weight: 600;
-  letter-spacing: 0.06em;
+  font-weight: 500;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--text-muted);
 }

@@ -1,55 +1,86 @@
-import Link from "next/link";
-import MobileNav from "@/components/MobileNav";
+import { header, navLinks } from "@/content/site";
 
-// Sticky top bar: logo on the left, navigation (with mobile toggle) on the right.
+// Sticky (md and up) white bar: logo, nav, app link, sign-in, CTA.
+// Wraps on phones; it is not sticky there because a wrapped header would
+// cover a third of the screen.
+// The mark is the same drawing as src/app/icon.svg and source/mark.svg
+// (test.mjs keeps those two identical): colours are part of the mark.
 export default function Header() {
   return (
-    <header className="sticky top-0 z-10 border-b border-line bg-page/92 backdrop-blur-sm">
+    <header className="z-50 border-b border-line bg-surface md:sticky md:top-0">
       <nav
         aria-label="Primary"
-        className="relative mx-auto flex min-h-header w-full max-w-page flex-wrap items-center justify-between gap-x-4 gap-y-2 px-6 py-2"
+        className="relative mx-auto flex max-w-page flex-wrap items-center justify-between gap-4 px-8 py-3.5"
       >
-        <Link
-          href="/"
-          className="inline-flex min-h-tap items-center gap-2 text-lg font-bold text-ink no-underline hover:text-ink"
+        <a
+          href={header.logoHref}
+          className="inline-flex min-h-tap items-center gap-2.5 text-20 font-bold no-underline"
         >
-          {/* Same mark as src/app/icon.svg and the app's source/mark.svg (test.mjs keeps those two identical). */}
           <svg
+            width="32"
+            height="32"
             viewBox="0 0 32 32"
             aria-hidden="true"
             focusable="false"
-            className="size-7"
           >
-            <circle
-              cx="16"
-              cy="16"
-              r="15"
-              className="fill-surface stroke-line"
-            />
-            <path d="M16 6 26 11v2L16 9z" className="fill-amber" />
-            <rect
-              x="13"
-              y="9"
-              width="6"
-              height="17"
-              rx="1"
-              className="fill-ink"
-            />
-            <rect
-              x="10"
-              y="25"
-              width="12"
-              height="2"
-              rx="1"
-              className="fill-violet"
-            />
+            <circle cx="16" cy="16" r="15" fill="#16213f" stroke="#26345c" />
+            <path d="M16 6 26 11v2L16 9z" fill="#ffb347" />
+            <rect x="13" y="9" width="6" height="17" rx="1" fill="#eef1f8" />
+            <rect x="10" y="25" width="12" height="2" rx="1" fill="#a78bfa" />
           </svg>
           <span>
-            PillarPoint<span className="text-amber">.ai</span>
+            PillarPoint<span className="text-accent">.ai</span>
           </span>
-        </Link>
+        </a>
 
-        <MobileNav />
+        <ul className="flex flex-wrap items-center gap-x-7 text-15">
+          {navLinks.map((link) => (
+            <li key={link.href}>
+              {/* ScrollSpy sets aria-current="location" on the section in view. */}
+              <a
+                href={link.href}
+                className="inline-flex min-h-tap items-center border-b-2 border-transparent text-ink no-underline aria-[current=location]:border-accent aria-[current=location]:font-semibold aria-[current=location]:text-accent"
+              >
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        <div className="flex flex-wrap items-center gap-3 text-15">
+          <a
+            href={header.openApp.href}
+            target="_blank"
+            rel="noopener"
+            className="inline-flex min-h-tap items-center px-3.5 font-semibold no-underline"
+          >
+            {header.openApp.label}
+          </a>
+          {header.signIn ? (
+            <a
+              href={header.signIn.href}
+              className="inline-flex min-h-tap items-center px-3.5 no-underline"
+            >
+              {header.signInLabel}
+            </a>
+          ) : (
+            // No login page exists yet: a disabled button, never a fake link.
+            <button
+              type="button"
+              disabled
+              title={header.signInHint}
+              className="inline-flex min-h-tap cursor-not-allowed items-center px-3.5 text-ink-muted"
+            >
+              {header.signInLabel}
+            </button>
+          )}
+          <a
+            href={header.cta.href}
+            className="btn btn-primary px-[18px] py-3 text-15 no-underline"
+          >
+            {header.cta.label}
+          </a>
+        </div>
       </nav>
     </header>
   );

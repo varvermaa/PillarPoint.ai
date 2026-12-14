@@ -1,0 +1,10 @@
+/* Conversations view styles. Prefix .cv-, tokens only. */
+.cv-intro { margin: 0 0 var(--sp-4); color: var(--ink-muted); font-size: var(--fs-sm); }
+.cv-intro p { margin: 0 0 var(--sp-2); }
+.cv-v { white-space: nowrap; font-weight: 500; }
+.cv-v--ok { color: var(--ok-text); }
+.cv-v--bad { color: var(--critical-text); }
+.cv-v--none { color: var(--ink-muted); }
+@media (max-width: 760px) {
+  .cv-table .dtable th[scope="row"] a { display: inline-flex; align-items: center; min-height: 44px; }
+}

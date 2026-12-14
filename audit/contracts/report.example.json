@@ -1,0 +1,22 @@
+{
+  "schema": "pillarpoint.report/1",
+  "notes": "SYNTHETIC EXAMPLE. Sample numbers, not real results.",
+  "periodStart": "2026-12-01",
+  "periodEnd": "2026-12-14",
+  "ruleSetVersion": "rules-2026-12-v1",
+  "totals": [
+    { "check": "right", "issueType": "refund", "vendor": "Vendor A", "pass": 940, "fail": 38, "notEvaluable": 22 }
+  ],
+  "dollarEstimates": [
+    {
+      "issueType": "refund",
+      "vendor": "Vendor A",
+      "overpaidCents": 18500,
+      "ci95LowCents": 12000,
+      "ci95HighCents": 25000
+    }
+  ],
+  "judgeCalibration": [
+    { "issueType": "order_status", "sampleSize": 120, "agreementWithHumans": 0.93, "threshold": 0.9, "advisory": false }
+  ]
+}

@@ -1,14 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
 import { meta, SITE_NAME, SITE_URL } from "@/content/site";
+// IBM Plex, self-hosted: webpack copies these woff2 files into _next/static,
+// so the browser never contacts Google (and basePath is applied for us).
+import "@fontsource/ibm-plex-sans/latin-400.css";
+import "@fontsource/ibm-plex-sans/latin-500.css";
+import "@fontsource/ibm-plex-sans/latin-600.css";
+import "@fontsource/ibm-plex-sans/latin-700.css";
+import "@fontsource/ibm-plex-mono/latin-400.css";
+import "@fontsource/ibm-plex-mono/latin-500.css";
 import "./globals.css";
-
-// Inter is self-hosted at build time by next/font (no request to Google at runtime).
-const inter = Inter({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-inter",
-});
 
 // Page <head> tags. Next.js renders these as <title>, <meta>, og: and twitter: tags.
 export const metadata: Metadata = {
@@ -37,22 +37,15 @@ export const viewport: Viewport = {
   themeColor: meta.themeColor,
 };
 
-// Marks <html class="js"> before first paint so the mobile menu collapses
-// only when the toggle button can work.
-const enableJs = `document.documentElement.classList.add("js")`;
-
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={inter.variable} suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: enableJs }} />
-      </head>
+    <html lang="en">
       <body>
         <a
           href="#main"
-          className="absolute top-2 left-2 z-100 -translate-y-[200%] rounded-sm bg-amber px-4 py-3 font-bold text-on-amber no-underline focus:translate-y-0 focus:text-on-amber"
+          className="absolute top-2 left-2 z-100 -translate-y-[200%] rounded-btn bg-accent px-4 py-3 font-semibold text-white no-underline focus:translate-y-0 focus:text-white"
         >
           Skip to content
         </a>

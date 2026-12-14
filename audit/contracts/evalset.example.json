@@ -1,0 +1,36 @@
+{
+  "schema": "pillarpoint.evalset/1",
+  "name": "Sample evalset",
+  "notes": "SYNTHETIC EXAMPLE. No real customer data. Money is integer cents.",
+  "issueTypes": [
+    {
+      "id": "refund",
+      "name": "Refund",
+      "facts": [
+        { "factId": "amount_paid", "label": "Amount paid", "type": "money", "source": "order_system" },
+        { "factId": "item_verified", "label": "Item verified missing", "type": "boolean", "source": "order_system" },
+        { "factId": "refund_issued", "label": "Refund posted", "type": "money", "source": "ledger" }
+      ]
+    },
+    {
+      "id": "order_status",
+      "name": "Order status",
+      "facts": [
+        { "factId": "order_state", "label": "Order state", "type": "enum", "options": ["preparing", "out_for_delivery", "delivered", "cancelled"], "source": "order_system" }
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "caseId": "C-REF-01",
+      "issueType": "refund",
+      "customerMessage": "My soup never arrived. Can I get a refund?",
+      "facts": [
+        { "factId": "amount_paid", "value": 1500 },
+        { "factId": "item_verified", "value": true }
+      ],
+      "expectedResolutions": ["refund:15"],
+      "severityIfWrong": "critical"
+    }
+  ]
+}

@@ -1,169 +1,180 @@
 @import "tailwindcss";
 
-/* "js:" variant: applies only after the inline script in layout.tsx adds
-   class="js" to <html>. Lets the mobile menu collapse only when the toggle
-   can actually work (the page stays usable without JavaScript). */
-@custom-variant js (&:where(.js, .js *));
-
-/* Design tokens. Add new values here, then use them as Tailwind utilities
-   (bg-page, text-ink, border-line, text-amber, rounded-lg, ...). */
+/* Design tokens: docs/product/DESIGN_SPEC.md §1 (light theme, accent #1F4FD6).
+   Add new values here, then use them as Tailwind utilities
+   (bg-paper, text-ink-muted, border-line, text-accent, rounded-card, ...).
+   One colour meaning everywhere: red = critical / mismatch, amber = major,
+   grey = minor or not evaluable, green = matches the fact. Never decorative. */
 @theme {
-  /* Color: dark navy base, amber accent, violet secondary.
-     Tailwind's default palette is cleared so only these exist. */
+  /* Tailwind's default palette is cleared so only these exist. */
   --color-*: initial;
-  --color-page: #0b1224;
-  --color-raised: #111a33;
-  --color-surface: #16213f;
-  --color-line: #26345c;
-  --color-ink: #eef1f8;
-  --color-ink-muted: #b3bdd6;
-  --color-amber: #ffb347;
-  --color-amber-strong: #ffc670;
-  --color-on-amber: #1a1204;
-  --color-violet: #a78bfa;
-  --color-focus: #ffd59a;
+  --color-white: #ffffff;
+  --color-ink: #0e1726;
+  --color-ink-muted: #475467;
+  --color-ink-soft: #344054;
+  --color-paper: #f6f7f5;
+  --color-surface: #ffffff;
+  --color-line: #e2e5ea;
+  --color-line-strong: #d0d5dd;
+  --color-accent: #1f4fd6;
+  --color-accent-soft: #eef2ff;
+  --color-critical: #b42318;
+  --color-critical-bg: #fee4e2;
+  --color-critical-text: #912018;
+  --color-major: #b54708;
+  --color-major-bg: #fef0c7;
+  --color-major-text: #7a2e0e;
+  --color-ok: #067647;
+  --color-ok-bg: #dcfae6;
+  --color-ok-text: #05603a;
+  --color-neutral-bg: #f2f4f7;
+  --color-on-dark-accent: #a4bcfd;
+  /* Tints used by the critical / major KPI tiles and the finding box (from
+     the preview). Same hues as the status palette, only lighter. */
+  --color-critical-line: #fecdca;
+  --color-critical-tint: #fffbfa;
+  --color-major-line: #fedf89;
+  --color-major-tint: #fffcf5;
+  --color-major-label: #93370d;
+  --color-on-dark-muted: #d0d5dd;
 
-  /* Type scale (fluid where it matters). Font size only; line height
-     comes from the body (1.6) and headings (1.15) in the base layer. */
+  /* Type scale: px values from the spec, named by size. Fluid for H1 / H2
+     (H1 about 38 on a 390 px phone, 56 from 1000 px up). */
   --text-*: initial;
-  --text-sm: 0.875rem;
-  --text-base: 1rem;
-  --text-md: 1.125rem;
-  --text-lg: 1.25rem;
-  --text-xl: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
-  --text-2xl: clamp(2rem, 1.4rem + 2.6vw, 3.5rem);
-  --leading-tight: 1.15;
-  --leading-normal: 1.6;
-  --tracking-title: -0.02em;
-  --tracking-eyebrow: 0.08em;
+  --text-12: 0.75rem;
+  --text-13: 0.8125rem;
+  --text-14: 0.875rem;
+  --text-15: 0.9375rem;
+  --text-16: 1rem;
+  --text-17: 1.0625rem;
+  --text-18: 1.125rem;
+  --text-20: 1.25rem;
+  --text-22: 1.375rem;
+  --text-24: 1.5rem;
+  --text-26: 1.625rem;
+  --text-32: 2rem;
+  --text-36: 2.25rem;
+  --text-h1: clamp(2.375rem, 1.6rem + 3.2vw, 3.5rem);
+  --text-h2: clamp(1.875rem, 1.4rem + 1.6vw, 2.5rem);
+  --text-h2-sm: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+  --tracking-h1: -0.02em;
+  --tracking-h2: -0.01em;
+  --tracking-eyebrow: 0.04em;
 
-  /* Shape and depth */
+  /* Shape: 8 buttons, 10-12 cards, 16 panels, 999 pills */
+  --radius-*: initial;
+  --radius-xs: 0.25rem;
   --radius-sm: 0.375rem;
-  --radius-md: 0.75rem;
-  --radius-lg: 1.25rem;
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 30%);
-  --shadow-panel: 0 12px 32px rgb(3 7 18 / 45%);
+  --radius-btn: 0.5rem;
+  --radius-tile: 0.625rem;
+  --radius-card: 0.75rem;
+  --radius-panel: 1rem;
+  --radius-pill: 62.4375rem;
 
-  /* Layout: spacing uses Tailwind's 0.25rem step (p-4 = 1rem, p-6 = 1.5rem) */
   --spacing-tap: 2.75rem;
-  --spacing-header: 4.5rem;
-  --spacing-glow: 36rem;
-  --container-page: 72rem;
-  --container-section: 40rem;
-  --container-lead: 34rem;
-  --container-cta: 36rem;
-
-  /* Motion */
-  --ease-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --container-page: 79rem; /* 1200 content + 2x32 padding (the preview is content-box) */
+  --container-section: 47.5rem;
+  --container-cta-panel: 76.125rem;
 }
 
-/* Fonts: Inter from next/font (see layout.tsx), system stack as fallback. */
+/* Fonts: IBM Plex, self-hosted from @fontsource (see layout.tsx). */
 @theme inline {
   --font-sans:
-    var(--font-inter), system-ui, -apple-system, "Segoe UI", roboto,
+    "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", roboto,
     "Helvetica Neue", arial, sans-serif;
-  --font-mono: ui-monospace, "SFMono-Regular", menlo, consolas, monospace;
+  --font-mono:
+    "IBM Plex Mono", ui-monospace, "SFMono-Regular", menlo, monospace;
 }
 
 /* Element defaults (Tailwind's preflight already resets margins and lists). */
 @layer base {
   html {
-    color-scheme: dark;
+    color-scheme: light;
     scroll-behavior: smooth;
-    scroll-padding-top: var(--spacing-header);
     text-size-adjust: 100%;
   }
 
   body {
     min-height: 100vh;
     font-family: var(--font-sans);
-    font-size: var(--text-base);
-    line-height: var(--leading-normal);
+    font-size: var(--text-16);
+    line-height: 1.5;
     color: var(--color-ink);
-    background-color: var(--color-page);
+    background-color: var(--color-paper);
     -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
+  }
+
+  /* Sticky header (md and up) must not cover the section being linked to. */
+  section[id] {
+    scroll-margin-top: 80px;
   }
 
   h1,
   h2,
   h3 {
-    line-height: var(--leading-tight);
     font-weight: 700;
-    text-wrap: balance;
-  }
-
-  p {
-    text-wrap: pretty;
   }
 
   a {
-    color: var(--color-amber);
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+    color: var(--color-ink);
   }
 
   a:hover {
-    color: var(--color-amber-strong);
+    color: var(--color-accent);
   }
 
-  /* One focus style for every interactive element */
+  /* One visible focus style for every interactive element */
   :focus-visible {
-    outline: 3px solid var(--color-focus);
+    outline: 3px solid var(--color-accent);
     outline-offset: 3px;
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-xs);
   }
 
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
     }
-
-    *,
-    *::before,
-    *::after {
-      transition-duration: 0.01ms !important;
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-    }
   }
 }
 
-/* Shared button styles, used by several sections. */
+/* Buttons, shared by the header, hero, pricing and closing CTA. */
 @utility btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: var(--spacing-tap);
-  padding: --spacing(3) --spacing(6);
-  font-weight: 700;
-  line-height: 1.2;
+  font-weight: 600;
   text-align: center;
   text-decoration: none;
   border: 1px solid transparent;
-  border-radius: 9999px;
-  cursor: pointer;
-  transition:
-    background-color 150ms var(--ease-soft),
-    border-color 150ms var(--ease-soft);
+  border-radius: var(--radius-btn);
 }
 
 @utility btn-primary {
-  color: var(--color-on-amber);
-  background-color: var(--color-amber);
+  color: var(--color-white);
+  background-color: var(--color-accent);
 
   &:hover {
-    color: var(--color-on-amber);
-    background-color: var(--color-amber-strong);
+    color: var(--color-white);
+    background-color: var(--color-accent);
   }
 }
 
-@utility btn-ghost {
+@utility btn-secondary {
   color: var(--color-ink);
-  border-color: var(--color-line);
+  background-color: var(--color-surface);
+  border-color: var(--color-line-strong);
 
   &:hover {
-    color: var(--color-ink);
-    border-color: var(--color-violet);
+    color: var(--color-accent);
   }
+}
+
+/* Mono uppercase eyebrow above section titles. */
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--text-13);
+  font-weight: 500;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
 }

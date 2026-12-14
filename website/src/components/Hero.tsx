@@ -1,48 +1,43 @@
-import Image from "next/image";
+import Banner from "@/components/Banner";
+import FindingCard from "@/components/FindingCard";
 import { hero } from "@/content/site";
 
-// First screen: headline, lead, two calls to action and the lighthouse illustration.
+// Banner + hero share one white section (id="top"), as in the preview.
 export default function Hero() {
   return (
-    <section
-      aria-labelledby="hero-title"
-      className="relative overflow-hidden py-16 md:py-24"
-    >
-      {/* Soft amber glow behind the hero; purely decorative */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-[20%] -right-[10%] size-glow bg-radial from-amber/12 to-transparent to-70%"
-      />
-
-      <div className="relative mx-auto grid w-full max-w-page items-center gap-12 px-6 md:grid-cols-2 md:gap-16">
-        <div>
-          <p className="mb-4 inline-block rounded-full bg-violet/14 px-3 py-1 text-sm font-medium text-violet">
+    <section id="top" className="border-b border-line bg-surface">
+      <Banner />
+      <div className="mx-auto flex max-w-page flex-wrap items-center gap-14 px-8 pt-22 pb-24">
+        <div className="min-w-0 grow basis-[480px]">
+          <p className="inline-block rounded-pill border border-line-strong px-3 py-1.5 font-mono text-13 font-medium tracking-eyebrow text-ink-soft uppercase">
             {hero.eyebrow}
           </p>
-          <h1 id="hero-title" className="text-2xl tracking-title">
+          <h1 className="mt-6 text-h1 leading-[1.08] font-bold tracking-h1">
             {hero.title}
           </h1>
-          <p className="mt-6 max-w-lead text-md text-ink-muted">{hero.lead}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a href={hero.primary.href} className="btn btn-primary">
+          <p className="mt-6 max-w-[560px] text-20 text-ink-muted">
+            {hero.lead}
+          </p>
+          <div className="mt-9 flex flex-wrap gap-3">
+            <a
+              href={hero.primary.href}
+              className="btn btn-primary px-[22px] py-[15px] text-17"
+            >
               {hero.primary.label}
             </a>
-            <a href={hero.secondary.href} className="btn btn-ghost">
+            <a
+              href={hero.secondary.href}
+              className="btn btn-secondary px-[22px] py-3.5 text-17"
+            >
               {hero.secondary.label}
             </a>
           </div>
+          <p className="mt-7 text-14 text-ink-muted">{hero.trust}</p>
+          <p className="mt-2 font-mono text-12 text-ink-muted">
+            {hero.prototypeNote}
+          </p>
         </div>
-
-        <div>
-          <Image
-            src={hero.image.src}
-            width={hero.image.width}
-            height={hero.image.height}
-            alt={hero.image.alt}
-            preload
-            className="h-auto w-full rounded-lg"
-          />
-        </div>
+        <FindingCard />
       </div>
     </section>
   );
