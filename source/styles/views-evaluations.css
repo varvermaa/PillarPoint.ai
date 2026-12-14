@@ -1,4 +1,4 @@
-/* Evaluations view. Owner: T1 (.ev- prefix). Basic styling from the foundation. */
+/* Compare vendors view (.ev- prefix). */
 .ev-runs {
   display: flex;
   flex-wrap: wrap;
@@ -57,5 +57,117 @@
   /* 5 cards in 2 columns: the last card spans both so there is no lone half-width card */
   .ev-kpis > .kpi:last-child:nth-child(odd) {
     grid-column: 1 / -1;
+  }
+}
+
+/* Tabs (links styled as pill toggles). */
+.ev-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+.ev-tabs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: none;
+}
+.ev-tabs a[aria-current="page"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--surface);
+  font-weight: 600;
+}
+.ev-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+}
+.ev-legend {
+  font-size: var(--fs-sm);
+  color: var(--ink-muted);
+}
+.ev-legend .tone-ok,
+.ev-legend .tone-critical {
+  font-weight: 600;
+}
+.ev-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.ev-sbs {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+.ev-sbs__col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  border-top: 1px solid var(--line);
+}
+.ev-sbs__col:first-child {
+  border-top: 0;
+}
+.ev-sbs__col h3 {
+  margin: 0;
+  font-size: var(--fs-md);
+}
+.ev-sbs .bubble {
+  margin-left: 0;
+  max-width: 100%;
+}
+.ev-sbs__verdict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--ink-muted);
+}
+@media (min-width: 900px) {
+  .ev-sbs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ev-sbs__col {
+    border-top: 0;
+    border-left: 1px solid var(--line);
+  }
+  .ev-sbs__col:first-child {
+    border-left: 0;
+  }
+}
+.ev-pre__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-4);
+}
+.ev-pre__head p {
+  margin: 0;
+  color: var(--ink-muted);
+}
+/* Keep the visually-hidden text inside its table cell so it cannot widen the page. */
+.ev-stack .dtable th,
+.ev-stack .dtable td {
+  position: relative;
+}
+@media (max-width: 760px) {
+  .ev-gate button.link,
+  #results .seg button {
+    min-height: 44px;
   }
 }
