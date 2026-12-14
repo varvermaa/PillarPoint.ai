@@ -1,0 +1,239 @@
+/* App shell: sidebar, top bar, main column. Owned by the foundation task.
+   Desktop: sticky sidebar on the left, sticky top bar over the main column.
+   <= 900px: top bar, then the sidebar as a horizontal strip, then main. The strip may
+   scroll inside itself but the page must never scroll sideways. */
+.app {
+  display: flex;
+  align-items: flex-start;
+  min-height: 100dvh;
+}
+.app__sidebar {
+  position: sticky;
+  top: 0;
+  flex: none;
+  width: var(--sidebar-w);
+  height: 100dvh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-3);
+  background: var(--surface-1);
+  border-right: 1px solid var(--border);
+}
+.app__col {
+  flex: 1;
+  min-width: 0;
+}
+.sidebar__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  height: calc(var(--topbar-h) - var(--sp-3));
+  padding: 0 var(--sp-2);
+  color: var(--text);
+  font-weight: 650;
+  font-size: var(--fs-lg);
+  letter-spacing: -0.01em;
+}
+.sidebar__brand:hover {
+  text-decoration: none;
+}
+.sidebar__brand img {
+  width: 24px;
+  height: 24px;
+}
+.sidebar__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.sidebar__nav .nav-item {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--sp-2);
+  width: 100%;
+  min-height: 32px;
+  padding: 0 var(--sp-2);
+  border: 0;
+  border-radius: var(--r-md);
+  background: none;
+  color: var(--text-muted);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  text-align: left;
+}
+.sidebar__nav .nav-item:hover {
+  background: var(--surface-2);
+  color: var(--text);
+  text-decoration: none;
+}
+.sidebar__nav .nav-item[aria-current="page"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+.sidebar__section {
+  margin: var(--sp-3) var(--sp-2) var(--sp-1);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-subtle);
+}
+.sidebar__foot {
+  margin-top: auto;
+  padding: var(--sp-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  border-top: 1px solid var(--border);
+}
+.sidebar__foot a {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-sm);
+}
+.sidebar__foot p {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  height: var(--topbar-h);
+  padding: 0 var(--sp-5);
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.topbar__crumbs {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  flex: 1;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.topbar__crumbs > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.topbar__crumbs > span {
+  flex: none;
+}
+.topbar__crumbs > [aria-current="page"] {
+  flex: 0 1 auto;
+  min-width: 0;
+  color: var(--text);
+  font-weight: 600;
+}
+.topbar__crumbs .sep {
+  color: var(--text-subtle);
+}
+.topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  flex: none;
+}
+.app__main {
+  padding: var(--sp-5);
+  max-width: 1280px;
+}
+.app__main:focus {
+  outline: none;
+}
+@media (max-width: 900px) {
+  .app {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .app__col {
+    display: contents;
+  }
+  .topbar {
+    order: 1;
+    padding: 0 var(--sp-4);
+  }
+  .app__sidebar {
+    order: 2;
+    position: static;
+    width: 100%;
+    height: auto;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--sp-2);
+    padding: var(--sp-1) var(--sp-3);
+    overflow: auto hidden;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+    scrollbar-width: thin;
+  }
+  .sidebar__brand {
+    height: 32px;
+    padding: 0 var(--sp-1);
+  }
+  .sidebar__brand span,
+  .sidebar__section,
+  .sidebar__foot p {
+    display: none;
+  }
+  .sidebar__nav {
+    flex-direction: row;
+    gap: var(--sp-1);
+  }
+  .sidebar__nav .nav-item {
+    width: auto;
+    white-space: nowrap;
+  }
+  .sidebar__foot {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .app__main {
+    order: 3;
+    padding: var(--sp-4);
+  }
+}
+/* <= 640px: the strip is just the three view links as equal-width tabs. Store policy,
+   Methodology and Download demo stay reachable from the Test cases toolbar, the Guide
+   button and the About dialog; the breadcrumb keeps only its last part. */
+@media (max-width: 640px) {
+  .app__sidebar {
+    padding: var(--sp-1) var(--sp-2);
+    overflow: hidden;
+  }
+  .sidebar__brand,
+  .sidebar__foot,
+  .sidebar__nav button.nav-item {
+    display: none;
+  }
+  .sidebar__nav {
+    flex: 1;
+    min-width: 0;
+  }
+  .sidebar__nav .nav-item {
+    flex: 1;
+    min-width: 0;
+    justify-content: center;
+    padding: 0 var(--sp-1);
+  }
+  .topbar__crumbs > :not([aria-current="page"]) {
+    display: none;
+  }
+}
+@media (max-width: 400px) {
+  .sidebar__nav .nav-item svg {
+    display: none;
+  }
+}

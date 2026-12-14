@@ -1,0 +1,48 @@
+/* Evaluations view. Owner: T1 (.ev- prefix). Basic styling from the foundation. */
+.ev-runs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: flex-start;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-3);
+}
+.ev-runs .actions {
+  align-items: flex-end;
+}
+.ev-runs .pill {
+  margin-bottom: 4px;
+}
+.ev-run {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.ev-run select {
+  min-width: 140px;
+  max-width: 200px;
+}
+.ev-gate {
+  margin: var(--sp-3) 0 0;
+}
+.ev-gate button.link {
+  flex: none;
+}
+@media (max-width: 640px) {
+  .ev-runs > .actions {
+    width: 100%;
+    align-items: flex-end;
+  }
+  .ev-run {
+    flex: 1;
+    min-width: 0;
+  }
+  .ev-run select {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+  }
+}

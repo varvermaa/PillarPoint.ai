@@ -18,7 +18,7 @@ The first check stops at the first unlabeled case. Fill in [your labels](learn/l
 
 ## Run it
 
-Open the app at **https://varvermaa.github.io/PillarPoint.ai/app/**, or download the repository and open [index.html](index.html) in a modern browser. The project website is at https://varvermaa.github.io/PillarPoint.ai/. Everything the app needs is embedded in that one file. No account, API key, server, third-party packages or network connection is required. The page keeps its working state in memory. Export results before refreshing.
+Open the app at **https://varvermaa.github.io/PillarPoint.ai/app/**, or download the repository and open [index.html](index.html) in a modern browser. The project website is at https://varvermaa.github.io/PillarPoint.ai/. Everything the app needs is embedded in that one file. No account, API key, server, third-party packages or network connection is required. The page keeps its working state in memory, so export results before refreshing. Only your light or dark theme choice is saved in the browser.
 
 ## Two-minute walkthrough
 
@@ -64,8 +64,9 @@ node test.mjs
 | --- | --- |
 | `source/cases.js` | Store rules, synthetic cases, accepted actions, demo outputs and labeled replies |
 | `source/core.js` | Graders, input validation, comparison logic, prompt generation and judge metrics |
-| `source/app.js` | Interactions, session state, drills, reports and downloads |
-| `source/template.html`, `source/style.css`, `source/*.svg` | Layout, typography and illustrations |
+| `source/ui/*.js` | Interactions, session state, drills, reports and downloads, one file per view (see [source/ui/README.md](source/ui/README.md)) |
+| `source/styles/*.css` | Design tokens, shell, shared components and per-view styles |
+| `source/template.html`, `source/*.svg` | Page shell and brand mark |
 | `build.mjs` | Packages the app as a single portable web page |
 | `test.mjs` | Regression tests using the built-in Node test runner |
 

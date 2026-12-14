@@ -1,0 +1,170 @@
+/* Reset, typography and small utilities. No component styling here. */
+* {
+  box-sizing: border-box;
+}
+html {
+  font: var(--fs-md) / var(--lh) var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  -webkit-text-size-adjust: 100%;
+}
+body,
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+body {
+  min-height: 100dvh;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+  font-weight: 600;
+}
+h1 {
+  font-size: var(--fs-xl);
+}
+h2 {
+  font-size: var(--fs-lg);
+}
+h3 {
+  font-size: var(--fs-md);
+}
+small,
+.fine {
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+a,
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button,
+select,
+a,
+summary,
+input[type="range"] {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+svg {
+  height: 16px;
+  width: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  flex: none;
+}
+details {
+  padding: var(--sp-2) 0;
+}
+summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 500;
+}
+pre {
+  margin: var(--sp-2) 0 0;
+  white-space: pre-wrap;
+  background: var(--surface-3);
+  color: var(--text);
+  font: var(--fs-sm) / 1.5 var(--font-mono);
+  padding: var(--sp-3);
+  border-radius: var(--r-md);
+}
+ol,
+ul {
+  padding-left: 20px;
+}
+/* Utilities shared by every view */
+.row,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.row {
+  justify-content: space-between;
+}
+.actions {
+  flex-wrap: wrap;
+}
+.gap {
+  margin-top: var(--sp-4);
+}
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.93em;
+}
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.muted {
+  color: var(--text-muted);
+}
+.eyebrow {
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+/* Text tone utilities, for status text only */
+.tone-ok {
+  color: var(--ok);
+}
+.tone-warn {
+  color: var(--warn);
+}
+.tone-danger {
+  color: var(--danger);
+}
+.skip {
+  position: absolute;
+  left: var(--sp-2);
+  top: -48px;
+  z-index: 20;
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--accent-bg);
+  color: var(--accent-fg);
+  border-radius: var(--r-md);
+}
+.skip:focus {
+  top: var(--sp-2);
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
