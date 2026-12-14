@@ -1,2 +1,20 @@
-/* Overview view styles. Owner: the Overview engineer. Prefix every class with .ov- and use tokens only
-   (no hex or rgba). Put media queries next to the component they change. */
+/* Overview view styles. Prefix .ov-, tokens only. */
+.ov-drift { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: flex-start; background: var(--major-tint); border: 1px solid var(--major-line); border-radius: var(--r-lg); padding: 14px 18px; margin-top: var(--sp-4); }
+.ov-drift p { flex: 1 1 260px; margin: 0; font-size: var(--fs-md); }
+.ov-drift a { color: var(--accent); font-weight: 600; }
+.ov-legend { font-size: var(--fs-sm); color: var(--ink-muted); }
+.ov-grid { display: grid; grid-template-columns: 1fr; gap: 20px; margin-top: var(--sp-4); align-items: start; }
+.ov-grid > * { min-width: 0; }
+@media (min-width: 1101px) { .ov-grid { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); } }
+.ov-health { border: 1px solid var(--line); border-radius: var(--r-lg); padding: 12px 14px; }
+.ov-health + .ov-health { margin-top: 10px; }
+.ov-health p { margin: 0; }
+.ov-health__top { display: flex; justify-content: space-between; gap: var(--sp-2); font-size: var(--fs-md); }
+.ov-health__sub { font-size: var(--fs-sm); color: var(--ink-muted); }
+.ov-bars { display: flex; align-items: flex-end; gap: var(--sp-4); min-height: 170px; list-style: none; margin: 0; padding: 0 var(--sp-2); }
+.ov-bar { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.ov-bar__val { font-size: var(--fs-sm); }
+.ov-bar__col { width: min(72px, 60%); background: var(--critical-bar-soft); border-radius: var(--r-sm) var(--r-sm) 0 0; border-bottom: 1px solid var(--line); }
+.ov-bar--hot .ov-bar__col { background: var(--critical-bar); }
+.ov-bar__label { font-size: var(--fs-sm); color: var(--ink-muted); text-align: center; }
+@media (max-width: 760px) { .ov-bars { gap: var(--sp-2); padding: 0; } .ov-bar__label { font-size: var(--fs-xs); } }
