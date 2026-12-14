@@ -66,12 +66,24 @@ test("thresholds move false alarms and misses, with zero flags handled", () => {
   assert.ok(a.fn < b.fn);
   assert.equal(get("calibrate(judgeSet,getScore(judgeSet),100).precision"), null);
 });
-test("offline document has a single embedded script and no external runtime dependencies", () => {
+test("offline document has two embedded scripts and no external runtime dependencies", () => {
   const doc = read((process.argv[2] || ".") + "/index.html");
-  const js = doc.match(/<script>([\s\S]*?)<\/script>/)[1];
-  new vm.Script(js);
   assert.ok(!/https?:\/\//.test(doc));
-  assert.ok(!/localStorage|sessionStorage|fetch\(/.test(js));
+  // Exactly two scripts: the theme bootstrap (#theme-init) and the app script.
+  const scripts = [...doc.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)];
+  assert.equal(scripts.length, 2);
+  const theme = scripts.find((m) => /\bid="theme-init"/.test(m[1]));
+  const app = scripts.find((m) => m[1].trim() === "");
+  assert.ok(theme && app);
+  new vm.Script(theme[2]);
+  new vm.Script(app[2]);
+  // The app script (all evaluation data and UI logic) never persists or fetches anything.
+  assert.ok(!/localStorage|sessionStorage|fetch\(|indexedDB|document\.cookie/.test(app[2]));
+  // The bootstrap may keep one preference only: the theme, under the key "pp-theme".
+  assert.ok(!/sessionStorage|fetch\(|indexedDB|cookie/.test(theme[2]));
+  const calls = [...theme[2].matchAll(/localStorage\.\w+\(([^,)]*)/g)].map((m) => m[1].trim());
+  assert.ok(calls.length >= 2);
+  assert.ok(calls.every((k) => k === '"pp-theme"'));
 });
 test("decisions are trimmed, lower-cased and normalised to a canonical amount", () => {
   assert.equal(get("validDecision('  Refund:15.5 ')"), "refund:15.5");
