@@ -23,8 +23,6 @@ const art = {
   swap: '<path d="M4 8h15l-4-4M20 16H5l4 4"/>',
   lens: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
   review: '<path d="M4 4h16v12H9l-5 4zM8 8h8m-8 4h4"/>',
-  moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/>',
-  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>',
 };
 const icon = (k) => `<svg aria-hidden="true" viewBox="0 0 24 24">${art[k]}</svg>`;
 const btn = (label, doit, cls = "", ic = "", extra = "") =>
@@ -160,20 +158,14 @@ function registerActions(map) {
   }
 }
 
-// ---- Top bar breadcrumb: the view name, then optional context (the brand is in the sidebar) ----
-function setCrumb(...parts) {
-  $("#crumb").innerHTML = parts
-    .map(
-      (p, i) =>
-        (i ? '<span class="sep" aria-hidden="true">/</span>' : "") +
-        `<span${i === parts.length - 1 ? ' aria-current="page"' : ""}>${esc(p)}</span>`,
-    )
-    .join("");
-}
+// ---- Breadcrumb (removed in V3). Kept as a no-op so the older views that still call it keep working;
+// the title row (titleRow) replaces it. ----
+function setCrumb() {}
 
 // ---- Shared page pieces. Arguments marked html are inserted as-is: escape user text first ----
+// Legacy name for titleRow: `meta` (raw html) becomes the eyebrow line. New screens call titleRow.
 function pageHeader({ title, meta = "", actions = "" }) {
-  return `<header class="page-header"><div><h1 class="page-header__title">${esc(title)}</h1>${meta ? `<p class="page-header__meta">${meta}</p>` : ""}</div><div class="page-header__actions">${actions}</div></header>`;
+  return titleRow({ title, eyebrowHtml: meta, actions });
 }
 // A KPI card. `act` makes it a button (data-do=act, data-key=key); tone: ok | warn | danger | neutral.
 function kpi({ label, value, sub = "", tone = "", act = "", key = label }) {
@@ -183,8 +175,11 @@ function kpi({ label, value, sub = "", tone = "", act = "", key = label }) {
     ? `<button class="${cls}" data-do="${act}" data-key="${esc(key)}">${inner}</button>`
     : `<div class="${cls}">${inner}</div>`;
 }
-function panel({ title, tools = "", body = "" }) {
-  return `<section class="panel"><div class="panel__head"><h2>${esc(title)}</h2><div class="actions">${tools}</div></div><div class="panel__body">${body}</div></section>`;
+// A card with a header row. title, sub and id are plain text (escaped here); tools, body and foot are
+// raw html. flush: no body padding (use it when the body is a table or a list that runs edge to edge).
+function panel({ title, sub = "", tools = "", body = "", foot = "", id = "", flush = false }) {
+  const hid = id ? ` id="${esc(id)}"` : "";
+  return `<section class="panel"${id ? ` aria-labelledby="${esc(id)}"` : ""}><div class="panel__head"><h2${hid}>${esc(title)}</h2>${sub ? `<p class="panel__sub">${esc(sub)}</p>` : ""}<div class="actions">${tools}</div></div><div class="panel__body${flush ? " panel__body--flush" : ""}">${body}</div>${foot ? `<p class="panel__foot">${foot}</p>` : ""}</section>`;
 }
 // A message box. tone: ok | warn | danger | info; ic: optional icon name.
 function callout(tone, html, ic = "", extra = "") {
@@ -193,9 +188,26 @@ function callout(tone, html, ic = "", extra = "") {
 function segments(values, v, act) {
   return `<div class="seg" role="group">${values.map(([k, label]) => btn(label, act, "", "", `data-key="${esc(k)}" aria-pressed="${k == v}"`)).join("")}</div>`;
 }
-// Data table. heads: column titles; rows: html strings from dtRow(); cols: CSS grid columns.
-function dataTable({ heads, rows, cols = "", empty = "No matching cases. Try another filter." }) {
-  return `<div class="dt" style="${cols ? "--dt-cols:" + cols : ""}"><div class="dt__head">${heads.map((h) => `<span>${h}</span>`).join("")}</div>${rows.join("") || `<p class="dt__empty">${empty}</p>`}</div>`;
+// Data table. Two shapes, chosen by `rows`:
+// - rows = html strings from dtRow-style buttons (old shape): a CSS-grid list with --dt-cols (see dtCell).
+// - rows = arrays of cells (V3 shape): a real <table class="dtable"> that matches the previews.
+//   heads: string | {label, align: "right", w: "26%"}. A cell is a string (plain text, escaped) or
+//   {text, html, tone: critical|major|ok, align: "right"}. The first cell of each row is the row header
+//   unless rowHead is false. mono: numbers in IBM Plex Mono. foot: raw html note under the table.
+function dataTable({ heads, rows, cols = "", empty = "No matching cases. Try another filter.", mono = false, rowHead = true, minWidth = 0, foot = "", label = "" }) {
+  if (!(rows.length && Array.isArray(rows[0]))) {
+    return `<div class="dt" style="${cols ? "--dt-cols:" + cols : ""}"><div class="dt__head">${heads.map((h) => `<span>${h}</span>`).join("")}</div>${rows.join("") || `<p class="dt__empty">${empty}</p>`}</div>`;
+  }
+  const hd = heads.map((h) => (typeof h === "string" ? { label: h } : h));
+  const cell = (c, i) => {
+    const o = typeof c === "object" && c !== null ? c : { text: c };
+    const cls = [hd[i]?.align === "right" || o.align === "right" ? "dtable__r" : "", o.tone ? "tone-" + o.tone : ""].filter(Boolean).join(" ");
+    const inner = o.html ?? esc(o.text);
+    return i === 0 && rowHead ? `<th scope="row" class="${cls}">${inner}</th>` : `<td class="${cls}">${inner}</td>`;
+  };
+  const head = hd.map((h) => `<th scope="col" class="${h.align === "right" ? "dtable__r" : ""}"${h.w ? ` style="width:${esc(h.w)}"` : ""}>${esc(h.label)}</th>`).join("");
+  const table = `<table class="dtable${mono ? " dtable--mono" : ""}"${minWidth ? ` style="min-width:${Number(minWidth)}px"` : ""}><thead><tr>${head}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map(cell).join("")}</tr>`).join("")}</tbody></table>`;
+  return scrollTable(table, label || "Data table") + (foot ? `<p class="panel__foot">${foot}</p>` : "");
 }
 // One cell of a table row. head shows as the label when the table collapses to cards (<= 640px).
 const dtCell = (head, html, cls = "") =>
@@ -210,3 +222,77 @@ const groupSelect = () =>
   ]
     .map(([v, l]) => opt(cat, v, l))
     .join("")}</select>`;
+
+// ===================== V3 shared components (contract: source/ui/README.md) =====================
+// Every text argument is escaped here with esc(). Arguments named *Html are inserted raw.
+
+// The title row at the top of every screen. eyebrow = plain text; mono = optional text shown in the mono
+// font after " · " (for example the locked rule version); eyebrowHtml replaces both with raw html.
+function titleRow({ eyebrow = "", mono = "", eyebrowHtml = "", title, actions = "" }) {
+  const line = eyebrowHtml || esc(eyebrow) + (mono ? (eyebrow ? " · " : "") + `<span class="mono">${esc(mono)}</span>` : "");
+  return `<header class="title-row"><div>${line ? `<p class="title-row__eyebrow">${line}</p>` : ""}<h1>${esc(title)}</h1></div>${actions ? `<div class="title-row__actions">${actions}</div>` : ""}</header>`;
+}
+// The standard audit title row: "Audit · December 2026 · rules v3 locked Dec 1".
+const auditTitleRow = (title, actions = "") =>
+  titleRow({ eyebrow: "Audit · " + WORKSPACE.period.label, mono: WORKSPACE.ruleSet.lockedLabel, title, actions });
+
+// KPI tile. tone: "" | "critical" | "major". All text is escaped. Use inside <div class="kpi-grid">.
+function kpiTile({ label, value, sub = "", tone = "" }) {
+  return `<div class="kpi${tone ? " kpi--" + tone : ""}"><span class="kpi__label">${esc(label)}</span><span class="kpi__value">${esc(value)}</span>${sub ? `<span class="kpi__sub">${esc(sub)}</span>` : ""}</div>`;
+}
+// Severity tag, always text. severity: critical | major | minor | pass. label overrides the word
+// (for example "CRITICAL · Overpaid $5"); size "lg" is the bigger evidence-header version.
+function severityTag(severity, label = "", size = "") {
+  const sev = String(severity).toLowerCase();
+  return `<span class="sev sev--${esc(sev)}${size ? " sev--" + esc(size) : ""}">${esc(label || sev.toUpperCase())}</span>`;
+}
+// Method badge in mono. method: rule (solid) | judge (outline) | estimate (dashed).
+function methodBadge(method) {
+  const m = String(method).toLowerCase();
+  return `<span class="method method--${esc(m)}">${esc(m.charAt(0).toUpperCase() + m.slice(1))}</span>`;
+}
+// Fact chip (factChip; also available as chip). tone: match (green) | mismatch (red) | neutral (grey) | accent (blue, "Expected ...").
+const factChip = (text, tone = "neutral") => `<span class="chip chip--${esc(tone)}">${esc(text)}</span>`;
+// One finding group row (a link). severity as in severityTag. count/amount are shown as "214 · $3.1K".
+// meta is the grey sub-line. selected marks the row open in the evidence panel (aria-current).
+function findingRow({ severity, title, count = "", amount = "", meta = "", href = "#findings", selected = false, key = "" }) {
+  const figures = [typeof count === "number" ? fmtInt(count) : count, amount].filter(Boolean).join(" · ");
+  return `<a class="frow${selected ? " frow--on" : ""}" href="${esc(href)}"${selected ? ' aria-current="true"' : ""}${key ? ` data-key="${esc(key)}"` : ""}>${severityTag(severity)}<span class="frow__title">${esc(title)}</span>${figures ? `<span class="frow__fig">${esc(figures)}</span>` : ""}${meta ? `<span class="frow__meta">${esc(meta)}</span>` : ""}</a>`;
+}
+// Chat bubble. role: customer (grey, left) | agent (accent-soft, right). text is escaped here; claim is the
+// substring to highlight in critical red (first occurrence). Put bubbles in <div class="chat">.
+function chatBubble(role, text, claim = "") {
+  const i = claim ? text.indexOf(claim) : -1;
+  const body = i < 0 ? esc(text) : esc(text.slice(0, i)) + `<mark class="claim">${esc(claim)}</mark>` + esc(text.slice(i + claim.length));
+  return `<p class="bubble bubble--${role === "agent" ? "agent" : "customer"}">${body}</p>`;
+}
+// Right / Real / Stuck strip (verdictTriplet; also available as rrsStrip). Each of right, real, stuck is {ok: true | false | null, text}.
+// ok true = green check, false = red cross, null = grey ellipsis (not evaluated yet).
+function verdictTriplet({ right, real, stuck }) {
+  const cell = (name, r) =>
+    `<div class="rrs__cell"><p class="rrs__name">${name}</p><p class="rrs__val rrs__val--${r.ok === true ? "ok" : r.ok === false ? "bad" : "none"}">${r.ok === true ? "✓" : r.ok === false ? "✕" : "…"} ${esc(r.text)}</p></div>`;
+  return `<div class="rrs">${cell("Right", right)}${cell("Real", real)}${cell("Stuck", stuck)}</div>`;
+}
+// Filter pill / toggle. act = data-do key (register it), key = data-key. variant: filter (grey pill, used for
+// "Severity: All") | toggle (bigger; pressed = filled ink). pressed sets aria-pressed.
+function filterPill({ label, act = "", key = "", pressed = null, variant = "filter" }) {
+  return `<button type="button" class="fpill fpill--${esc(variant)}"${act ? ` data-do="${esc(act)}"` : ""}${key ? ` data-key="${esc(key)}"` : ""}${pressed === null ? "" : ` aria-pressed="${pressed}"`}>${esc(label)}</button>`;
+}
+const chip = factChip;
+const rrsStrip = verdictTriplet;
+
+// KPI strip from workspace.js. keys: any of contacts | rrs | overpaid | underpaid | billedBack.
+// variant "findings" uses the Findings-screen wording (for example the 6.1% rate instead of the 1,906 count).
+const kpiStrip = (keys, variant = "overview") =>
+  `<div class="kpi-grid">${keys.map((k) => kpiTile(kpiData(k, variant))).join("")}</div>`;
+// The one reporting period as a non-interactive label (there is a single period in the sample workspace).
+const periodChip = () => `<span class="period-chip">${esc(WORKSPACE.period.range)}</span>`;
+// Honest status of a feature or setting. kind: working | sample | planned.
+function statusTag(kind) {
+  const label = { working: "Working", sample: "Sample data", planned: "Planned" }[kind] || kind;
+  return `<span class="status status--${esc(kind)}">${esc(label)}</span>`;
+}
+// The footnote shown on every screen. suffix is plain text appended after the sample label.
+const sampleNote = (suffix = "") => `<p class="sample-note">${esc(SAMPLE_LABEL + (suffix ? " · " + suffix : ""))}</p>`;
+// Wide tables scroll inside this box (keyboard focusable) instead of scrolling the page. html is raw.
+const scrollTable = (html, label) => `<div class="scroll-table" tabindex="0" role="region" aria-label="${esc(label)}">${html}</div>`;

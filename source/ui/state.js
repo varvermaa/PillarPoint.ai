@@ -6,7 +6,7 @@ const storeDemo = [
 let runs = storeDemo.slice(),
   base = 0,
   target = 1,
-  tab = "evaluations",
+  tab = "compare",
   cat = "All",
   filter = "Failures",
   term = "",
@@ -36,7 +36,7 @@ function paginate(data, noun = "cases") {
 }
 // Fills #list. Evaluations rows live in evaluations.js, the dataset rows in test-cases.js.
 function list() {
-  if (tab === "dataset") caseRows();
+  if (tab === "tests") caseRows();
   else resultRows();
 }
 function createRun(name, data, type) {
@@ -62,7 +62,7 @@ function createRun(name, data, type) {
   );
 }
 function goHome() {
-  if (location.hash !== "#evaluations") location.hash = "evaluations";
+  if (!location.hash.startsWith("#compare")) location.hash = "compare/pre-release";
   else render();
 }
 

@@ -1,91 +1,92 @@
-/* Design tokens. The only file that may contain colour values (hex/rgba).
-   Dark is the default; the light theme is switched with <html data-theme="light">
-   (see the <head> snippet in template.html and the theme toggle in ui/shell.js).
-   Status colours (ok/warn/danger/neutral) are for status only, never decoration. */
-:root,
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --bg: #0e1116;
-  --surface-1: #151a21; /* sidebar, panels, cards, dialogs */
-  --surface-2: #1c222b; /* table head, hover */
-  --surface-3: #252c37; /* inputs, pressed */
-  --border: #2a313c; /* decorative dividers */
-  --border-strong: #3a4351;
-  --border-control: #6f7b8c; /* edges of inputs and selects, needs 3:1 */
-  --text: #e7eaf0;
-  --text-muted: #aab3c1;
-  --text-subtle: #8f99a8;
-  --accent: #79a6ff; /* links, focus, selected */
-  --brand-amber: #ffb347; /* the ".ai" in the logo; same as the website */
-  --accent-bg: #2f5fc4; /* primary button fill, white text */
-  --accent-fg: #ffffff;
-  --accent-soft: rgba(121, 166, 255, 0.14);
-  --ok: #45d199;
-  --ok-soft: rgba(69, 209, 153, 0.14);
-  --warn: #e9b949;
-  --warn-soft: rgba(233, 185, 73, 0.14);
-  --danger: #ff7a70;
-  --danger-soft: rgba(255, 122, 112, 0.14);
-  --neutral: #a3acba;
-  --neutral-soft: rgba(163, 172, 186, 0.14);
-  --cat-refund: #79a6ff; /* reserved for category tiles */
-  --cat-promo: #c792ea;
-  --focus: #79a6ff;
-  --overlay: rgba(4, 7, 11, 0.66);
-  --shadow-pop: 0 12px 40px rgba(0, 0, 0, 0.5);
-}
-:root[data-theme="light"] {
-  color-scheme: light;
-  --bg: #f5f6f8;
-  --surface-1: #ffffff;
-  --surface-2: #eef1f4;
-  --surface-3: #e4e8ee;
-  --border: #dde2e8;
-  --border-strong: #c3cad4;
-  --border-control: #6b7686;
-  --text: #151a21;
-  --text-muted: #47515e;
-  --text-subtle: #5b6675;
-  --accent: #2353bd;
-  --brand-amber: #9a5b00; /* darker amber so ".ai" stays readable on white */
-  --accent-bg: #2353bd;
-  --accent-fg: #ffffff;
-  --accent-soft: rgba(35, 83, 189, 0.1);
-  --ok: #11734f;
-  --ok-soft: #e3f4ec;
-  --warn: #8a5800;
-  --warn-soft: #fbf0d9;
-  --danger: #b8322a;
-  --danger-soft: #fbe5e3;
-  --neutral: #56606d;
-  --neutral-soft: #eceff3;
-  --cat-refund: #2353bd;
-  --cat-promo: #7a3fb0;
-  --focus: #2353bd;
-  --overlay: rgba(21, 26, 33, 0.45);
-  --shadow-pop: 0 12px 40px rgba(21, 26, 33, 0.18);
-}
-/* Theme-independent tokens */
+/* Design tokens (DESIGN_SPEC.md section 1). The only file that may contain colour values (hex/rgba).
+   Light theme only. Colour means one thing everywhere: red = critical / mismatch, amber = major,
+   grey = minor or not evaluable, green = matches the fact. Never use status colours decoratively. */
 :root {
+  color-scheme: light;
+
+  /* ---- Spec tokens (use these names in new code) ---- */
+  --ink: #0e1726; /* text */
+  --ink-muted: #475467; /* secondary text, 4.5:1 on white and on paper */
+  --ink-soft: #344054; /* chips, labels */
+  --paper: #f6f7f5; /* page background */
+  --surface: #ffffff; /* cards, sidebar */
+  --line: #e2e5ea; /* borders and dividers */
+  --line-strong: #d0d5dd; /* secondary button borders */
+  --accent: #1f4fd6; /* primary buttons, links, active nav, ".ai" */
+  --accent-soft: #eef2ff; /* selected rows, agent chat bubbles */
+  --critical: #b42318;
+  --critical-bg: #fee4e2;
+  --critical-text: #912018;
+  --major: #b54708;
+  --major-bg: #fef0c7;
+  --major-text: #7a2e0e;
+  --ok: #067647;
+  --ok-bg: #dcfae6;
+  --ok-text: #05603a;
+  --neutral-bg: #f2f4f7; /* minor findings, neutral chips, customer bubbles */
+
+  /* ---- Extra tints taken from the previews (KPI variants, bars, drift bar) ---- */
+  --critical-tint: #fffbfa;
+  --critical-line: #fecdca;
+  --critical-bar: #d92d20;
+  --critical-bar-soft: #fda29b;
+  --major-tint: #fffcf5;
+  --major-line: #fedf89;
+  --major-label: #93370d;
+  --border-control: #667085; /* edges of inputs and selects, needs 3:1 on white */
+
+  /* ---- Legacy names: the existing views use these, mapped onto the spec tokens ---- */
+  --bg: var(--paper);
+  --surface-1: var(--surface);
+  --surface-2: var(--paper); /* table head, hover */
+  --surface-3: var(--neutral-bg); /* pressed, code blocks */
+  --border: var(--line);
+  --border-strong: var(--line-strong);
+  --text: var(--ink);
+  --text-muted: var(--ink-muted);
+  --text-subtle: var(--ink-muted);
+  --accent-bg: var(--accent); /* primary button fill, white text */
+  --accent-fg: #ffffff;
+  --ok-soft: var(--ok-bg);
+  --warn: var(--major);
+  --warn-soft: var(--major-bg);
+  --danger: var(--critical);
+  --danger-soft: var(--critical-bg);
+  --neutral: var(--ink-soft);
+  --neutral-soft: var(--neutral-bg);
+  --cat-refund: var(--accent);
+  --cat-promo: #7a3fb0;
+  --focus: var(--accent);
+  --overlay: rgba(14, 23, 38, 0.45);
+  --shadow-pop: 0 12px 40px rgba(14, 23, 38, 0.18);
+
+  /* ---- Type ---- */
   --font-sans:
-    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --fs-xs: 12px;
   --fs-sm: 13px;
   --fs-md: 14px; /* body */
   --fs-lg: 16px;
-  --fs-xl: 20px; /* page title (h1) */
+  --fs-xl: 28px; /* title-row h1 */
   --fs-kpi: 26px;
-  --lh: 1.45;
+  --lh: 1.5;
+
+  /* ---- Spacing ---- */
   --sp-1: 4px;
   --sp-2: 8px;
   --sp-3: 12px;
   --sp-4: 16px;
   --sp-5: 24px;
   --sp-6: 32px;
+
+  /* ---- Radii: 8 buttons, 10 KPI tiles, 12 cards, 16 large panels, 999 pills; 4 for tags ---- */
   --r-sm: 4px;
-  --r-md: 6px;
-  --r-lg: 8px;
-  --sidebar-w: 224px;
-  --topbar-h: 48px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-tile: 10px;
+  --r-panel: 16px;
+  --r-pill: 999px;
+
+  --sidebar-w: 232px;
 }
