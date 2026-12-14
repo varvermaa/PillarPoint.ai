@@ -17,6 +17,8 @@ The owner is a data analyst learning AI engineering on this product. Every chang
 
 ## Default feature workflow
 
+Models: the SWE manager runs on Claude Opus with high reasoning effort; SWE agents run on Claude Sonnet with high effort.
+
 1. **SWE manager** (one agent) reads the code, writes a short plan, splits the work into parallel tasks with clear file ownership and a shared contract (names, tokens, function signatures), and lists questions only the owner can answer.
 2. **SWE agents** (one per task) each work in their own branch, ideally a separate git worktree, commit only, and report `NEEDS OWNER:` items instead of guessing. A foundation task that unblocks the others merges first.
 3. **Moderator** (the main session) routes questions, makes clear-cut calls, escalates product decisions, checks the branches for conflicts and runs the combined checks.
