@@ -112,7 +112,7 @@ function about() {
  <div class="callout callout--info"><b>Try a three-minute walkthrough</b>
  <ol class="rn-steps"><li>Inspect R04. An agent issued a second $22 refund after a previous payout.</li>
  <li>Open R03. Both a $20 and a $25 voucher comply with the policy. The test accepts either.</li>
- <li>In Judge lab, change the threshold and inspect a false positive. Then check a fresh set of replies.</li></ol>
+ <li>In Rules → Judge calibration, change the threshold and inspect a false positive. Then check a fresh set of replies.</li></ol>
  <div class="actions">${btn("Inspect R04", "story", "primary") + btn("Blind review", "blind")}</div></div>
  <h3>Why two grading methods?</h3>
  <p>Code compares structured decisions to the allowed actions, including their amounts. An AI judge can also look for implied promises in natural language. We check that judge against a separate answer key.</p>
