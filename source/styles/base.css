@@ -50,13 +50,18 @@ a {
 a:hover {
   text-decoration: underline;
 }
-a,
+a {
+  font: inherit;
+}
 button,
 input,
 select,
 textarea {
   font: inherit;
   color: inherit;
+}
+a[data-inline-link] {
+  text-decoration: underline;
 }
 button,
 select,

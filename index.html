@@ -156,13 +156,18 @@ a {
 a:hover {
   text-decoration: underline;
 }
-a,
+a {
+  font: inherit;
+}
 button,
 input,
 select,
 textarea {
   font: inherit;
   color: inherit;
+}
+a[data-inline-link] {
+  text-decoration: underline;
 }
 button,
 select,
@@ -1660,7 +1665,6 @@ button.kpi:hover {
 .cv-v--ok { color: var(--ok-text); }
 .cv-v--bad { color: var(--critical-text); }
 .cv-v--none { color: var(--ink-muted); }
-.cv-planned { display: inline-flex; align-items: center; gap: var(--sp-2); }
 @media (max-width: 760px) {
   .cv-table .dtable th[scope="row"] a { display: inline-flex; align-items: center; min-height: 44px; }
 }

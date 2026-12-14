@@ -293,7 +293,7 @@ export const report = {
     },
     {
       label: "Right · Real · Stuck",
-      value: "81.4%",
+      value: "85.5%",
       sub: "passed all three checks",
     },
     {
