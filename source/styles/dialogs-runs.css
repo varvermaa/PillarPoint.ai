@@ -57,6 +57,49 @@ dialog::backdrop {
 .dialog__body .seg {
   margin-bottom: var(--sp-3);
 }
+/* Run evaluation and About content (.rn-) */
+.dialog__body .rn-lead {
+  margin-top: var(--sp-2);
+  font-size: var(--fs-lg);
+}
+.rn-steps {
+  margin: var(--sp-2) 0 var(--sp-3);
+}
+.rn-status {
+  margin: var(--sp-2) 0 0;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+.rn-status:empty {
+  display: none;
+}
+.rn-offline {
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+}
+.rn-offline p {
+  margin-top: 0;
+}
+.dialog__body textarea,
+.dialog__body input[type="file"] {
+  display: block;
+  margin-top: var(--sp-2);
+}
+.dialog__body .callout .row {
+  flex-wrap: wrap;
+}
+.dialog__body details textarea {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}
+.dialog__body small {
+  display: block;
+  margin-top: var(--sp-2);
+  color: var(--text-muted);
+}
+
 #toast {
   position: fixed;
   bottom: var(--sp-4);
