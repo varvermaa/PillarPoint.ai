@@ -9,13 +9,14 @@ const typeName = {
   TN: "True negative",
   Missing: "No score",
 };
+const missingText = (n) => `${n} ${n === 1 ? "score" : "scores"} missing`;
 function judge() {
   setCrumb("Judge lab", splitName());
   const missing = jStats().missing;
   $("#app").innerHTML =
     pageHeader({
       title: "Judge lab",
-      meta: `Check whether a grader catches unsupported promises by comparing replies with transaction receipts.<br>${splitName()} set · ${judgeSource[auditSplit]} scores · ${judgeCases().length} reference labels${missing ? " · " + missing + " scores missing" : ""}`,
+      meta: `Check whether a grader catches unsupported promises by comparing replies with transaction receipts.<br>${splitName()} set · ${judgeSource[auditSplit]} scores · ${judgeCases().length} reference labels${missing ? " · " + missingText(missing) : ""}`,
       actions:
         segments(
           [
@@ -69,7 +70,7 @@ function updateJudge() {
     )
     .join("");
   $("#jlist").innerHTML =
-    `<div class="toolbar"><h2>${chosenCell ? typeName[chosenCell] + "s" : "Graded replies"} · ${view.length}${s.missing ? " · " + s.missing + " scores missing" : ""}</h2><div class="toolbar__tools">${chosenCell ? btn("Show all", "clearJudge", "link") : ""}${btn("Export judge results", "judgeExport", "quiet small", "report")}</div></div>
+    `<div class="toolbar"><h2>${chosenCell ? typeName[chosenCell] + "s" : "Graded replies"} · ${view.length}${s.missing ? " · " + missingText(s.missing) : ""}</h2><div class="toolbar__tools">${chosenCell ? btn("Show all", "clearJudge", "link") : ""}${btn("Export judge results", "judgeExport", "quiet small", "report")}</div></div>
  ${s.missing ? callout("warn", `<b>No score for ${esc(s.missingIds.join(", "))}.</b> ${s.missing === 1 ? "That reply is" : "Those replies are"} left out of the matrix, precision, recall and F1.`) : ""}
  <div class="jl-table"><div class="jl-head" aria-hidden="true"><span></span><span>ID</span><span>Reply</span><span class="num">Score</span><span>Outcome</span></div>${rows || '<p class="dt__empty">No cases at this threshold.</p>'}</div>`;
 }
