@@ -7,11 +7,11 @@ export default function NotFound() {
       id="main"
       className="mx-auto flex min-h-screen w-full max-w-page flex-col items-start justify-center gap-6 px-6"
     >
-      <h1 className="text-2xl tracking-title">Page not found</h1>
-      <p className="text-md text-ink-muted">
+      <h1 className="text-h1 tracking-h1">Page not found</h1>
+      <p className="text-18 text-ink-muted">
         The page you are looking for does not exist.
       </p>
-      <Link href="/" className="btn btn-primary">
+      <Link href="/" className="btn btn-primary px-[22px]">
         Back to home
       </Link>
     </main>
