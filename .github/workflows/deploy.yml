@@ -1,5 +1,8 @@
 # CD: publishes the website (/) and the eval app (/app/) to GitHub Pages,
-# but only after CI passed on main.
+# only after the CI workflow succeeded for a push to main in this repository.
+# There is deliberately no manual trigger (workflow_dispatch): a manual run
+# could publish a commit that CI never passed. To redeploy, re-run the
+# successful CI run on main; this workflow then runs again.
 # One-time setup: repo Settings -> Pages -> Build and deployment -> Source = "GitHub Actions".
 name: Deploy
 
@@ -8,7 +11,6 @@ on:
     workflows: [CI]
     types: [completed]
     branches: [main]
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -21,18 +23,25 @@ concurrency:
 
 jobs:
   deploy:
-    # Skip when CI failed; a manual run (workflow_dispatch) always deploys.
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    # All four must hold. `branches: [main]` alone is not enough: it matches the
+    # head branch name, so a pull request from a fork whose branch is called
+    # "main" would also match. Requiring event == push from this repository
+    # limits deploys to commits that actually landed on main here.
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # Deploy exactly the commit CI tested.
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ github.event.workflow_run.head_sha }}
 
       - uses: actions/setup-node@v7
         with:

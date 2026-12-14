@@ -1,7 +1,7 @@
 // Evaluations view: page header, run selectors, KPI strip, gate callout, results table.
 // Owner: T1. Registers its own actions at the bottom of the file.
 const runSelect = (index, id) =>
-  `<label class="ev-run">${id === "base" ? "Baseline" : "Candidate"}<select id="${id}">${runs.map((x, k) => opt(index, k, x.name)).join("")}</select></label>`;
+  `<label class="ev-run">${id === "base" ? "Baseline" : "Candidate"}<select id="${esc(id)}">${runs.map((x, k) => opt(index, k, x.name)).join("")}</select></label>`;
 function scoreHeader(r) {
   const tone = r.critical ? "danger" : r.missing || r.correct !== r.count ? "warn" : "ok";
   const evidence =
