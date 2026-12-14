@@ -1907,6 +1907,209 @@ button.kpi:hover {
   }
 }
 
+/* ---- Rules screen: tabs, lock banner, rule list and rule detail ---- */
+.jl-planned {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.jl-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-4);
+}
+.jl-tabs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--sp-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  color: var(--ink);
+  background: var(--surface);
+  text-decoration: none;
+  font-weight: 500;
+}
+.jl-tabs a[aria-current="page"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--surface);
+}
+.jl-lockbar {
+  background: var(--accent-soft);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 14px 18px;
+  margin-bottom: var(--sp-4);
+}
+.jl-rs {
+  display: grid;
+  grid-template-columns: 440px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.jl-list {
+  overflow: hidden;
+}
+.jl-group {
+  padding: var(--sp-3) var(--sp-4) var(--sp-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+.jl-group:not(:first-child) {
+  border-top: 1px solid var(--line);
+  margin-top: var(--sp-2);
+}
+.jl-rule {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-height: 44px;
+  padding: 10px var(--sp-4) 10px 19px;
+  color: var(--ink);
+  text-decoration: none;
+  border-left: 3px solid transparent;
+}
+.jl-rule:hover {
+  background: var(--neutral-bg);
+}
+.jl-rule[aria-current="true"] {
+  background: var(--accent-soft);
+  border-left-color: var(--accent);
+}
+.jl-rule[aria-current="true"] .jl-rule__title {
+  font-weight: 600;
+}
+.jl-rule__title .mono {
+  color: var(--ink-muted);
+  font-weight: 400;
+}
+.jl-rule__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-xs);
+  color: var(--ink-muted);
+}
+.jl-detail {
+  padding: var(--sp-4) 18px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  min-width: 0;
+}
+.jl-detail h2 .mono {
+  color: var(--ink-muted);
+}
+.jl-label {
+  font-weight: 600;
+}
+.jl-logic {
+  margin: var(--sp-2) 0 0;
+  background: var(--ink);
+  color: var(--surface);
+  border-radius: var(--r-lg);
+  padding: 16px 18px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  line-height: 1.7;
+  overflow-x: auto;
+}
+.jl-boxes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--sp-3);
+}
+.jl-box {
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: var(--sp-3);
+  min-width: 0;
+}
+.jl-box ul {
+  list-style: none;
+  margin: var(--sp-2) 0 0;
+  padding: 0;
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+.jl-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-3);
+}
+.jl-tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: var(--sp-3);
+}
+.jl-tile > span {
+  color: var(--ink-muted);
+}
+.jl-tile > b {
+  font-family: var(--font-mono);
+  font-size: var(--fs-lg);
+}
+.jl-tile > small {
+  color: var(--ink-muted);
+}
+.jl-tile--critical {
+  background: var(--critical-tint);
+  border-color: var(--critical-line);
+}
+.jl-tile--critical > b {
+  color: var(--critical);
+}
+.jl-engine {
+  color: var(--ink-muted);
+  font-size: var(--fs-sm);
+}
+.jl-history {
+  list-style: none;
+  margin: var(--sp-2) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.jl-history li {
+  display: flex;
+  gap: var(--sp-3);
+}
+.jl-history .mono {
+  flex: none;
+  color: var(--ink-muted);
+}
+.jl-history li:first-child .mono {
+  color: var(--accent);
+  font-weight: 500;
+}
+@media (max-width: 1100px) {
+  .jl-rs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .jl-tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .jl-boxes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .jl-history li {
+    flex-direction: column;
+    gap: 0;
+  }
+}
+
 /* Dialogs, toast, and the run/import/about dialogs. Owner: T4 (.rn- prefix).
    The dialog frame (#panel, .dialog__head, .dialog__body) belongs to the foundation. */
 dialog {
@@ -3980,6 +4183,62 @@ registerActions({
   },
 });
 
+const jlPlanned = (label) => `<span class="jl-planned"><button type="button" disabled>${esc(label)}</button>${statusTag("planned")}</span>`;
+const jlTabs = (cal) =>
+  `<nav class="jl-tabs" aria-label="Rules views"><a href="#rules"${cal ? "" : ' aria-current="page"'}>Rule set</a><a href="#rules/judge"${cal ? ' aria-current="page"' : ""}>Judge calibration</a></nav>`;
+// Router entry: the shell and the lab's redraw actions call judge() with no arguments.
+function judge() {
+  const id = parseHash().id;
+  if (id === "judge") return jlLab();
+  jlRuleSet(id || "R-07");
+}
+function jlRuleSet(sel) {
+  setCrumb("Rules", "Rule set");
+  const rules = WORKSPACE.rules;
+  const groups = [...new Set(rules.map((r) => r.group))];
+  const list = groups
+    .map(
+      (g) =>
+        `<p class="jl-group">${esc(g)}</p>` +
+        rules
+          .filter((r) => r.group === g)
+          .map((r) => {
+            const d = ruleDisputes(r.id);
+            const extra =
+              (d.overturned ? ` · ${d.overturned} ${d.overturned === 1 ? "dispute" : "disputes"} overturned` : "") +
+              (r.method === "judge" ? ` · agreement ${Math.round(judgeAgreement() * 100)}%` : "");
+            return `<a class="jl-rule" href="#rules/${esc(encodeURIComponent(r.id))}"${r.id === sel ? ' aria-current="true"' : ""}><span class="jl-rule__title"><span class="mono">${esc(r.id)}</span> ${esc(r.title)}</span><span class="jl-rule__meta">${severityTag(r.severity)} ${methodBadge(r.method)} ${esc(r.tier + extra)}</span></a>`;
+          })
+          .join(""),
+    )
+    .join("");
+  $("#app").innerHTML =
+    titleRow({
+      eyebrow: "Rule set",
+      mono: `${WORKSPACE.ruleSet.version} · ${rules.length} rules · pre-registered ${WORKSPACE.ruleSet.preRegistered}`,
+      title: "Rules",
+      actions: jlPlanned("Compare v2 → v3") + jlPlanned("Draft v4 · applies Jan 1"),
+    }) +
+    jlTabs(false) +
+    `<div class="jl-lockbar" role="note"><p><b>${esc("Locked for " + WORKSPACE.period.range + ".")}</b> Edits go into v4 and apply from the next audit period, so this month's findings can't be tuned after the fact.</p></div>
+ <div class="jl-rs"><section class="panel jl-list" aria-label="Rules">${list}</section>${jlDetail(sel)}</div>`;
+}
+function jlDetail(sel) {
+  const r = WORKSPACE.rules.find((x) => x.id === sel);
+  if (!r) return panel({ title: "Rule not found", body: `<p>${esc("Rule " + sel + " isn't in the sample workspace.")}</p>` });
+  const det = WORKSPACE.ruleDetail[sel];
+  const d = ruleDisputes(r.id);
+  const boxes = det
+    ? `<div class="jl-boxes"><div class="jl-box"><p class="jl-label">Facts and sources</p><ul class="mono">${det.facts.map((f) => `<li>${esc(f)}</li>`).join("")}</ul></div>${r.tier === "Verified" ? `<div class="jl-box"><p class="jl-label">Verified tier trigger</p><p>${esc(det.verifiedTrigger)}</p></div>` : ""}</div>`
+    : "";
+  return `<section class="panel jl-detail" aria-label="Rule detail"><h2><span class="mono">${esc(r.id + (det ? " " + det.version : ""))}</span> · ${esc(r.title)}</h2>
+ ${det ? `<p class="jl-summary">${esc(det.summary)}</p><p class="jl-label">Logic</p><pre class="jl-logic">${esc(det.logic)}</pre>` : `<p>${statusTag("sample")} ${esc("The plain-English rule, logic and sources for " + r.id + " aren't in the sample workspace yet.")}</p>`}
+ ${boxes}
+ <div class="jl-tiles"><div class="jl-tile${r.severity === "critical" ? " jl-tile--critical" : ""}"><span>Findings this month</span><b>${esc(fmtInt(ruleFindings(r.id)))}</b><a href="#findings?rule=${esc(encodeURIComponent(r.id))}" data-inline-link>Open findings →</a></div><div class="jl-tile"><span>Test cases covering it</span><b>${esc(det ? String(det.testCases) : "—")}</b><a href="#tests" data-inline-link>Open test cases →</a></div><div class="jl-tile"><span>Disputes</span><b>${d.open} open</b><small>${d.overturned} overturned</small></div></div>
+ ${r.method === "judge" ? '<p><a href="#rules/judge" data-inline-link>Calibrate this judge →</a></p>' : ""}
+ <p class="jl-engine">${statusTag("planned")} ${esc("Engine: pseudocode only (audit/pseudocode/). The rule engine arrives in roadmap R2.")}</p>
+ ${det ? `<p class="jl-label">Version history</p><ol class="jl-history">${det.history.map((h) => `<li><span class="mono">${esc(h.v)}</span> ${esc(h.note)}</li>`).join("")}</ol>` : ""}</section>`;
+}
 const judgeCases = () => judgeSet.slice(auditSplit ? 16 : 0, auditSplit ? 24 : 16);
 const jStats = () =>
   calibrate(judgeCases(), personal[auditSplit] || getScore(judgeCases()), threshold);
@@ -3992,13 +4251,13 @@ const typeName = {
   Missing: "No score",
 };
 const missingText = (n) => `${n} ${n === 1 ? "score" : "scores"} missing`;
-function judge() {
-  setCrumb("Judge lab", splitName());
+function jlLab() {
+  setCrumb("Rules", splitName());
   const missing = jStats().missing;
   $("#app").innerHTML =
     pageHeader({
-      title: "Judge lab",
-      meta: `Check whether a grader catches unsupported promises by comparing replies with transaction receipts.<br>${splitName()} set · ${judgeSource[auditSplit]} scores · ${judgeCases().length} reference labels${missing ? " · " + missingText(missing) : ""}`,
+      title: "Rules",
+      meta: `Judge calibration · practice set of 24 labeled replies (does a reply promise money the receipt doesn't show?)<br>${splitName()} set · ${judgeSource[auditSplit]} scores · ${judgeCases().length} reference labels${missing ? " · " + missingText(missing) : ""}`,
       actions:
         segments(
           [
@@ -4011,6 +4270,7 @@ function judge() {
         btn("Test an AI judge", "importJudge", "primary", "play") +
         btn("Blind review", "blind", "", "review"),
     }) +
+    jlTabs(true) +
     `<div class="jl-grid">${panel({
       title: "Flag threshold",
       tools: `<b class="jl-readout" id="cut">${threshold} / 100</b>`,
@@ -4106,7 +4366,7 @@ function applyJudge() {
       judgeSource[split] = "Imported";
       chosenCell = "";
       dialog.close();
-      judge();
+      jlLab();
     });
   } catch (e) {
     error(e.message);
@@ -4127,13 +4387,13 @@ registerActions({
   split(b) {
     auditSplit = Number(b.dataset.key);
     chosenCell = "";
-    judge();
+    jlLab();
   },
   resetJudge() {
     personal[auditSplit] = null;
     judgeSource[auditSplit] = "Illustrative";
     chosenCell = "";
-    judge();
+    jlLab();
   },
   explain: () => learn(),
   applyJudge: () => applyJudge(),
