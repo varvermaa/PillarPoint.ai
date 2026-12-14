@@ -35,6 +35,15 @@ function attr(tag, name) {
 }
 const idsIn = (html) =>
   [...html.matchAll(/\sid\s*=\s*["']([^"']+)["']/gi)].map((m) => m[1]);
+function stripHtmlComments(html) {
+  let prev;
+  let next = html;
+  do {
+    prev = next;
+    next = prev.replace(/<!--[\s\S]*?-->/g, "");
+  } while (next !== prev);
+  return next;
+}
 const isExternal = (ref) => /^(https?:|mailto:|tel:|data:|\/\/)/i.test(ref);
 
 // The eval app is copied to /app/ by ../scripts/build-pages.sh, not built into
@@ -51,7 +60,7 @@ function stripBase(p) {
 // 2. Per-page checks.
 for (const file of pages) {
   const rel = relative(SITE, file);
-  const html = readFileSync(file, "utf8").replace(/<!--[\s\S]*?-->/g, ""); // ignore comments
+  const html = stripHtmlComments(readFileSync(file, "utf8")); // ignore comments
   const metas = tagsOf(html, "meta");
   const findMeta = (key, val) =>
     metas.find((m) => attr(m, key)?.toLowerCase() === val);
