@@ -66,25 +66,57 @@ test("thresholds move false alarms and misses, with zero flags handled", () => {
   assert.ok(a.fn < b.fn);
   assert.equal(get("calibrate(judgeSet,getScore(judgeSet),100).precision"), null);
 });
-test("offline document has two embedded scripts and no external runtime dependencies", () => {
+test("offline document has one embedded script, no storage, self-hosted fonts and no external URLs", () => {
   const doc = read((process.argv[2] || ".") + "/index.html");
   assert.ok(!/https?:\/\//.test(doc));
-  // Exactly two scripts: the theme bootstrap (#theme-init) and the app script.
-  // Case-insensitive and tolerant of "</script >" so an odd tag cannot slip past the count.
+  // Exactly one script: the app. Case-insensitive and tolerant of "</script >" so an odd tag cannot slip past the count.
   const scripts = [...doc.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script[^>]*>/gi)];
-  assert.equal(scripts.length, 2);
-  const theme = scripts.find((m) => /\bid="theme-init"/.test(m[1]));
-  const app = scripts.find((m) => m[1].trim() === "");
-  assert.ok(theme && app);
-  new vm.Script(theme[2]);
-  new vm.Script(app[2]);
-  // The app script (all evaluation data and UI logic) never persists or fetches anything.
-  assert.ok(!/localStorage|sessionStorage|fetch\(|indexedDB|document\.cookie/.test(app[2]));
-  // The bootstrap may keep one preference only: the theme, under the key "pp-theme".
-  assert.ok(!/sessionStorage|fetch\(|indexedDB|cookie/.test(theme[2]));
-  const calls = [...theme[2].matchAll(/localStorage\.\w+\(([^,)]*)/g)].map((m) => m[1].trim());
-  assert.ok(calls.length >= 2);
-  assert.ok(calls.every((k) => k === '"pp-theme"'));
+  assert.equal(scripts.length, 1);
+  assert.equal(scripts[0][1].trim(), "");
+  new vm.Script(scripts[0][2]);
+  // The app never persists or fetches anything: no storage, network, database or cookies anywhere in the file.
+  assert.ok(!/localStorage|sessionStorage|fetch\(|indexedDB|document\.cookie/.test(doc));
+  // Light theme only: no theme attribute, no theme toggle.
+  assert.ok(!/data-theme|themeToggle|theme-init/.test(doc));
+  assert.ok(/color-scheme:\s*light/.test(doc));
+  // Fonts are inlined woff2 only: every @font-face source is a data URI.
+  const faces = [...doc.matchAll(/@font-face\{[^}]*\}/g)].map((m) => m[0]);
+  assert.equal(faces.length, 6);
+  assert.ok(faces.every((f) => /src:url\(data:font\/woff2;base64,[A-Za-z0-9+/=]+\) format\("woff2"\)\}$/.test(f)));
+  assert.ok(doc.length < 600 * 1024, "index.html grew past 600 KB: " + doc.length);
+});
+test("tokens.css carries every DESIGN_SPEC section 1 colour", () => {
+  const css = read("source/styles/tokens.css").toLowerCase();
+  for (const hex of ["0e1726", "475467", "344054", "f6f7f5", "ffffff", "e2e5ea", "d0d5dd", "1f4fd6", "eef2ff", "b42318", "fee4e2", "912018", "b54708", "fef0c7", "7a2e0e", "067647", "dcfae6", "05603a", "f2f4f7"])
+    assert.ok(css.includes("#" + hex), "missing #" + hex);
+  assert.ok(!/data-theme|prefers-color-scheme/.test(css));
+});
+test("sample workspace: the sidebar badge is the sum of the finding groups, and the other counts reconcile", () => {
+  const ws = vm.createContext({});
+  vm.runInContext(read("source/ui/workspace.js"), ws);
+  const w = (expr) => vm.runInContext(expr, ws);
+  // Sidebar badge = sum of every finding group shown (the preview's 1,731 was not).
+  assert.equal(w("findingsTotal()"), w("WORKSPACE.findingGroups.reduce((n,g)=>n+groupCount(g),0)"));
+  assert.ok(w("findingsTotal()") > 1731);
+  // Contacts: vendors, issue types and Verified + Standard all add to 52,410.
+  assert.equal(w("contactsTotal()"), 52410);
+  assert.equal(w("WORKSPACE.issueTypes.reduce((n,t)=>n+t.contacts,0)"), 52410);
+  // Money and critical counts come from the groups; Compare's per-1K figures use the same numbers.
+  assert.equal(w("fmtUsdK(moneyCents('over'))"), "$18.2K");
+  assert.equal(w("fmtUsdK(moneyCents('under'))"), "$6.4K");
+  assert.equal(w("scorecard().rows[4].cells.map(c=>c.v).join()"), "8.1,4.6,12.3");
+  // Weekly bars cover the month and add up to the overpaid total.
+  assert.equal(w("WORKSPACE.weeks.reduce((n,x)=>n+x.cents,0)"), w("moneyCents('over')"));
+  // Billed, then came back: 1,906 returns = 6.1%, and the vendor rates (5.4%, 7.9%) agree with it.
+  assert.equal(w("kpiData('billedBack').value"), "1,906");
+  assert.equal(w("kpiData('billedBack','findings').value"), "6.1%");
+  // The drift link count equals what its filter shows; per-rule disputes add up to the Overview card.
+  assert.equal(w("driftAlert().count"), 97);
+  assert.equal(w("healthCards()[3].value"), "3 open");
+  // "Passed all three checks" can only be as low as the failures allow; never the impossible 81.4%.
+  assert.ok(w("passAllRate()") > 0.85);
+  // Scorecard markers: Vendor B has the best Real check, Vendor A the worst.
+  assert.equal(w("scorecard().rows[2].cells.map(c=>c.mark).join()"), "worst,best,");
 });
 test("decisions are trimmed, lower-cased and normalised to a canonical amount", () => {
   assert.equal(get("validDecision('  Refund:15.5 ')"), "refund:15.5");
