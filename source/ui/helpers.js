@@ -55,6 +55,84 @@ function pop(title, html, wide = false) {
   else $("#panel .close").focus();
   dialog.scrollTop = 0;
 }
+// ---- Run loader: a short, purely presentational progress panel shown before results ----
+// Scoring is instant and local, so the wait is cosmetic. Step labels must describe work the app
+// really does (never a model, API or network call). Labels are plain text; they are escaped here.
+const LOADER_MS = 1200; // total time on screen; tune here
+const LOADER_HOLD_MS = 150; // the last part of it shows every step done at 100%
+const LOADER_REDUCED_MS = 300; // with reduced motion: show the done state this long, then finish
+let loaderBusy = false;
+function runLoader(steps, done) {
+  if (loaderBusy || !dialog.open) return false; // a second trigger while one runs is ignored
+  loaderBusy = true;
+  $("#dialogTitle").textContent = "Running evaluation";
+  dialog.scrollTop = 0;
+  dialogBody.innerHTML = `<div class="loader" role="status" aria-live="polite" tabindex="-1">
+ <p class="loader__note">Scoring runs locally in your browser.</p>
+ <div class="loader__meta"><b class="loader__count"></b></div>
+ <div class="loader__bar" role="progressbar" aria-label="Evaluation progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+ <ol class="loader__steps">${steps.map((label) => `<li class="loader__step" data-state="pending"><span class="loader__mark" aria-hidden="true"></span><span>${esc(label)}</span></li>`).join("")}</ol></div>`;
+  // Lock the dialog: no buttons, no Escape, until the results are applied.
+  dialog.querySelectorAll("button").forEach((b) => (b.disabled = true));
+  const box = $(".loader"),
+    bar = $(".loader__bar"),
+    count = $(".loader__count"),
+    rows = [...document.querySelectorAll(".loader__step")];
+  box.focus();
+  let shown = -1;
+  // fraction is 0..1 of the progress bar. Step i is active while the bar is inside its share.
+  function paint(fraction) {
+    const active = Math.min(steps.length, Math.floor(fraction * steps.length));
+    bar.setAttribute("aria-valuenow", Math.round(fraction * 100));
+    bar.firstElementChild.style.width = fraction * 100 + "%";
+    if (active === shown) return;
+    shown = active;
+    rows.forEach((li, i) => (li.dataset.state = i < active ? "done" : i === active ? "active" : "pending"));
+    count.textContent = active >= steps.length ? "Complete" : `Step ${active + 1} of ${steps.length}`;
+  }
+  function finish() {
+    loaderBusy = false;
+    $("#panel .close").disabled = false;
+    done();
+  }
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    paint(1);
+    setTimeout(finish, LOADER_REDUCED_MS);
+    return true;
+  }
+  paint(0);
+  const start = Date.now();
+  const timer = setInterval(() => {
+    if (!dialog.open) {
+      // Closed from outside (for example browser Back): drop the run instead of applying it.
+      clearInterval(timer);
+      loaderBusy = false;
+      $("#panel .close").disabled = false;
+      return;
+    }
+    const elapsed = Date.now() - start;
+    paint(Math.min(1, elapsed / (LOADER_MS - LOADER_HOLD_MS)));
+    if (elapsed >= LOADER_MS) {
+      clearInterval(timer);
+      finish();
+    }
+  }, 40);
+  return true;
+}
+// While the loader runs, Escape and clicks on the backdrop must not close the dialog.
+dialog.addEventListener("keydown", (e) => {
+  if (loaderBusy && e.key === "Escape") e.preventDefault();
+});
+dialog.addEventListener("cancel", (e) => {
+  if (loaderBusy) e.preventDefault();
+});
+document.addEventListener(
+  "click",
+  (e) => {
+    if (loaderBusy && (e.target === dialog || dialog.contains(e.target))) e.stopPropagation();
+  },
+  true,
+);
 function error(message) {
   $(".error").textContent = message;
   $(".error").scrollIntoView({ block: "nearest" });

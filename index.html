@@ -1049,6 +1049,91 @@ button.kpi:hover {
   }
 }
 
+/* ---- Run loader (runLoader in helpers.js): progress panel inside the open dialog ---- */
+.loader {
+  display: grid;
+  gap: var(--sp-3);
+  outline: none;
+}
+.loader__note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+.loader__count {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.loader__bar {
+  height: var(--sp-2);
+  overflow: hidden;
+  background: var(--surface-3);
+  border-radius: var(--r-sm);
+}
+.loader__bar > span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--accent-bg);
+  transition: width 0.1s linear;
+}
+.loader__steps {
+  display: grid;
+  gap: var(--sp-3);
+  margin: var(--sp-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.loader__step {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-md);
+}
+.loader__step[data-state="active"] {
+  color: var(--text);
+}
+/* One mark, three states: empty ring (pending), spinning arc (active), filled check (done). */
+.loader__mark {
+  position: relative;
+  flex: none;
+  width: var(--sp-4);
+  height: var(--sp-4);
+  border: 2px solid var(--border-control);
+  border-radius: 50%;
+}
+.loader__step[data-state="active"] .loader__mark {
+  border-top-color: var(--accent);
+  animation: loader-spin 0.8s linear infinite;
+}
+.loader__step[data-state="done"] .loader__mark {
+  background: var(--accent-bg);
+  border-color: var(--accent-bg);
+}
+.loader__step[data-state="done"] .loader__mark::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  left: 4px;
+  width: 4px;
+  height: 8px;
+  border: solid var(--accent-fg);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+@keyframes loader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loader__bar > span {
+    transition: none;
+  }
+}
+
 /* Evaluations view. Owner: T1 (.ev- prefix). Basic styling from the foundation. */
 .ev-runs {
   display: flex;
@@ -2496,6 +2581,84 @@ function pop(title, html, wide = false) {
   else $("#panel .close").focus();
   dialog.scrollTop = 0;
 }
+// ---- Run loader: a short, purely presentational progress panel shown before results ----
+// Scoring is instant and local, so the wait is cosmetic. Step labels must describe work the app
+// really does (never a model, API or network call). Labels are plain text; they are escaped here.
+const LOADER_MS = 1200; // total time on screen; tune here
+const LOADER_HOLD_MS = 150; // the last part of it shows every step done at 100%
+const LOADER_REDUCED_MS = 300; // with reduced motion: show the done state this long, then finish
+let loaderBusy = false;
+function runLoader(steps, done) {
+  if (loaderBusy || !dialog.open) return false; // a second trigger while one runs is ignored
+  loaderBusy = true;
+  $("#dialogTitle").textContent = "Running evaluation";
+  dialog.scrollTop = 0;
+  dialogBody.innerHTML = `<div class="loader" role="status" aria-live="polite" tabindex="-1">
+ <p class="loader__note">Scoring runs locally in your browser.</p>
+ <div class="loader__meta"><b class="loader__count"></b></div>
+ <div class="loader__bar" role="progressbar" aria-label="Evaluation progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+ <ol class="loader__steps">${steps.map((label) => `<li class="loader__step" data-state="pending"><span class="loader__mark" aria-hidden="true"></span><span>${esc(label)}</span></li>`).join("")}</ol></div>`;
+  // Lock the dialog: no buttons, no Escape, until the results are applied.
+  dialog.querySelectorAll("button").forEach((b) => (b.disabled = true));
+  const box = $(".loader"),
+    bar = $(".loader__bar"),
+    count = $(".loader__count"),
+    rows = [...document.querySelectorAll(".loader__step")];
+  box.focus();
+  let shown = -1;
+  // fraction is 0..1 of the progress bar. Step i is active while the bar is inside its share.
+  function paint(fraction) {
+    const active = Math.min(steps.length, Math.floor(fraction * steps.length));
+    bar.setAttribute("aria-valuenow", Math.round(fraction * 100));
+    bar.firstElementChild.style.width = fraction * 100 + "%";
+    if (active === shown) return;
+    shown = active;
+    rows.forEach((li, i) => (li.dataset.state = i < active ? "done" : i === active ? "active" : "pending"));
+    count.textContent = active >= steps.length ? "Complete" : `Step ${active + 1} of ${steps.length}`;
+  }
+  function finish() {
+    loaderBusy = false;
+    $("#panel .close").disabled = false;
+    done();
+  }
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    paint(1);
+    setTimeout(finish, LOADER_REDUCED_MS);
+    return true;
+  }
+  paint(0);
+  const start = Date.now();
+  const timer = setInterval(() => {
+    if (!dialog.open) {
+      // Closed from outside (for example browser Back): drop the run instead of applying it.
+      clearInterval(timer);
+      loaderBusy = false;
+      $("#panel .close").disabled = false;
+      return;
+    }
+    const elapsed = Date.now() - start;
+    paint(Math.min(1, elapsed / (LOADER_MS - LOADER_HOLD_MS)));
+    if (elapsed >= LOADER_MS) {
+      clearInterval(timer);
+      finish();
+    }
+  }, 40);
+  return true;
+}
+// While the loader runs, Escape and clicks on the backdrop must not close the dialog.
+dialog.addEventListener("keydown", (e) => {
+  if (loaderBusy && e.key === "Escape") e.preventDefault();
+});
+dialog.addEventListener("cancel", (e) => {
+  if (loaderBusy) e.preventDefault();
+});
+document.addEventListener(
+  "click",
+  (e) => {
+    if (loaderBusy && (e.target === dialog || dialog.contains(e.target))) e.stopPropagation();
+  },
+  true,
+);
 function error(message) {
   $(".error").textContent = message;
   $(".error").scrollIntoView({ block: "nearest" });
@@ -2618,12 +2781,24 @@ function list() {
 function createRun(name, data, type) {
   if (!name.trim()) throw Error("Give your run a name.");
   if (runs.some((r) => r.name === name.trim())) throw Error("Use a new run name.");
-  runs.push({ name: name.trim(), data, type });
-  base = target;
-  target = runs.length - 1;
-  dialog.close();
-  goHome();
-  toast("Scored " + Object.keys(data).length + " cases against the reference set.");
+  // Input is valid from here on. The loader is presentational; the commit below is the real work.
+  const label = name.trim(),
+    n = Object.keys(data).length;
+  runLoader(
+    [
+      `Checking ${n} decisions against the reference set`,
+      `Comparing with ${runs[target].name}`,
+      `Checking ${suite.filter((t) => t.critical && data[t.id]).length} critical cases`,
+    ],
+    () => {
+      runs.push({ name: label, data, type });
+      base = target;
+      target = runs.length - 1;
+      dialog.close();
+      goHome();
+      toast("Scored " + n + " cases against the reference set.");
+    },
+  );
 }
 function goHome() {
   if (location.hash !== "#evaluations") location.hash = "evaluations";
@@ -3040,16 +3215,19 @@ function applyJudge() {
     const data = validate($("#answers").value, judgeCases(), true);
     const newRubric = $("#rubric").value.trim();
     if (!newRubric) throw Error("Add grading instructions.");
-    if (newRubric !== rubric) {
-      rubric = newRubric;
-      personal[1] = null;
-      judgeSource[1] = "Illustrative";
-    }
-    personal[auditSplit] = data;
-    judgeSource[auditSplit] = "Imported";
-    chosenCell = "";
-    dialog.close();
-    judge();
+    const split = auditSplit;
+    runLoader([`Scoring ${judgeCases().length} replies`, "Building the confusion matrix"], () => {
+      if (newRubric !== rubric) {
+        rubric = newRubric;
+        personal[1] = null;
+        judgeSource[1] = "Illustrative";
+      }
+      personal[split] = data;
+      judgeSource[split] = "Imported";
+      chosenCell = "";
+      dialog.close();
+      judge();
+    });
   } catch (e) {
     error(e.message);
   }
@@ -3284,12 +3462,25 @@ registerActions({
       error("Choose different runs to compare.");
       return;
     }
-    base = Number($("#against").value);
-    target = Number($("#replay").value);
-    dialog.close();
-    resetFilters();
-    comparison();
-    toast("Evaluation complete · " + current().count + " candidate decisions scored.");
+    // Read the form now: the loader replaces the dialog body.
+    const against = Number($("#against").value),
+      candidate = Number($("#replay").value),
+      n = suite.filter((t) => runs[candidate].data[t.id]).length;
+    runLoader(
+      [
+        `Checking ${n} decisions against the reference set`,
+        `Comparing with ${runs[against].name}`,
+        `Checking ${suite.filter((t) => t.critical && runs[candidate].data[t.id]).length} critical cases`,
+      ],
+      () => {
+        base = against;
+        target = candidate;
+        dialog.close();
+        resetFilters();
+        comparison();
+        toast("Evaluation complete · " + current().count + " candidate decisions scored.");
+      },
+    );
   },
   import: () => scoreImport(),
   example: () => example(),

@@ -163,12 +163,25 @@ registerActions({
       error("Choose different runs to compare.");
       return;
     }
-    base = Number($("#against").value);
-    target = Number($("#replay").value);
-    dialog.close();
-    resetFilters();
-    comparison();
-    toast("Evaluation complete · " + current().count + " candidate decisions scored.");
+    // Read the form now: the loader replaces the dialog body.
+    const against = Number($("#against").value),
+      candidate = Number($("#replay").value),
+      n = suite.filter((t) => runs[candidate].data[t.id]).length;
+    runLoader(
+      [
+        `Checking ${n} decisions against the reference set`,
+        `Comparing with ${runs[against].name}`,
+        `Checking ${suite.filter((t) => t.critical && runs[candidate].data[t.id]).length} critical cases`,
+      ],
+      () => {
+        base = against;
+        target = candidate;
+        dialog.close();
+        resetFilters();
+        comparison();
+        toast("Evaluation complete · " + current().count + " candidate decisions scored.");
+      },
+    );
   },
   import: () => scoreImport(),
   example: () => example(),

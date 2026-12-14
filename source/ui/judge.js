@@ -113,16 +113,19 @@ function applyJudge() {
     const data = validate($("#answers").value, judgeCases(), true);
     const newRubric = $("#rubric").value.trim();
     if (!newRubric) throw Error("Add grading instructions.");
-    if (newRubric !== rubric) {
-      rubric = newRubric;
-      personal[1] = null;
-      judgeSource[1] = "Illustrative";
-    }
-    personal[auditSplit] = data;
-    judgeSource[auditSplit] = "Imported";
-    chosenCell = "";
-    dialog.close();
-    judge();
+    const split = auditSplit;
+    runLoader([`Scoring ${judgeCases().length} replies`, "Building the confusion matrix"], () => {
+      if (newRubric !== rubric) {
+        rubric = newRubric;
+        personal[1] = null;
+        judgeSource[1] = "Illustrative";
+      }
+      personal[split] = data;
+      judgeSource[split] = "Imported";
+      chosenCell = "";
+      dialog.close();
+      judge();
+    });
   } catch (e) {
     error(e.message);
   }
