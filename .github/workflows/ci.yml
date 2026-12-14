@@ -93,7 +93,7 @@ jobs:
       - name: Check GitHub Pages site
         run: |
           PAGES_BASE_PATH=/PillarPoint.ai npm run check:site
-          grep -q "See the failures behind the score." ../_site/index.html \
+          grep -q "checked against the facts" ../_site/index.html \
             || { echo "::error::_site/index.html is missing the hero"; exit 1; }
           test -f ../_site/app/index.html \
             || { echo "::error::_site/app/index.html is missing"; exit 1; }
