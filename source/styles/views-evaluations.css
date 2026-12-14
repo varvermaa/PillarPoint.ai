@@ -46,3 +46,16 @@
     min-width: 0;
   }
 }
+.ev-critical {
+  color: var(--danger);
+  font-weight: 600;
+}
+@media (max-width: 640px) {
+  .ev-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* 5 cards in 2 columns: the last card spans both so there is no lone half-width card */
+  .ev-kpis > .kpi:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
