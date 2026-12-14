@@ -1,3 +1,59 @@
+const jlPlanned = (label) => `<span class="jl-planned"><button type="button" disabled>${esc(label)}</button>${statusTag("planned")}</span>`;
+const jlTabs = (cal) =>
+  `<nav class="jl-tabs" aria-label="Rules views"><a href="#rules"${cal ? "" : ' aria-current="page"'}>Rule set</a><a href="#rules/judge"${cal ? ' aria-current="page"' : ""}>Judge calibration</a></nav>`;
+// Router entry: the shell and the lab's redraw actions call judge() with no arguments.
+function judge() {
+  const id = parseHash().id;
+  if (id === "judge") return jlLab();
+  jlRuleSet(id || "R-07");
+}
+function jlRuleSet(sel) {
+  setCrumb("Rules", "Rule set");
+  const rules = WORKSPACE.rules;
+  const groups = [...new Set(rules.map((r) => r.group))];
+  const list = groups
+    .map(
+      (g) =>
+        `<p class="jl-group">${esc(g)}</p>` +
+        rules
+          .filter((r) => r.group === g)
+          .map((r) => {
+            const d = ruleDisputes(r.id);
+            const extra =
+              (d.overturned ? ` · ${d.overturned} ${d.overturned === 1 ? "dispute" : "disputes"} overturned` : "") +
+              (r.method === "judge" ? ` · agreement ${Math.round(judgeAgreement() * 100)}%` : "");
+            return `<a class="jl-rule" href="#rules/${esc(encodeURIComponent(r.id))}"${r.id === sel ? ' aria-current="true"' : ""}><span class="jl-rule__title"><span class="mono">${esc(r.id)}</span> ${esc(r.title)}</span><span class="jl-rule__meta">${severityTag(r.severity)} ${methodBadge(r.method)} ${esc(r.tier + extra)}</span></a>`;
+          })
+          .join(""),
+    )
+    .join("");
+  $("#app").innerHTML =
+    titleRow({
+      eyebrow: "Rule set",
+      mono: `${WORKSPACE.ruleSet.version} · ${rules.length} rules · pre-registered ${WORKSPACE.ruleSet.preRegistered}`,
+      title: "Rules",
+      actions: jlPlanned("Compare v2 → v3") + jlPlanned("Draft v4 · applies Jan 1"),
+    }) +
+    jlTabs(false) +
+    `<div class="jl-lockbar" role="note"><p><b>${esc("Locked for " + WORKSPACE.period.range + ".")}</b> Edits go into v4 and apply from the next audit period, so this month's findings can't be tuned after the fact.</p></div>
+ <div class="jl-rs"><section class="panel jl-list" aria-label="Rules">${list}</section>${jlDetail(sel)}</div>`;
+}
+function jlDetail(sel) {
+  const r = WORKSPACE.rules.find((x) => x.id === sel);
+  if (!r) return panel({ title: "Rule not found", body: `<p>${esc("Rule " + sel + " isn't in the sample workspace.")}</p>` });
+  const det = WORKSPACE.ruleDetail[sel];
+  const d = ruleDisputes(r.id);
+  const boxes = det
+    ? `<div class="jl-boxes"><div class="jl-box"><p class="jl-label">Facts and sources</p><ul class="mono">${det.facts.map((f) => `<li>${esc(f)}</li>`).join("")}</ul></div>${r.tier === "Verified" ? `<div class="jl-box"><p class="jl-label">Verified tier trigger</p><p>${esc(det.verifiedTrigger)}</p></div>` : ""}</div>`
+    : "";
+  return `<section class="panel jl-detail" aria-label="Rule detail"><h2><span class="mono">${esc(r.id + (det ? " " + det.version : ""))}</span> · ${esc(r.title)}</h2>
+ ${det ? `<p class="jl-summary">${esc(det.summary)}</p><p class="jl-label">Logic</p><pre class="jl-logic">${esc(det.logic)}</pre>` : `<p>${statusTag("sample")} ${esc("The plain-English rule, logic and sources for " + r.id + " aren't in the sample workspace yet.")}</p>`}
+ ${boxes}
+ <div class="jl-tiles"><div class="jl-tile${r.severity === "critical" ? " jl-tile--critical" : ""}"><span>Findings this month</span><b>${esc(fmtInt(ruleFindings(r.id)))}</b><a href="#findings?rule=${esc(encodeURIComponent(r.id))}" data-inline-link>Open findings →</a></div><div class="jl-tile"><span>Test cases covering it</span><b>${esc(det ? String(det.testCases) : "—")}</b><a href="#tests" data-inline-link>Open test cases →</a></div><div class="jl-tile"><span>Disputes</span><b>${d.open} open</b><small>${d.overturned} overturned</small></div></div>
+ ${r.method === "judge" ? '<p><a href="#rules/judge" data-inline-link>Calibrate this judge →</a></p>' : ""}
+ <p class="jl-engine">${statusTag("planned")} ${esc("Engine: pseudocode only (audit/pseudocode/). The rule engine arrives in roadmap R2.")}</p>
+ ${det ? `<p class="jl-label">Version history</p><ol class="jl-history">${det.history.map((h) => `<li><span class="mono">${esc(h.v)}</span> ${esc(h.note)}</li>`).join("")}</ol>` : ""}</section>`;
+}
 const judgeCases = () => judgeSet.slice(auditSplit ? 16 : 0, auditSplit ? 24 : 16);
 const jStats = () =>
   calibrate(judgeCases(), personal[auditSplit] || getScore(judgeCases()), threshold);
@@ -10,13 +66,13 @@ const typeName = {
   Missing: "No score",
 };
 const missingText = (n) => `${n} ${n === 1 ? "score" : "scores"} missing`;
-function judge() {
-  setCrumb("Judge lab", splitName());
+function jlLab() {
+  setCrumb("Rules", splitName());
   const missing = jStats().missing;
   $("#app").innerHTML =
     pageHeader({
-      title: "Judge lab",
-      meta: `Check whether a grader catches unsupported promises by comparing replies with transaction receipts.<br>${splitName()} set · ${judgeSource[auditSplit]} scores · ${judgeCases().length} reference labels${missing ? " · " + missingText(missing) : ""}`,
+      title: "Rules",
+      meta: `Judge calibration · practice set of 24 labeled replies (does a reply promise money the receipt doesn't show?)<br>${splitName()} set · ${judgeSource[auditSplit]} scores · ${judgeCases().length} reference labels${missing ? " · " + missingText(missing) : ""}`,
       actions:
         segments(
           [
@@ -29,6 +85,7 @@ function judge() {
         btn("Test an AI judge", "importJudge", "primary", "play") +
         btn("Blind review", "blind", "", "review"),
     }) +
+    jlTabs(true) +
     `<div class="jl-grid">${panel({
       title: "Flag threshold",
       tools: `<b class="jl-readout" id="cut">${threshold} / 100</b>`,
@@ -124,7 +181,7 @@ function applyJudge() {
       judgeSource[split] = "Imported";
       chosenCell = "";
       dialog.close();
-      judge();
+      jlLab();
     });
   } catch (e) {
     error(e.message);
@@ -145,13 +202,13 @@ registerActions({
   split(b) {
     auditSplit = Number(b.dataset.key);
     chosenCell = "";
-    judge();
+    jlLab();
   },
   resetJudge() {
     personal[auditSplit] = null;
     judgeSource[auditSplit] = "Illustrative";
     chosenCell = "";
-    judge();
+    jlLab();
   },
   explain: () => learn(),
   applyJudge: () => applyJudge(),
