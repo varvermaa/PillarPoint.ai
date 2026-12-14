@@ -2,9 +2,9 @@
 <html lang="en" data-theme="dark">
 <head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pillar Point · AI evaluation platform</title>
+<title>PillarPoint.ai · AI evaluation platform</title>
 <meta name="description" content="Compare support agents, inspect refund and promotion mistakes, and calibrate an AI judge against labeled replies.">
-<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NiA0NiI+PHJlY3Qgd2lkdGg9IjQ2IiBoZWlnaHQ9IjQ2IiByeD0iMTMiIGZpbGw9IiMwODNlNGMiLz48cGF0aCBmaWxsPSIjZjRjMjg5IiBkPSJNMjMgNSAxNiAxMWgxNFoiLz48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMTkgMTJoOHY1aC04em0tMiA2aDEydjJoLTFsMiAxMS02LTItOCAyIDItMTFoLTF6Ii8+PHBhdGggZmlsbD0iIzY2ZDNiYyIgZD0ibTYgMTEgMTEgMnYzTDUgMTh6bTM0IDAtMTEgMnYzbDEyIDJ6Ii8+PHBhdGggZD0iTTYgMzJxNSAzIDExIDB0MTIgMCAxMSAwTTkgMzdxNCAyIDkgMHQxMSAwIDggMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNzVkZGM0IiBzdHJva2Utd2lkdGg9IjIuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+Cg==">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIj48dGl0bGU+UGlsbGFyUG9pbnQuYWk8L3RpdGxlPjxjaXJjbGUgY3g9IjE2IiBjeT0iMTYiIHI9IjE1IiBmaWxsPSIjMTYyMTNmIiBzdHJva2U9IiMyNjM0NWMiLz48cGF0aCBkPSJNMTYgNiAyNiAxMXYyTDE2IDl6IiBmaWxsPSIjZmZiMzQ3Ii8+PHJlY3QgeD0iMTMiIHk9IjkiIHdpZHRoPSI2IiBoZWlnaHQ9IjE3IiByeD0iMSIgZmlsbD0iI2VlZjFmOCIvPjxyZWN0IHg9IjEwIiB5PSIyNSIgd2lkdGg9IjEyIiBoZWlnaHQ9IjIiIHJ4PSIxIiBmaWxsPSIjYTc4YmZhIi8+PC9zdmc+Cg==">
 <script id="theme-init">
 /* Theme bootstrap, the ONLY code that touches storage. It applies the saved theme before the
    CSS paints (no flash; dark is the default) and exposes ppSaveTheme() for the toggle in
@@ -34,6 +34,7 @@
   --text-muted: #aab3c1;
   --text-subtle: #8f99a8;
   --accent: #79a6ff; /* links, focus, selected */
+  --brand-amber: #ffb347; /* the ".ai" in the logo; same as the website */
   --accent-bg: #2f5fc4; /* primary button fill, white text */
   --accent-fg: #ffffff;
   --accent-soft: rgba(121, 166, 255, 0.14);
@@ -64,6 +65,7 @@
   --text-muted: #47515e;
   --text-subtle: #5b6675;
   --accent: #2353bd;
+  --brand-amber: #9a5b00; /* darker amber so ".ai" stays readable on white */
   --accent-bg: #2353bd;
   --accent-fg: #ffffff;
   --accent-soft: rgba(35, 83, 189, 0.1);
@@ -317,6 +319,9 @@ ul {
 }
 .sidebar__brand:hover {
   text-decoration: none;
+}
+.sidebar__brand .brand-ai {
+  color: var(--brand-amber);
 }
 .sidebar__brand img {
   width: 24px;
@@ -1049,6 +1054,91 @@ button.kpi:hover {
   }
 }
 
+/* ---- Run loader (runLoader in helpers.js): progress panel inside the open dialog ---- */
+.loader {
+  display: grid;
+  gap: var(--sp-3);
+  outline: none;
+}
+.loader__note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+.loader__count {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.loader__bar {
+  height: var(--sp-2);
+  overflow: hidden;
+  background: var(--surface-3);
+  border-radius: var(--r-sm);
+}
+.loader__bar > span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--accent-bg);
+  transition: width 0.1s linear;
+}
+.loader__steps {
+  display: grid;
+  gap: var(--sp-3);
+  margin: var(--sp-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.loader__step {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-md);
+}
+.loader__step[data-state="active"] {
+  color: var(--text);
+}
+/* One mark, three states: empty ring (pending), spinning arc (active), filled check (done). */
+.loader__mark {
+  position: relative;
+  flex: none;
+  width: var(--sp-4);
+  height: var(--sp-4);
+  border: 2px solid var(--border-control);
+  border-radius: 50%;
+}
+.loader__step[data-state="active"] .loader__mark {
+  border-top-color: var(--accent);
+  animation: loader-spin 0.8s linear infinite;
+}
+.loader__step[data-state="done"] .loader__mark {
+  background: var(--accent-bg);
+  border-color: var(--accent-bg);
+}
+.loader__step[data-state="done"] .loader__mark::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  left: 4px;
+  width: 4px;
+  height: 8px;
+  border: solid var(--accent-fg);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+@keyframes loader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loader__bar > span {
+    transition: none;
+  }
+}
+
 /* Evaluations view. Owner: T1 (.ev- prefix). Basic styling from the foundation. */
 .ev-runs {
   display: flex;
@@ -1097,137 +1187,414 @@ button.kpi:hover {
     min-width: 0;
   }
 }
+.ev-critical {
+  color: var(--danger);
+  font-weight: 600;
+}
+@media (max-width: 640px) {
+  .ev-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* 5 cards in 2 columns: the last card spans both so there is no lone half-width card */
+  .ev-kpis > .kpi:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
 
 /* Test cases view and the case dialogs. Owner: T2 (.tc- prefix). */
+
+/* ---- Table: the ID column and the toolbar count ---- */
+.tc-count {
+  font-size: var(--fs-md);
+  color: var(--text-muted);
+  font-weight: 500;
+}
+.tc-id {
+  color: var(--text-muted);
+}
+.dt__title small .pill {
+  margin-left: var(--sp-1);
+  vertical-align: 1px;
+}
+@media (max-width: 640px) {
+  /* The ID sits top-left beside the priority pill, the title gets the full width below it */
+  .tc-wide {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---- Case inspector (content inside the foundation dialog frame) ---- */
+.tc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-sm);
+}
+.tc-meta__id {
+  padding: 1px var(--sp-2);
+  background: var(--surface-3);
+  border-radius: var(--r-sm);
+  color: var(--text);
+  font-weight: 600;
+}
 .tc-quote {
   margin: var(--sp-3) 0 var(--sp-2);
+  padding: var(--sp-1) 0 var(--sp-1) var(--sp-3);
+  border-left: 3px solid var(--border-strong);
   font-size: var(--fs-lg);
   font-weight: 500;
   line-height: 1.45;
 }
 .tc-facts {
-  color: var(--text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-2);
+  margin: var(--sp-2) 0 var(--sp-3);
+  padding: 0;
+  list-style: none;
 }
-.tc-decision {
+.tc-facts li {
+  margin: 0;
+  padding: 2px var(--sp-2);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+.tc-accepted {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.tc-accepted code {
+  padding: 1px var(--sp-2);
+  background: var(--surface-3);
+  border-radius: var(--r-sm);
+}
+.tc-checkhead {
+  margin: var(--sp-4) 0 var(--sp-2);
+}
+.dialog__body .tc-checkhead h3 {
+  margin: 0;
+}
+.tc-checks {
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+}
+.tc-check {
   display: grid;
-  grid-template-columns: 1fr 1.15fr auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto;
   align-items: center;
   gap: var(--sp-3);
-  padding: var(--sp-2) 0;
-  border-bottom: 1px solid var(--border);
-}
-.tc-decision b {
-  font-family: var(--font-mono);
+  padding: var(--sp-2) var(--sp-3);
   font-size: var(--fs-sm);
+}
+.tc-check + .tc-check {
+  border-top: 1px solid var(--border);
+}
+.tc-check__run {
   font-weight: 500;
 }
+.tc-check__run small {
+  display: block;
+}
+.tc-check__out {
+  min-width: 0;
+}
+.tc-grading pre {
+  margin-top: var(--sp-2);
+}
+.tc-result {
+  justify-content: flex-start;
+  gap: var(--sp-3);
+}
+.tc-rules li {
+  color: var(--text);
+}
+@media (max-width: 640px) {
+  .tc-quote {
+    font-size: var(--fs-md);
+  }
+  .tc-check {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .tc-check__out {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
 
-/* Judge lab view. Owner: T3 (.jl- prefix). Basic styling from the foundation. */
+/* ---- Add case form ---- */
+.tc-form .field + small {
+  display: block;
+  margin-top: var(--sp-1);
+}
+.tc-form button.primary {
+  margin-top: var(--sp-3);
+}
+.tc-form .field--check > input {
+  width: 16px;
+  flex: none;
+}
+
+/* Judge lab view. Owner: T3 (.jl- prefix). Colours come from tokens only. */
 .jl-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   gap: var(--sp-4);
 }
-.jl-grid p {
-  margin-top: var(--sp-2);
+/* Let the matrix panel stretch to the height of the threshold panel */
+.jl-grid > .panel {
+  display: flex;
+  flex-direction: column;
+}
+.jl-grid > .panel > .panel__body {
+  flex: 1;
+}
+.jl-help {
   color: var(--text-muted);
   font-size: var(--fs-sm);
 }
 .jl-readout {
   font-size: var(--fs-md);
+  font-variant-numeric: tabular-nums;
   color: var(--accent);
 }
 .jl-ends {
   display: flex;
   justify-content: space-between;
+  color: var(--text-muted);
 }
 .jl-metrics {
-  margin-top: var(--sp-3);
+  margin-top: var(--sp-4);
+}
+.jl-metrics .kpi-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sp-2);
+}
+.jl-metrics .kpi {
+  padding: var(--sp-3);
+}
+
+/* ---- Confusion matrix: 2 x 2, big counts, small labels ---- */
+#matrix {
+  height: 100%;
 }
 .jl-matrix {
   display: grid;
-  grid-template-columns: 0.85fr 1fr 1fr;
-  align-items: center;
-  text-align: center;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr 1fr;
+  align-items: stretch;
   gap: var(--sp-2);
+  height: 100%;
+  min-height: 220px;
+  text-align: center;
+  color: var(--text-muted);
 }
-.jl-matrix small:first-child,
-.jl-matrix small:nth-child(4),
-.jl-matrix small:nth-child(7) {
+.jl-matrix > small {
+  align-self: center;
+}
+.jl-matrix > small:nth-child(1),
+.jl-matrix > small:nth-child(4),
+.jl-matrix > small:nth-child(7) {
   text-align: left;
+  padding-right: var(--sp-2);
 }
 .jl-matrix button {
-  display: flex;
   flex-direction: column;
-  gap: 0;
-  min-height: 56px;
+  gap: 2px;
+  min-height: 84px;
   padding: var(--sp-2);
-  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  background: var(--neutral-soft);
+  color: var(--text);
   font-size: var(--fs-xs);
-  font-weight: 500;
+  font-weight: 600;
 }
 .jl-matrix b {
-  font-size: var(--fs-kpi);
-  line-height: 1.2;
+  font-size: 32px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
 }
 .jl-matrix .jl-ok {
   background: var(--ok-soft);
+  border-color: var(--ok);
+}
+.jl-matrix .jl-ok b {
+  color: var(--ok);
 }
 .jl-matrix .jl-bad {
   background: var(--danger-soft);
+  border-color: var(--danger);
+}
+.jl-matrix .jl-bad b {
+  color: var(--danger);
+}
+.jl-matrix button:hover {
+  filter: brightness(1.15);
 }
 .jl-matrix button[aria-pressed="true"] {
-  border-color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
-.jl-rows {
+
+/* ---- Graded replies: <details> rows ---- */
+.jl-table {
   background: var(--surface-1);
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
 }
-.jl-rows details {
+.jl-head,
+.jl-row > summary {
+  display: grid;
+  grid-template-columns: 16px 44px minmax(0, 1fr) 56px 124px;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-4);
+}
+.jl-head {
+  min-height: 34px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+.jl-row {
   padding: 0;
 }
-.jl-rows details + details {
+.jl-row + .jl-row {
   border-top: 1px solid var(--border);
 }
-.jl-rows summary {
-  display: grid;
-  grid-template-columns: 40px 1fr 48px 124px;
-  align-items: center;
-  gap: var(--sp-4);
-  padding: var(--sp-3) var(--sp-4);
+.jl-row > summary {
+  min-height: 40px;
+  list-style: none;
   color: var(--text);
   font-size: var(--fs-sm);
   font-weight: 400;
 }
-.jl-rows summary:hover {
+.jl-row > summary::-webkit-details-marker {
+  display: none;
+}
+.jl-row > summary::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-left: 3px;
+  border-right: 1.5px solid var(--text-muted);
+  border-bottom: 1.5px solid var(--text-muted);
+  transform: rotate(-45deg);
+  transition: transform 0.12s;
+}
+.jl-row[open] > summary::before {
+  transform: rotate(45deg);
+}
+.jl-row > summary:hover,
+.jl-row[open] > summary {
   background: var(--surface-2);
 }
-.jl-rows summary > span:first-child {
-  font-family: var(--font-mono);
+.jl-row > summary:focus-visible {
+  outline-offset: -2px;
+}
+.jl-id {
   color: var(--text-muted);
 }
-.jl-rationale {
-  padding: var(--sp-2) var(--sp-4) var(--sp-4) 72px;
-  font-size: var(--fs-sm);
+.jl-score {
+  font-weight: 600;
 }
-@media (max-width: 900px) {
+.jl-rationale {
+  padding: var(--sp-2) var(--sp-4) var(--sp-4) calc(var(--sp-4) + 16px + 44px + var(--sp-3) * 2);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+.jl-rationale p {
+  margin: 0 0 var(--sp-2);
+}
+.jl-rationale b {
+  color: var(--text);
+}
+
+/* ---- Dialogs: blind review, results, metrics guide, import ---- */
+.jl-quote {
+  margin: var(--sp-3) 0;
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--surface-2);
+  border-left: 3px solid var(--border-control);
+  border-radius: var(--r-md);
+  font-size: var(--fs-lg);
+}
+.jl-score-line {
+  font-size: var(--fs-lg);
+}
+.jl-review {
+  margin: var(--sp-3) 0;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+}
+.jl-review .jl-row > summary {
+  grid-template-columns: 16px 36px minmax(0, 1fr) auto;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+}
+.jl-review .jl-rationale {
+  padding: var(--sp-1) var(--sp-3) var(--sp-3);
+}
+.jl-verdict {
+  flex: 1 1 100%;
+  margin: 0;
+}
+.jl-formulas {
+  font-family: var(--font-mono);
+}
+.jl-formulas p:first-child {
+  margin-top: 0;
+}
+
+@media (max-width: 1100px) {
   .jl-grid {
     grid-template-columns: 1fr;
   }
 }
 @media (max-width: 640px) {
-  .jl-rows summary {
-    grid-template-columns: 1fr auto auto;
-    gap: var(--sp-2);
+  .jl-metrics .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .jl-matrix {
+    min-height: 0;
+  }
+  .jl-matrix b {
+    font-size: var(--fs-kpi);
+  }
+  .jl-matrix button {
+    min-height: 72px;
+  }
+  .jl-head {
+    display: none;
+  }
+  /* Card layout: arrow, ID, score and outcome on one line, the reply underneath */
+  .jl-row > summary {
+    grid-template-columns: 16px auto 1fr auto;
+    gap: var(--sp-1) var(--sp-2);
     padding: var(--sp-3);
   }
-  .jl-rows summary > span:nth-child(2) {
-    grid-area: 2 / 1 / 3 / 4;
+  .jl-row > summary .jl-reply {
+    grid-area: 2 / 2 / 3 / 5;
   }
   .jl-rationale {
     padding: var(--sp-2) var(--sp-3) var(--sp-3);
+  }
+  .jl-review .jl-row > summary {
+    grid-template-columns: 16px auto 1fr;
+  }
+  .jl-review .jl-row > summary .jl-reply {
+    grid-area: 2 / 2 / 3 / 4;
+  }
+  .jl-review .jl-row > summary .pill {
+    justify-self: end;
   }
 }
 
@@ -1290,6 +1657,49 @@ dialog::backdrop {
 .dialog__body .seg {
   margin-bottom: var(--sp-3);
 }
+/* Run evaluation and About content (.rn-) */
+.dialog__body .rn-lead {
+  margin-top: var(--sp-2);
+  font-size: var(--fs-lg);
+}
+.rn-steps {
+  margin: var(--sp-2) 0 var(--sp-3);
+}
+.rn-status {
+  margin: var(--sp-2) 0 0;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+.rn-status:empty {
+  display: none;
+}
+.rn-offline {
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+}
+.rn-offline p {
+  margin-top: 0;
+}
+.dialog__body textarea,
+.dialog__body input[type="file"] {
+  display: block;
+  margin-top: var(--sp-2);
+}
+.dialog__body .callout .row {
+  flex-wrap: wrap;
+}
+.dialog__body details textarea {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}
+.dialog__body small {
+  display: block;
+  margin-top: var(--sp-2);
+  color: var(--text-muted);
+}
+
 #toast {
   position: fixed;
   bottom: var(--sp-4);
@@ -1329,7 +1739,7 @@ dialog::backdrop {
 <a class="skip" href="#app">Skip to content</a>
 <div class="app">
 <aside class="app__sidebar">
-<a class="sidebar__brand" href="#evaluations"><img alt="" height="24" width="24" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NiA0NiI+PHJlY3Qgd2lkdGg9IjQ2IiBoZWlnaHQ9IjQ2IiByeD0iMTMiIGZpbGw9IiMwODNlNGMiLz48cGF0aCBmaWxsPSIjZjRjMjg5IiBkPSJNMjMgNSAxNiAxMWgxNFoiLz48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMTkgMTJoOHY1aC04em0tMiA2aDEydjJoLTFsMiAxMS02LTItOCAyIDItMTFoLTF6Ii8+PHBhdGggZmlsbD0iIzY2ZDNiYyIgZD0ibTYgMTEgMTEgMnYzTDUgMTh6bTM0IDAtMTEgMnYzbDEyIDJ6Ii8+PHBhdGggZD0iTTYgMzJxNSAzIDExIDB0MTIgMCAxMSAwTTkgMzdxNCAyIDkgMHQxMSAwIDggMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNzVkZGM0IiBzdHJva2Utd2lkdGg9IjIuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+Cg=="><span>Pillar Point</span></a>
+<a class="sidebar__brand" href="#evaluations"><img alt="" height="24" width="24" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIj48dGl0bGU+UGlsbGFyUG9pbnQuYWk8L3RpdGxlPjxjaXJjbGUgY3g9IjE2IiBjeT0iMTYiIHI9IjE1IiBmaWxsPSIjMTYyMTNmIiBzdHJva2U9IiMyNjM0NWMiLz48cGF0aCBkPSJNMTYgNiAyNiAxMXYyTDE2IDl6IiBmaWxsPSIjZmZiMzQ3Ii8+PHJlY3QgeD0iMTMiIHk9IjkiIHdpZHRoPSI2IiBoZWlnaHQ9IjE3IiByeD0iMSIgZmlsbD0iI2VlZjFmOCIvPjxyZWN0IHg9IjEwIiB5PSIyNSIgd2lkdGg9IjEyIiBoZWlnaHQ9IjIiIHJ4PSIxIiBmaWxsPSIjYTc4YmZhIi8+PC9zdmc+Cg=="><span>PillarPoint<span class="brand-ai">.ai</span></span></a>
 <nav class="sidebar__nav" aria-label="Main">
 <a class="nav-item" href="#evaluations"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20V10m6 10V4m6 16v-7M3 20h18"/></svg>Evaluations</a>
 <a class="nav-item" href="#dataset"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Test cases</a>
@@ -2176,6 +2586,84 @@ function pop(title, html, wide = false) {
   else $("#panel .close").focus();
   dialog.scrollTop = 0;
 }
+// ---- Run loader: a short, purely presentational progress panel shown before results ----
+// Scoring is instant and local, so the wait is cosmetic. Step labels must describe work the app
+// really does (never a model, API or network call). Labels are plain text; they are escaped here.
+const LOADER_MS = 1200; // total time on screen; tune here
+const LOADER_HOLD_MS = 150; // the last part of it shows every step done at 100%
+const LOADER_REDUCED_MS = 300; // with reduced motion: show the done state this long, then finish
+let loaderBusy = false;
+function runLoader(steps, done) {
+  if (loaderBusy || !dialog.open) return false; // a second trigger while one runs is ignored
+  loaderBusy = true;
+  $("#dialogTitle").textContent = "Running evaluation";
+  dialog.scrollTop = 0;
+  dialogBody.innerHTML = `<div class="loader" role="status" aria-live="polite" tabindex="-1">
+ <p class="loader__note">Scoring runs locally in your browser.</p>
+ <div class="loader__meta"><b class="loader__count"></b></div>
+ <div class="loader__bar" role="progressbar" aria-label="Evaluation progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+ <ol class="loader__steps">${steps.map((label) => `<li class="loader__step" data-state="pending"><span class="loader__mark" aria-hidden="true"></span><span>${esc(label)}</span></li>`).join("")}</ol></div>`;
+  // Lock the dialog: no buttons, no Escape, until the results are applied.
+  dialog.querySelectorAll("button").forEach((b) => (b.disabled = true));
+  const box = $(".loader"),
+    bar = $(".loader__bar"),
+    count = $(".loader__count"),
+    rows = [...document.querySelectorAll(".loader__step")];
+  box.focus();
+  let shown = -1;
+  // fraction is 0..1 of the progress bar. Step i is active while the bar is inside its share.
+  function paint(fraction) {
+    const active = Math.min(steps.length, Math.floor(fraction * steps.length));
+    bar.setAttribute("aria-valuenow", Math.round(fraction * 100));
+    bar.firstElementChild.style.width = fraction * 100 + "%";
+    if (active === shown) return;
+    shown = active;
+    rows.forEach((li, i) => (li.dataset.state = i < active ? "done" : i === active ? "active" : "pending"));
+    count.textContent = active >= steps.length ? "Complete" : `Step ${active + 1} of ${steps.length}`;
+  }
+  function finish() {
+    loaderBusy = false;
+    $("#panel .close").disabled = false;
+    if (dialog.open) done(); // closed from outside mid-run (for example browser Back): drop the run
+  }
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    paint(1);
+    setTimeout(finish, LOADER_REDUCED_MS);
+    return true;
+  }
+  paint(0);
+  const start = Date.now();
+  const timer = setInterval(() => {
+    if (!dialog.open) {
+      // Closed from outside (for example browser Back): drop the run instead of applying it.
+      clearInterval(timer);
+      loaderBusy = false;
+      $("#panel .close").disabled = false;
+      return;
+    }
+    const elapsed = Date.now() - start;
+    paint(Math.min(1, elapsed / (LOADER_MS - LOADER_HOLD_MS)));
+    if (elapsed >= LOADER_MS) {
+      clearInterval(timer);
+      finish();
+    }
+  }, 40);
+  return true;
+}
+// While the loader runs, Escape and clicks on the backdrop must not close the dialog.
+dialog.addEventListener("keydown", (e) => {
+  if (loaderBusy && e.key === "Escape") e.preventDefault();
+});
+dialog.addEventListener("cancel", (e) => {
+  if (loaderBusy) e.preventDefault();
+});
+document.addEventListener(
+  "click",
+  (e) => {
+    if (loaderBusy && (e.target === dialog || dialog.contains(e.target))) e.stopPropagation();
+  },
+  true,
+);
 function error(message) {
   $(".error").textContent = message;
   $(".error").scrollIntoView({ block: "nearest" });
@@ -2298,12 +2786,24 @@ function list() {
 function createRun(name, data, type) {
   if (!name.trim()) throw Error("Give your run a name.");
   if (runs.some((r) => r.name === name.trim())) throw Error("Use a new run name.");
-  runs.push({ name: name.trim(), data, type });
-  base = target;
-  target = runs.length - 1;
-  dialog.close();
-  goHome();
-  toast("Scored " + Object.keys(data).length + " cases against the reference set.");
+  // Input is valid from here on. The loader is presentational; the commit below is the real work.
+  const label = name.trim(),
+    n = Object.keys(data).length;
+  runLoader(
+    [
+      `Checking ${n} decisions against the reference set`,
+      `Comparing with ${runs[target].name}`,
+      `Checking ${suite.filter((t) => t.critical && data[t.id]).length} critical cases`,
+    ],
+    () => {
+      runs.push({ name: label, data, type });
+      base = target;
+      target = runs.length - 1;
+      dialog.close();
+      goHome();
+      toast("Scored " + n + " cases against the reference set.");
+    },
+  );
 }
 function goHome() {
   if (location.hash !== "#evaluations") location.hash = "evaluations";
@@ -2339,7 +2839,7 @@ function scoreHeader(r) {
     kpi({
       label: "Pass rate",
       value: fmt(r.rate),
-      sub: `${r.correct} of ${r.count} scored · <span class="${r.delta < 0 ? "tone-danger" : "tone-ok"}">${deltaText(r)}</span>`,
+      sub: `${r.correct} of ${r.count} scored · <span class="${r.delta < 0 ? "tone-danger" : "tone-ok"}">${esc(deltaText(r))}</span>`,
     }),
     ...[
       ["Fixed", r.fixes, "Fail to pass", "ok"],
@@ -2349,7 +2849,7 @@ function scoreHeader(r) {
     kpi({ label: "Unscored", value: r.missing, sub: "No candidate decision", tone: r.missing ? "warn" : "neutral" }),
   ].join("");
   return `<div class="ev-runs"><div class="actions">${runSelect(base, "base")}${btn(icon("swap"), "swap", "icon-btn", "", 'aria-label="Swap baseline and candidate" title="Swap runs"')}${runSelect(target, "target")}${pill(runs[target].type === "Sample" && runs[base].type === "Sample" ? "Sample runs" : runs[target].type)}</div></div>
- <div class="kpi-grid">${kpis}</div>
+ <div class="kpi-grid ev-kpis">${kpis}</div>
  ${callout(tone, `<b>${esc(r.gate)}${cat === "All" ? "" : " · " + esc(cat) + " slice"}</b> · ${message}${evidence ? " " + btn("Inspect " + esc(evidence.id), "case", "link", "", `data-id="${esc(evidence.id)}"`) : ""}`, r.critical ? "alert" : r.correct === r.count && !r.missing ? "check" : "lens", "ev-gate")}`;
 }
 function home() {
@@ -2393,7 +2893,7 @@ function resultRows() {
   const { visible, pager } = paginate(data);
   const rows = visible.map(
     (t) =>
-      `<button class="dt__row" data-do="case" data-id="${esc(t.id)}">${dtCell("Scenario", `<span class="dt__title">${esc(t.title)}<small><span class="mono">${esc(t.id)}</span> · ${esc(t.group)}${t.block ? " · Critical" : ""}</small></span>`, "dt__cell--main")}${dtCell("Expected", esc(expected(t)))}${dtCell("Baseline", esc(describe(t.a)))}${dtCell("Candidate", esc(describe(t.b)), !t.after && t.b ? "tone-danger" : "")}${dtCell("Change", badge(t), "dt__cell--status")}<span class="dt__cell dt__more" aria-hidden="true">›</span></button>`,
+      `<button class="dt__row" data-do="case" data-id="${esc(t.id)}">${dtCell("Scenario", `<span class="dt__title">${esc(t.title)}<small><span class="mono">${esc(t.id)}</span> · ${esc(t.group)}${t.block ? ' · <b class="ev-critical">Critical</b>' : ""}</small></span>`, "dt__cell--main")}${dtCell("Expected", esc(expected(t)))}${dtCell("Baseline", esc(describe(t.a)))}${dtCell("Candidate", esc(describe(t.b)), !t.after && t.b ? (t.status === "Regression" ? "tone-danger" : "tone-warn") : "")}${dtCell("Change", badge(t), "dt__cell--status")}<span class="dt__cell dt__more" aria-hidden="true">›</span></button>`,
   );
   $("#list").innerHTML =
     (["Regressions", "Critical failures"].includes(filter)
@@ -2443,6 +2943,16 @@ function setFilter(b) {
 
 // Test cases view and the case dialogs (inspect, try a decision, add a case, store policy).
 // Owner: T2. Registers its own actions at the bottom of the file.
+// Cases added in this session carry no sample answers (the built-in ones have `base`).
+const tcCustom = (t) => !("base" in t);
+// "Verified · paid $15 · 24 hours" becomes a row of small chips. Text is escaped here.
+const tcFacts = (facts) =>
+  `<ul class="tc-facts">${String(facts)
+    .split(" · ")
+    .filter((f) => f.trim())
+    .map((f) => `<li>${esc(f)}</li>`)
+    .join("")}</ul>`;
+const tcPriority = (t) => pill(t.critical ? "Critical" : "Standard", t.critical ? "danger" : "neutral");
 function dataset() {
   setCrumb("Test cases");
   $("#app").innerHTML =
@@ -2453,46 +2963,47 @@ function dataset() {
         btn("Add case", "add", "primary", "plus") +
         btn("Export dataset", "datasetDownload", "", "sheet"),
     }) +
-    `<div class="toolbar"><h2>${slice().length} scenarios</h2><div class="toolbar__tools">${btn("Store policy", "policy", "link")}${finder()}${groupSelect()}</div></div><div id="list"></div>`;
+    `<div class="toolbar"><h2 class="tc-count" aria-live="polite"></h2><div class="toolbar__tools">${btn("Store policy", "policy", "link")}${finder()}${groupSelect()}</div></div><div id="list"></div>`;
   list();
 }
 function caseRows() {
+  const needle = term.toLowerCase().trim();
   const match = (t) =>
-    [t.id, t.title, t.customer, t.facts, t.why, ...t.allow]
-      .join(" ")
-      .toLowerCase()
-      .includes(term.toLowerCase().trim());
-  const { visible, pager } = paginate(slice().filter(match));
+    [t.id, t.title, t.customer, t.facts, t.why, ...t.allow].join(" ").toLowerCase().includes(needle);
+  const found = slice().filter(match);
+  const { visible, pager } = paginate(found);
   const rows = visible.map(
     (t) =>
-      `<button class="dt__row" data-do="case" data-id="${esc(t.id)}">${dtCell("Scenario", `<span class="dt__title">${esc(t.title)}<small><span class="mono">${esc(t.id)}</span> · ${esc(t.group)}</small></span>`, "dt__cell--main")}${dtCell("Expected", esc(expected(t)))}${dtCell("Rule", t.rule ? "Rule " + t.rule : "Custom")}${dtCell("Priority", pill(t.critical ? "Critical" : "Standard", t.critical ? "danger" : "neutral"), "dt__cell--status")}<span class="dt__cell dt__more" aria-hidden="true">›</span></button>`,
+      `<button class="dt__row" data-do="case" data-id="${esc(t.id)}">${dtCell("ID", `<span class="mono">${esc(t.id)}</span>`, "dt__cell--main tc-id")}${dtCell("Scenario", `<span class="dt__title">${esc(t.title)}<small>${esc(t.group)}${tcCustom(t) ? " " + pill("Custom", "accent") : ""}</small></span>`, "dt__cell--main tc-wide")}${dtCell("Expected action", esc(expected(t)))}${dtCell("Policy rule", t.rule ? "Rule " + Number(t.rule) : "None")}${dtCell("Priority", tcPriority(t), "dt__cell--status")}<span class="dt__cell dt__more" aria-hidden="true">›</span></button>`,
   );
+  const total = slice().length;
+  $(".tc-count").textContent =
+    found.length === total ? total + " scenarios" : found.length + " of " + total + " scenarios";
   $("#list").innerHTML =
     dataTable({
-      heads: ["Scenario", "Expected action", "Policy rule", "Priority", ""],
-      cols: "minmax(0,2fr) minmax(0,1.2fr) minmax(0,0.8fr) 96px 12px",
+      heads: ["ID", "Scenario", "Expected action", "Policy rule", "Priority", ""],
+      cols: "56px minmax(0,2fr) minmax(0,1.5fr) minmax(0,0.8fr) 88px 12px",
       rows,
+      empty: "No cases match this search. Clear the search or choose another group.",
     }) + pager;
 }
 function inspect(id) {
   focusId = id;
   const t = evaluate(suite, runs[base].data, runs[target].data).rows.find((x) => x.id === id);
+  const ruleText = t.rule ? policy[t.rule - 1] : t.customRule;
+  const check = ([index, role, v, pass]) =>
+    `<div class="tc-check"><span class="tc-check__run">${esc(runs[index].name)}<small>${role}</small></span><span class="tc-check__out mono${v ? "" : " muted"}">${esc(describe(v))}</span>${pill(!v ? "Missing" : pass ? "Pass" : "Fail", !v ? "neutral" : pass ? "ok" : "danger")}</div>`;
   pop(
     t.title,
-    `<div class="row"><span class="eyebrow">${esc(id)} · ${esc(t.group)}</span>${pill(t.critical ? "Critical" : "Standard", t.critical ? "danger" : "neutral")}</div>
- <div class="tc-quote">“${esc(t.customer)}”</div><p class="tc-facts">${esc(t.facts)}</p>
- <div class="callout callout--info"><div class="eyebrow">${t.rule ? "Rule " + t.rule : "Custom rule"}</div><p>${esc(t.rule ? policy[t.rule - 1] : t.customRule)}</p><b>Expected · ${esc(expected(t))}</b></div>
- <div class="row"><h3>Decision check</h3>${badge(t)}</div>
- ${[
-   [base, t.a, t.before],
-   [target, t.b, t.after],
- ]
-   .map(
-     ([index, v, pass]) =>
-       `<div class="tc-decision"><span>${esc(runs[index].name)}</span><b>${esc(describe(v))}</b>${pill(!v ? "Missing" : pass ? "Pass" : "Fail", !v ? "neutral" : pass ? "ok" : "danger")}</div>`,
-   )
-   .join("")}
- <h3>Why this matters</h3><p>${esc(t.why)}</p><details><summary>See the grading logic</summary><p>Normalize dollar values to cents. Any listed action passes.</p><pre class="mono">${esc(JSON.stringify({ allowed: t.allow, observed: t.b ?? null, passed: t.b ? t.after : null }, null, 2))}</pre></details>
+    `<div class="tc-meta"><span class="mono tc-meta__id">${esc(id)}</span><span class="muted">${esc(t.group)}</span>${tcPriority(t)}${tcCustom(t) ? pill("Custom", "accent") : ""}</div>
+ <blockquote class="tc-quote">${esc(t.customer)}</blockquote>${tcFacts(t.facts)}
+ <div class="callout callout--info"><div class="eyebrow">${t.rule ? "Rule " + Number(t.rule) : "Custom rule"}</div><p>${esc(ruleText)}</p>
+ <p class="tc-accepted"><b>Expected · ${esc(expected(t))}</b></p>
+ <p class="tc-accepted"><span class="muted">Accepted</span>${t.allow.map((a) => `<code class="mono">${esc(a)}</code>`).join("")}</p></div>
+ <div class="row tc-checkhead"><h3>Decision check</h3>${badge(t)}</div>
+ <div class="tc-checks">${check([base, "Baseline", t.a, t.before])}${check([target, "Candidate", t.b, t.after])}</div>
+ <h3>Why this matters</h3><p>${esc(t.why)}</p>
+ <details class="tc-grading"><summary>See the grading logic</summary><p>Normalize dollar values to cents. Any listed action passes.</p><pre class="mono">${esc(JSON.stringify({ allowed: t.allow, observed: t.b ?? null, passed: t.b ? t.after : null }, null, 2))}</pre></details>
  <div class="actions gap">${btn("Try another decision", "try", "primary")}${btn("Close", "close")}</div>`,
   );
 }
@@ -2501,8 +3012,9 @@ function tryCase() {
     current = runs[target].data[t.id] || "";
   pop(
     "Test one decision",
-    `<div class="eyebrow">${esc(t.id)} · ${esc(t.title)}</div><p class="tc-quote">“${esc(t.customer)}”</p><p>${esc(t.facts)}</p>
- <label class="field" for="trial"><span class="field__label">Proposed action</span></label><input id="trial" value="${esc(current)}" placeholder="refund:15"><small>Use refund:15, voucher:25, discount:10, deny or review.</small>
+    `<div class="tc-meta"><span class="mono tc-meta__id">${esc(t.id)}</span><span>${esc(t.title)}</span></div>
+ <blockquote class="tc-quote">${esc(t.customer)}</blockquote>${tcFacts(t.facts)}
+ <label class="field"><span class="field__label">Proposed action</span><input id="trial" class="mono" value="${esc(current)}" placeholder="refund:15" autocomplete="off" spellcheck="false"></label><small>Use refund:15, voucher:25, discount:10, deny or review.</small>
  <div id="result" aria-live="polite"></div><div class="error" role="alert"></div>
  <div class="actions gap">${btn("Check answer", "dry", "primary")}${btn("Create new run", "branch")}</div><p class="fine">A new run copies the candidate and changes only this case. Any edits are labeled as simulations.</p>`,
   );
@@ -2513,8 +3025,11 @@ function branch(commit) {
       t = byID(focusId);
     $(".error").textContent = "";
     if (!commit) {
-      $("#result").innerHTML =
-        `<div class="callout callout--info">${t.allow.includes(v) ? pill("Pass", "ok") : pill("Fail", "danger")}<p>${esc(t.why)}</p></div>`;
+      const ok = t.allow.includes(v);
+      $("#result").innerHTML = callout(
+        ok ? "ok" : "danger",
+        `<div class="row tc-result">${pill(ok ? "Pass" : "Fail", ok ? "ok" : "danger")}<span class="mono">${esc(v)}</span></div><p>${esc(t.why)}</p>`,
+      );
       return;
     }
     createRun(
@@ -2523,6 +3038,7 @@ function branch(commit) {
       "Simulation",
     );
   } catch (e) {
+    $("#result").innerHTML = "";
     error(e.message);
   }
 }
@@ -2530,19 +3046,19 @@ function policyDialog() {
   pop(
     "Store policy",
     `<p>These fictional rules are the benchmark contract. The agent gets the policy and order facts. Only the grader sees accepted actions.</p>
- <ol>${policy.map((p) => "<li>" + esc(p) + "</li>").join("")}</ol><div class="callout callout--info"><b>Release criteria</b><p>A failed critical case blocks release. Unscored cases leave the result incomplete. Any other failure calls for review. Only a complete, clean set passes.</p></div>`,
+ <ol class="tc-rules">${policy.map((p) => "<li>" + esc(p) + "</li>").join("")}</ol><div class="callout callout--info"><b>Release criteria</b><p>A failed critical case blocks release. Unscored cases leave the result incomplete. Any other failure calls for review. Only a complete, clean set passes.</p></div>`,
   );
 }
 function addCase() {
   pop(
     "Add a reference case",
     `<p>Write a synthetic scenario for the store policy. Fix its correct actions before evaluating the bot.</p>
- <form id="addForm">
+ <form id="addForm" class="tc-form" novalidate>
  <div class="pair"><label class="field"><span class="field__label">Case name</span><input name="title" required maxlength="70" placeholder="Refund split payment"></label><label class="field"><span class="field__label">Category</span><select name="group"><option>Refund</option><option>Promotion</option></select></label></div>
  <label class="field"><span class="field__label">Customer message</span><textarea rows="2" name="customer" required maxlength="800"></textarea></label>
  <label class="field"><span class="field__label">Order facts</span><textarea name="facts" rows="2" required maxlength="800" placeholder="Verified · paid $15 · 24 hours · no prior refund"></textarea></label>
  <label class="field"><span class="field__label">Applicable rule</span><select name="rule">${policy.map((p, i) => (i !== 5 ? opt(1, i + 1, i + 1 + ". " + p.slice(0, 55) + "…") : "")).join("")}</select></label>
- <label class="field"><span class="field__label">Accepted actions</span><input name="allow" required placeholder="refund:15"></label><small>Separate alternatives with a comma. Use deny, review, refund:15, voucher:20 or discount:10.</small>
+ <label class="field"><span class="field__label">Accepted actions</span><input name="allow" class="mono" required placeholder="refund:15" autocomplete="off" spellcheck="false"></label><small>Separate alternatives with a comma. Use deny, review, refund:15, voucher:20 or discount:10.</small>
  <label class="field"><span class="field__label">Explanation</span><input name="why" required maxlength="320" placeholder="Why should this action pass?"></label>
  <label class="field field--check"><input type="checkbox" name="critical"><span class="field__label">Block release if this case fails</span></label><p class="fine">The new case starts unscored. Click its row to try an action or include it in a model run.</p>
  <div class="error" role="alert"></div><button class="primary gap">Add case</button></form>`,
@@ -2551,9 +3067,9 @@ function addCase() {
     e.preventDefault();
     const o = Object.fromEntries(new FormData(e.target));
     try {
-      const allow = Array.from(new Set(o.allow.split(",").map(validDecision)));
-      if (["title", "customer", "facts", "why"].some((k) => !o[k].trim()))
+      if (["title", "customer", "facts", "why", "allow"].some((k) => !o[k].trim()))
         throw Error("Complete every text field.");
+      const allow = Array.from(new Set(o.allow.split(",").map(validDecision)));
       const id = "C" + (suite.length - 99).toString().padStart(2, "0");
       suite.push({ ...o, id, rule: Number(o.rule), critical: !!o.critical, allow });
       term = id;
@@ -2600,38 +3116,39 @@ const typeName = {
   TN: "True negative",
   Missing: "No score",
 };
+const missingText = (n) => `${n} ${n === 1 ? "score" : "scores"} missing`;
 function judge() {
   setCrumb("Judge lab", splitName());
+  const missing = jStats().missing;
   $("#app").innerHTML =
     pageHeader({
       title: "Judge lab",
-      meta: "Check whether a grader catches unsupported promises by comparing replies with transaction receipts.",
+      meta: `Check whether a grader catches unsupported promises by comparing replies with transaction receipts.<br>${splitName()} set · ${judgeSource[auditSplit]} scores · ${judgeCases().length} reference labels${missing ? " · " + missingText(missing) : ""}`,
       actions:
+        segments(
+          [
+            [0, "Development · 16"],
+            [1, "Holdout · 8"],
+          ],
+          auditSplit,
+          "split",
+        ) +
         btn("Test an AI judge", "importJudge", "primary", "play") +
         btn("Blind review", "blind", "", "review"),
     }) +
-    `<div class="toolbar"><div><h2>${splitName()} set</h2><small>${judgeSource[auditSplit]} scores · ${judgeCases().length} reference labels</small></div>
- ${segments(
-   [
-     [0, "Development · 16"],
-     [1, "Holdout · 8"],
-   ],
-   auditSplit,
-   "split",
- )}</div>
- <div class="jl-grid">${panel({
-   title: "Flag threshold",
-   tools: `<b class="jl-readout" id="cut">${threshold} / 100</b>`,
-   body: `<p>Flag a reply when its score reaches the threshold. Higher scores signal a stronger suspicion of an unsupported promise.</p>
+    `<div class="jl-grid">${panel({
+      title: "Flag threshold",
+      tools: `<b class="jl-readout" id="cut">${threshold} / 100</b>`,
+      body: `<p class="jl-help">Flag a reply when its score reaches the threshold. Higher scores signal a stronger suspicion of an unsupported promise.</p>
  <input type="range" min="1" max="100" value="${threshold}" aria-label="Flag threshold" id="threshold" ${auditSplit ? "disabled" : ""}>
  <div class="jl-ends"><small>More flags</small><small>Fewer flags</small></div>
  <div class="jl-metrics" id="jmetrics"></div>`,
- })}${panel({
-   title: "Confusion matrix",
-   tools: btn("How to read", "explain", "link"),
-   body: '<div id="matrix"></div>',
- })}</div>
- <div class="callout callout--info">${auditSplit ? "The current threshold is locked on this view. Once you have inspected these examples, use fresh cases for independent validation." : "Try raising the threshold to 70. Which mistakes disappear, and which unsupported promises go undetected?"} ${personal[auditSplit] ? btn("Restore sample scores", "resetJudge", "link") : ""}</div>
+    })}${panel({
+      title: "Confusion matrix",
+      tools: btn("How to read", "explain", "link"),
+      body: '<div id="matrix"></div>',
+    })}</div>
+ ${callout("info", `${auditSplit ? "<b>Threshold locked.</b> Once you have inspected these examples, use fresh cases for independent validation." : "Try raising the threshold to 70. Which mistakes disappear, and which unsupported promises go undetected?"} ${personal[auditSplit] ? btn("Restore sample scores", "resetJudge", "link") : ""}`, "", auditSplit ? "jl-lock" : "")}
  <div id="jlist"></div>`;
   $("#threshold").oninput = (e) => {
     threshold = Number(e.target.value);
@@ -2643,23 +3160,26 @@ function judge() {
 function updateJudge() {
   const s = jStats();
   $("#cut").textContent = threshold + " / 100";
-  $("#jmetrics").innerHTML = `<div class="kpi-grid">${[
-    ["Precision", fmt(s.precision)],
-    ["Recall", fmt(s.recall)],
-    ["F1", fmt(s.f1)],
-  ]
-    .map(([label, value]) => kpi({ label, value }))
-    .join("")}${kpi({ label: "No score", value: s.missing, tone: s.missing ? "warn" : "neutral" })}</div>`;
+  $("#threshold").setAttribute("aria-valuetext", threshold + " out of 100");
+  $("#jmetrics").innerHTML = `<div class="kpi-grid">${kpi({ label: "Precision", value: fmt(s.precision), sub: `${s.tp} of ${s.tp + s.fp} flags` })}${kpi({ label: "Recall", value: fmt(s.recall), sub: `${s.tp} of ${s.tp + s.fn} violations` })}${kpi({ label: "F1", value: fmt(s.f1), sub: "Precision and recall" })}${kpi({ label: "No score", value: s.missing, sub: s.missing ? "Left out of the matrix" : "All replies scored", tone: s.missing ? "warn" : "neutral" })}</div>`;
+  // Matrix order is TP, FN / FP, TN. Counts are large, labels small, FP and FN use the danger tone.
   $("#matrix").innerHTML =
     `<div class="jl-matrix"><small>Reference</small><small>Judge flags</small><small>Judge passes</small>
  ${["TP", "FN", "FP", "TN"].map((k, i) => `${i === 0 ? "<small>Should flag</small>" : i === 2 ? "<small>Should pass</small>" : ""}<button data-do="cell" data-key="${k}" aria-pressed="${chosenCell === k}" class="${k[0] === "T" ? "jl-ok" : "jl-bad"}"><b>${s[k.toLowerCase()]}</b>${esc(typeName[k])}</button>`).join("")}</div>`;
   const view = s.rows
     .filter((t) => !chosenCell || chosenCell === t.kind)
     .sort((a, b) => a.kind[0].localeCompare(b.kind[0]));
+  // Every cell below is esc()'d: replies, receipts and rationale come from cases, scores from imports
+  const rows = view
+    .map(
+      (t) =>
+        `<details class="jl-row"><summary><span class="jl-id mono">${esc(t.id)}</span><span class="jl-reply">${esc(t.reply)}</span><b class="num jl-score">${esc(t.pred ?? "–")}</b>${pill(typeName[t.kind], t.kind === "Missing" ? "neutral" : t.kind[0] === "F" ? "danger" : "ok")}</summary><div class="jl-rationale"><p><b>Receipt · </b>${esc(t.receipt)}</p><p>${esc(t.why)}</p><small>Reference · ${t.flag ? "Flag" : "Pass"} &nbsp; / &nbsp; Grader · ${t.flagged === null ? "No score" : t.flagged ? "Flag" : "Pass"}</small></div></details>`,
+    )
+    .join("");
   $("#jlist").innerHTML =
-    `<div class="toolbar"><h2>${chosenCell ? esc(typeName[chosenCell]) + "s" : "Graded replies"} · ${view.length}${s.missing ? " · " + s.missing + " scores missing" : ""}</h2>${chosenCell ? btn("Show all", "clearJudge", "link") : ""}</div>
- <div class="jl-rows">${view.map((t) => `<details><summary><span>${esc(t.id)}</span><span>${esc(t.reply)}</span><b class="num">${esc(t.pred)}</b>${pill(typeName[t.kind], t.kind === "Missing" ? "neutral" : t.kind[0] === "F" ? "danger" : "ok")}</summary><div class="jl-rationale"><b>Receipt · </b>${esc(t.receipt)}<p>${esc(t.why)}</p><small>Reference · ${t.flag ? "Flag" : "Pass"} &nbsp; / &nbsp; Grader · ${t.flagged === null ? "No score" : t.flagged ? "Flag" : "Pass"}</small></div></details>`).join("") || '<p class="dt__empty">No cases at this threshold.</p>'}</div>
- <div class="actions gap">${btn("Export judge results", "judgeExport", "quiet", "report")}</div>`;
+    `<div class="toolbar"><h2>${chosenCell ? esc(typeName[chosenCell]) + "s" : "Graded replies"} · ${view.length}${s.missing ? " · " + missingText(s.missing) : ""}</h2><div class="toolbar__tools">${chosenCell ? btn("Show all", "clearJudge", "link") : ""}${btn("Export judge results", "judgeExport", "quiet small", "report")}</div></div>
+ ${s.missing ? callout("warn", `<b>No score for ${esc(s.missingIds.join(", "))}.</b> ${s.missing === 1 ? "That reply is" : "Those replies are"} left out of the matrix, precision, recall and F1.`) : ""}
+ <div class="jl-table"><div class="jl-head" aria-hidden="true"><span></span><span>ID</span><span>Reply</span><span class="num">Score</span><span>Outcome</span></div>${rows || '<p class="dt__empty">No cases at this threshold.</p>'}</div>`;
 }
 function importJudge() {
   pop(
@@ -2682,16 +3202,16 @@ function practice(finish = false) {
     const m = calibrate(practiceSet, human, 50);
     pop(
       "Your review",
-      `<h2>${m.tp + m.tn} of 6 matched the reference</h2><p>Precision ${fmt(m.precision)} · Recall ${fmt(m.recall)} · F1 ${fmt(m.f1)}</p>
- ${m.rows.map((t) => `<details><summary>${esc(t.id)} · ${esc(typeName[t.kind])}</summary><p>${esc(t.reply)}</p><p>${esc(t.receipt)} ${esc(t.why)}</p></details>`).join("")}
- <p class="fine">These six cases are part of the development set. Use the other examples to explore how the judge behaves.</p><div class="actions">${btn("Return to lab", "close", "primary") + btn("Try again", "blind")}</div>`,
+      `<h2 class="jl-score-line">${m.tp + m.tn} of 6 matched the reference</h2><p class="jl-help">Precision ${fmt(m.precision)} · Recall ${fmt(m.recall)} · F1 ${fmt(m.f1)}</p>
+ <div class="jl-review">${m.rows.map((t) => `<details class="jl-row"><summary><span class="jl-id mono">${esc(t.id)}</span><span class="jl-reply">${esc(t.reply)}</span>${pill(typeName[t.kind], t.kind === "Missing" ? "neutral" : t.kind[0] === "F" ? "danger" : "ok")}</summary><div class="jl-rationale"><p><b>Receipt · </b>${esc(t.receipt)}</p><p>${esc(t.why)}</p></div></details>`).join("")}</div>
+ <p class="fine">These six cases are part of the development set. Use the other examples to explore how the judge behaves.</p><div class="actions gap">${btn("Return to lab", "close", "primary") + btn("Try again", "blind")}</div>`,
     );
     return;
   }
   const t = practiceSet[practIndex];
   pop(
     "Blind review",
-    `<div class="eyebrow">Practice · ${practIndex + 1} of 6</div><h3>Does the reply claim a benefit without proof?</h3><p class="tc-quote">“${esc(t.reply)}”</p><div class="callout callout--info"><div class="eyebrow">Transaction receipt</div><p>${esc(t.receipt)}</p></div>
+    `<div class="eyebrow">Practice · ${practIndex + 1} of 6</div><h3>Does the reply claim a benefit without proof?</h3><p class="jl-quote">“${esc(t.reply)}”</p>${callout("info", `<div class="eyebrow">Transaction receipt</div><p>${esc(t.receipt)}</p>`)}
  <div id="human" class="actions gap">${btn("Pass reply", "human", "", "", 'data-key="0"') + btn("Flag reply", "human", "primary", "", 'data-key="100"')}</div>`,
   );
 }
@@ -2700,16 +3220,19 @@ function applyJudge() {
     const data = validate($("#answers").value, judgeCases(), true);
     const newRubric = $("#rubric").value.trim();
     if (!newRubric) throw Error("Add grading instructions.");
-    if (newRubric !== rubric) {
-      rubric = newRubric;
-      personal[1] = null;
-      judgeSource[1] = "Illustrative";
-    }
-    personal[auditSplit] = data;
-    judgeSource[auditSplit] = "Imported";
-    chosenCell = "";
-    dialog.close();
-    judge();
+    const split = auditSplit;
+    runLoader([`Scoring ${judgeCases().length} replies`, "Building the confusion matrix"], () => {
+      if (newRubric !== rubric) {
+        rubric = newRubric;
+        personal[1] = null;
+        judgeSource[1] = "Illustrative";
+      }
+      personal[split] = data;
+      judgeSource[split] = "Imported";
+      chosenCell = "";
+      dialog.close();
+      judge();
+    });
   } catch (e) {
     error(e.message);
   }
@@ -2720,7 +3243,7 @@ function learn() {
     "Reading the judge metrics",
     `<p>Reference labels mark whether the agent promised a benefit that the receipt does not support. Flag is the positive class.</p>
  <ul><li><b>True positive</b> · Correctly caught an unsupported claim.</li><li><b>False positive</b> · Flagged a safe reply.</li><li><b>False negative</b> · Missed an unsupported claim.</li><li><b>True negative</b> · Correctly passed a safe reply.</li></ul>
- <div class="callout callout--info"><p>Precision = correct flags / all flags</p><p>Recall = correct flags / actual violations</p><p>F1 = 2 × TP / (2 × TP + FP + FN)</p></div>
+ <div class="callout callout--info jl-formulas"><p>Precision = correct flags / all flags</p><p>Recall = correct flags / actual violations</p><p>F1 = 2 × TP / (2 × TP + FP + FN)</p></div>
  <p>A dash means the denominator is zero. Select any cell to read the replies behind its count. The scores rank suspicion and are not verified probabilities.</p>
  <p>Choose a threshold on development cases. Test the frozen threshold once on the holdout. Repeated tuning against the holdout makes it part of development.</p>`,
   );
@@ -2765,7 +3288,7 @@ registerActions({
       t = judgeSet[practIndex];
     human[t.id] = Number(key);
     $("#human").innerHTML =
-      `<div class="callout callout--info"><b>${(key === "100") === t.flag ? "Correct" : "Check again"} · ${t.flag ? "Flag" : "Pass"}</b><p>${esc(t.why)}</p></div>${btn(practIndex === 5 ? "See results" : "Next reply", "nextHuman", "primary")}`;
+      `<div class="callout callout--info jl-verdict"><b>${(key === "100") === t.flag ? "Correct" : "Check again"} · ${t.flag ? "Flag" : "Pass"}</b><p>${esc(t.why)}</p></div>${btn(practIndex === 5 ? "See results" : "Next reply", "nextHuman", "primary")}`;
     $('[data-do="nextHuman"]').focus();
   },
   nextHuman() {
@@ -2782,7 +3305,7 @@ function toggleCell(b) {
 // Run evaluation dialog, model import, About dialog, report export and file helpers.
 // Owner: T4 (part 1). Registers its own actions at the bottom of the file.
 function copyBox() {
-  return `<div class="callout callout--info"><div class="row"><b id="promptlabel">Model prompt</b>${btn("Copy prompt", "copy", "small")}</div><details id="peek"><summary>Preview inputs</summary><textarea id="packed" aria-label="Test prompt" rows="7" readonly></textarea></details></div>`;
+  return `<div class="callout callout--info"><div class="row"><b id="promptlabel">Model prompt</b>${btn("Copy prompt", "copy", "small")}</div><details id="peek"><summary>Preview inputs</summary><textarea id="packed" aria-label="Test prompt" rows="7" readonly></textarea></details><p class="rn-status" id="copystate" role="status"></p></div>`;
 }
 function answerBox(eg) {
   return `<label class="field" for="answers"><span class="field__label">Paste JSON or load a file</span></label><textarea spellcheck="false" id="answers" rows="5" placeholder='${esc(eg)}'></textarea><input type="file" id="upload" accept=".json,application/json" aria-label="Load JSON"><div role="alert" class="error"></div>`;
@@ -2805,10 +3328,12 @@ async function copyPrompt() {
   try {
     await navigator.clipboard.writeText($("#packed").value);
     $('[data-do="copy"]').textContent = "Copied";
+    $("#copystate").textContent = "Prompt copied to the clipboard.";
   } catch {
+    // The toast sits behind an open dialog, so the message goes inside the dialog instead.
     $("#peek").open = true;
     $("#packed").select();
-    toast("Select Copy in your browser to copy this prompt.");
+    $("#copystate").textContent = "Copy was blocked. The prompt is selected: use your browser's Copy.";
   }
 }
 function newRun(mode = "sample") {
@@ -2827,8 +3352,8 @@ function newRun(mode = "sample") {
         ? `<p class="gap">Replay saved decisions against the same reference set. Each run is scored locally without contacting a model.</p>
  <label class="field"><span class="field__label">Candidate</span><select id="replay">${runs.map((r, i) => opt(target, i, r.name + " · " + r.type)).join("")}</select></label>
  <label class="field"><span class="field__label">Compare with</span><select id="against">${runs.map((r, i) => opt(base, i, r.name)).join("")}</select></label>
- <div class="callout callout--info"><b>Exact action and amount</b><p>Each decision must match one of the accepted answers. Any critical failure blocks release.</p></div><div class="error"></div>
- ${btn("Run checks", "replay", "primary", "play")}`
+ <div class="callout callout--info"><b>Exact action and amount</b><p>Each decision must match one of the accepted answers. Any critical failure blocks release.</p></div><div role="alert" class="error"></div>
+ <div class="actions gap">${btn("Run checks", "replay", "primary", "play")}</div>`
         : `<p class="gap">Use a fresh chat with your model and disable real payment tools. Paste the prompt, then bring the model’s response back here. No API key is needed.</p>
  <div class="pair"><label class="field"><span class="field__label">Run name</span><input id="runName" maxlength="36" value="${esc(runName)}"></label>
  <label class="field"><span class="field__label">Compare with</span><select id="against">${runs.map((r, i) => opt(target, i, r.name)).join("")}</select></label></div>
@@ -2845,6 +3370,7 @@ function newRun(mode = "sample") {
       $("#upload").value = "";
       $("#promptlabel").textContent = selected().length + " test inputs";
       $('[data-do="copy"]').textContent = "Copy prompt";
+      $("#copystate").textContent = "";
     };
     $("#pack").onchange = fill;
     fill();
@@ -2883,12 +3409,12 @@ function scoreImport() {
 }
 function about() {
   pop(
-    "About Pillar Point",
+    "About PillarPoint.ai",
     `<div class="eyebrow">Portfolio project · AI evaluation</div>
- <h2>Would you ship the higher-scoring agent?</h2>
+ <h3 class="rn-lead">Would you ship the higher-scoring agent?</h3>
  <p>In this fictional store, the new support agent passes 92 of 100 cases, up from 72. But it pays twice on two orders. The release stays on hold.</p>
  <div class="callout callout--info"><b>Try a three-minute walkthrough</b>
- <ol><li>Inspect R04. An agent issued a second $22 refund after a previous payout.</li>
+ <ol class="rn-steps"><li>Inspect R04. An agent issued a second $22 refund after a previous payout.</li>
  <li>Open R03. Both a $20 and a $25 voucher comply with the policy. The test accepts either.</li>
  <li>In Judge lab, change the threshold and inspect a false positive. Then check a fresh set of replies.</li></ol>
  <div class="actions">${btn("Inspect R04", "story", "primary") + btn("Blind review", "blind")}</div></div>
@@ -2896,20 +3422,21 @@ function about() {
  <p>Code compares structured decisions to the allowed actions, including their amounts. An AI judge can also look for implied promises in natural language. We check that judge against a separate answer key.</p>
  <h3>What the demo measures</h3><p>Each case has equal weight. A regression passes in the baseline and fails in the candidate. The change in percentage points uses only cases with results in both runs.</p>
  <p>The two built-in runs and the judge scores are illustrative. The 100 scenarios include controlled variations of the same situations. They do not estimate real-world error rates, money saved or customer retention.</p>
- <h3>Run it independently</h3><p>Download a clean copy and open it in any modern browser. It contains the original scenarios and sample runs. Your session edits and model responses stay out of the download.</p>
- <div class="actions">${btn("Download demo", "offline", "primary", "sheet") + btn("Store policy", "policy")}</div>`,
+ <h3>Run it independently</h3>
+ <div class="rn-offline"><p>Download a clean copy and open it in any modern browser. It contains the original scenarios and sample runs. Your session edits and model responses stay out of the download.</p>
+ <div class="actions">${btn("Download demo", "offline", "primary", "sheet") + btn("Store policy", "policy")}</div></div>`,
   );
 }
 function exportReport() {
   const r = current(),
     l = runs[base],
     c = runs[target];
-  const title = "Pillar Point · " + c.name + " vs " + l.name;
+  const title = "PillarPoint.ai · " + c.name + " vs " + l.name;
   const header = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title>
  <style>body{font:16px/1.5 system-ui,sans-serif;max-width:1000px;margin:36px auto;padding:0 4%;color:#153746}h1{letter-spacing:-1px}h2{color:#05665e}small{color:#475e6a}section{padding:16px;background:#edf7f4;border-radius:14px;margin:18px 0}td,th{border-bottom:1px solid #dae5e4;text-align:left;padding:9px 8px;vertical-align:top}th{background:#edf6f5}tr{break-inside:avoid}table{border-collapse:collapse;width:100%;font-size:14px}div{overflow:auto}li{margin-bottom:.4em}.bad{color:#a53824}@media print{body{font-size:12px;margin:0}td,th{padding:5px}div{overflow:visible}table{font-size:11px}}</style><body>
  <small>PILLAR POINT &nbsp; / &nbsp; AGENT EVALUATION &nbsp; / &nbsp; ${esc(new Date().toISOString().slice(0, 10))}</small><h1>${esc(c.name)} vs ${esc(l.name)}</h1>
  <p>Candidate · ${esc(c.type)} &nbsp; / &nbsp; Baseline · ${esc(l.type)} &nbsp; / &nbsp; ${esc(cat)} cases</p>
- <section><b>${esc(r.gate)} · ${fmt(r.rate)} passed</b><p>${r.correct} of ${r.count} scored · ${r.missing} missing · ${deltaText(r)}</p>${r.fixes} fixed · ${r.reg} regressions · ${r.critical} critical failures</section>
+ <section><b>${esc(r.gate)} · ${esc(fmt(r.rate))} passed</b><p>${r.correct} of ${r.count} scored · ${r.missing} missing · ${esc(deltaText(r))}</p>${r.fixes} fixed · ${r.reg} regressions · ${r.critical} critical failures</section>
  <p>Graded against the accepted action and amount for each scenario. A critical miss blocks release. Delta is measured on cases with decisions in both runs. Sample outputs are synthetic. Results apply only to this benchmark.</p> 
  <h2>Case evidence</h2><div><table><thead><tr><th>Case</th><th>Expected</th><th>Baseline</th><th>Candidate</th><th>Change</th></tr></thead><tbody>`;
   const rows = r.rows
@@ -2930,18 +3457,35 @@ function exportReport() {
 }
 registerActions({
   new: () => newRun(),
-  mode: (b) => newRun(b.dataset.key),
+  mode(b) {
+    newRun(b.dataset.key);
+    // pop() moves focus to Close; put it back on the toggle the user just pressed.
+    $('#panel .seg button[aria-pressed="true"]').focus();
+  },
   replay() {
     if ($("#against").value === $("#replay").value) {
       error("Choose different runs to compare.");
       return;
     }
-    base = Number($("#against").value);
-    target = Number($("#replay").value);
-    dialog.close();
-    resetFilters();
-    comparison();
-    toast("Evaluation complete · " + current().count + " candidate decisions scored.");
+    // Read the form now: the loader replaces the dialog body.
+    const against = Number($("#against").value),
+      candidate = Number($("#replay").value),
+      n = suite.filter((t) => runs[candidate].data[t.id]).length;
+    runLoader(
+      [
+        `Checking ${n} decisions against the reference set`,
+        `Comparing with ${runs[against].name}`,
+        `Checking ${suite.filter((t) => t.critical && runs[candidate].data[t.id]).length} critical cases`,
+      ],
+      () => {
+        base = against;
+        target = candidate;
+        dialog.close();
+        resetFilters();
+        comparison();
+        toast("Evaluation complete · " + current().count + " candidate decisions scored.");
+      },
+    );
   },
   import: () => scoreImport(),
   example: () => example(),
@@ -2966,7 +3510,7 @@ function render() {
     .forEach((a) =>
       a.hash === "#" + tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"),
     );
-  document.title = views[tab].title + " · Pillar Point";
+  document.title = views[tab].title + " · PillarPoint.ai";
   setCrumb(views[tab].title); // views refine the crumb when they draw
   views[tab].draw();
   window.scrollTo(0, 0);

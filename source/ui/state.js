@@ -42,12 +42,24 @@ function list() {
 function createRun(name, data, type) {
   if (!name.trim()) throw Error("Give your run a name.");
   if (runs.some((r) => r.name === name.trim())) throw Error("Use a new run name.");
-  runs.push({ name: name.trim(), data, type });
-  base = target;
-  target = runs.length - 1;
-  dialog.close();
-  goHome();
-  toast("Scored " + Object.keys(data).length + " cases against the reference set.");
+  // Input is valid from here on. The loader is presentational; the commit below is the real work.
+  const label = name.trim(),
+    n = Object.keys(data).length;
+  runLoader(
+    [
+      `Checking ${n} decisions against the reference set`,
+      `Comparing with ${runs[target].name}`,
+      `Checking ${suite.filter((t) => t.critical && data[t.id]).length} critical cases`,
+    ],
+    () => {
+      runs.push({ name: label, data, type });
+      base = target;
+      target = runs.length - 1;
+      dialog.close();
+      goHome();
+      toast("Scored " + n + " cases against the reference set.");
+    },
+  );
 }
 function goHome() {
   if (location.hash !== "#evaluations") location.hash = "evaluations";
