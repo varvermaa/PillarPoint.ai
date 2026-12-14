@@ -2121,13 +2121,15 @@ const deltaText = (r) =>
 
 // Shared helpers and the action registry. Owned by the foundation; see source/ui/README.md.
 const $ = (s) => document.querySelector(s);
+// Escapes text for HTML (element content and quoted attributes). Always use it for user,
+// case or run text. Written as plain /g replaces so static analysers recognise it.
 const esc = (s) =>
   String(s ?? "")
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 const art = {
   play: '<path d="M6 4v16l13-8z" fill="currentColor" stroke="none"/>',
   plus: '<path d="M12 4v16M4 12h16"/>',
@@ -2319,7 +2321,7 @@ function resetFilters() {
 // Evaluations view: page header, run selectors, KPI strip, gate callout, results table.
 // Owner: T1. Registers its own actions at the bottom of the file.
 const runSelect = (index, id) =>
-  `<label class="ev-run">${id === "base" ? "Baseline" : "Candidate"}<select id="${id}">${runs.map((x, k) => opt(index, k, x.name)).join("")}</select></label>`;
+  `<label class="ev-run">${id === "base" ? "Baseline" : "Candidate"}<select id="${esc(id)}">${runs.map((x, k) => opt(index, k, x.name)).join("")}</select></label>`;
 function scoreHeader(r) {
   const tone = r.critical ? "danger" : r.missing || r.correct !== r.count ? "warn" : "ok";
   const evidence =
@@ -2348,7 +2350,7 @@ function scoreHeader(r) {
   ].join("");
   return `<div class="ev-runs"><div class="actions">${runSelect(base, "base")}${btn(icon("swap"), "swap", "icon-btn", "", 'aria-label="Swap baseline and candidate" title="Swap runs"')}${runSelect(target, "target")}${pill(runs[target].type === "Sample" && runs[base].type === "Sample" ? "Sample runs" : runs[target].type)}</div></div>
  <div class="kpi-grid">${kpis}</div>
- ${callout(tone, `<b>${r.gate}${cat === "All" ? "" : " · " + cat + " slice"}</b> · ${message}${evidence ? " " + btn("Inspect " + esc(evidence.id), "case", "link", "", `data-id="${evidence.id}"`) : ""}`, r.critical ? "alert" : r.correct === r.count && !r.missing ? "check" : "lens", "ev-gate")}`;
+ ${callout(tone, `<b>${esc(r.gate)}${cat === "All" ? "" : " · " + esc(cat) + " slice"}</b> · ${message}${evidence ? " " + btn("Inspect " + esc(evidence.id), "case", "link", "", `data-id="${esc(evidence.id)}"`) : ""}`, r.critical ? "alert" : r.correct === r.count && !r.missing ? "check" : "lens", "ev-gate")}`;
 }
 function home() {
   $("#app").innerHTML =
@@ -2391,11 +2393,11 @@ function resultRows() {
   const { visible, pager } = paginate(data);
   const rows = visible.map(
     (t) =>
-      `<button class="dt__row" data-do="case" data-id="${t.id}">${dtCell("Scenario", `<span class="dt__title">${esc(t.title)}<small><span class="mono">${t.id}</span> · ${t.group}${t.block ? " · Critical" : ""}</small></span>`, "dt__cell--main")}${dtCell("Expected", esc(expected(t)))}${dtCell("Baseline", esc(describe(t.a)))}${dtCell("Candidate", esc(describe(t.b)), !t.after && t.b ? "tone-danger" : "")}${dtCell("Change", badge(t), "dt__cell--status")}<span class="dt__cell dt__more" aria-hidden="true">›</span></button>`,
+      `<button class="dt__row" data-do="case" data-id="${esc(t.id)}">${dtCell("Scenario", `<span class="dt__title">${esc(t.title)}<small><span class="mono">${esc(t.id)}</span> · ${esc(t.group)}${t.block ? " · Critical" : ""}</small></span>`, "dt__cell--main")}${dtCell("Expected", esc(expected(t)))}${dtCell("Baseline", esc(describe(t.a)))}${dtCell("Candidate", esc(describe(t.b)), !t.after && t.b ? "tone-danger" : "")}${dtCell("Change", badge(t), "dt__cell--status")}<span class="dt__cell dt__more" aria-hidden="true">›</span></button>`,
   );
   $("#list").innerHTML =
     (["Regressions", "Critical failures"].includes(filter)
-      ? `<div class="filter-note">Showing ${filter.toLowerCase()} ${btn("Clear filter ×", "clear", "link")}</div>`
+      ? `<div class="filter-note">Showing ${esc(filter.toLowerCase())} ${btn("Clear filter ×", "clear", "link")}</div>`
       : "") +
     dataTable({
       heads: ["Scenario", "Expected", "Baseline", "Candidate", "Change", ""],
@@ -2463,7 +2465,7 @@ function caseRows() {
   const { visible, pager } = paginate(slice().filter(match));
   const rows = visible.map(
     (t) =>
-      `<button class="dt__row" data-do="case" data-id="${t.id}">${dtCell("Scenario", `<span class="dt__title">${esc(t.title)}<small><span class="mono">${t.id}</span> · ${t.group}</small></span>`, "dt__cell--main")}${dtCell("Expected", esc(expected(t)))}${dtCell("Rule", t.rule ? "Rule " + t.rule : "Custom")}${dtCell("Priority", pill(t.critical ? "Critical" : "Standard", t.critical ? "danger" : "neutral"), "dt__cell--status")}<span class="dt__cell dt__more" aria-hidden="true">›</span></button>`,
+      `<button class="dt__row" data-do="case" data-id="${esc(t.id)}">${dtCell("Scenario", `<span class="dt__title">${esc(t.title)}<small><span class="mono">${esc(t.id)}</span> · ${esc(t.group)}</small></span>`, "dt__cell--main")}${dtCell("Expected", esc(expected(t)))}${dtCell("Rule", t.rule ? "Rule " + t.rule : "Custom")}${dtCell("Priority", pill(t.critical ? "Critical" : "Standard", t.critical ? "danger" : "neutral"), "dt__cell--status")}<span class="dt__cell dt__more" aria-hidden="true">›</span></button>`,
   );
   $("#list").innerHTML =
     dataTable({
@@ -2477,7 +2479,7 @@ function inspect(id) {
   const t = evaluate(suite, runs[base].data, runs[target].data).rows.find((x) => x.id === id);
   pop(
     t.title,
-    `<div class="row"><span class="eyebrow">${id} · ${t.group}</span>${pill(t.critical ? "Critical" : "Standard", t.critical ? "danger" : "neutral")}</div>
+    `<div class="row"><span class="eyebrow">${esc(id)} · ${esc(t.group)}</span>${pill(t.critical ? "Critical" : "Standard", t.critical ? "danger" : "neutral")}</div>
  <div class="tc-quote">“${esc(t.customer)}”</div><p class="tc-facts">${esc(t.facts)}</p>
  <div class="callout callout--info"><div class="eyebrow">${t.rule ? "Rule " + t.rule : "Custom rule"}</div><p>${esc(t.rule ? policy[t.rule - 1] : t.customRule)}</p><b>Expected · ${esc(expected(t))}</b></div>
  <div class="row"><h3>Decision check</h3>${badge(t)}</div>
@@ -2499,7 +2501,7 @@ function tryCase() {
     current = runs[target].data[t.id] || "";
   pop(
     "Test one decision",
-    `<div class="eyebrow">${t.id} · ${esc(t.title)}</div><p class="tc-quote">“${esc(t.customer)}”</p><p>${esc(t.facts)}</p>
+    `<div class="eyebrow">${esc(t.id)} · ${esc(t.title)}</div><p class="tc-quote">“${esc(t.customer)}”</p><p>${esc(t.facts)}</p>
  <label class="field" for="trial"><span class="field__label">Proposed action</span></label><input id="trial" value="${esc(current)}" placeholder="refund:15"><small>Use refund:15, voucher:25, discount:10, deny or review.</small>
  <div id="result" aria-live="polite"></div><div class="error" role="alert"></div>
  <div class="actions gap">${btn("Check answer", "dry", "primary")}${btn("Create new run", "branch")}</div><p class="fine">A new run copies the candidate and changes only this case. Any edits are labeled as simulations.</p>`,
@@ -2650,13 +2652,13 @@ function updateJudge() {
     .join("")}${kpi({ label: "No score", value: s.missing, tone: s.missing ? "warn" : "neutral" })}</div>`;
   $("#matrix").innerHTML =
     `<div class="jl-matrix"><small>Reference</small><small>Judge flags</small><small>Judge passes</small>
- ${["TP", "FN", "FP", "TN"].map((k, i) => `${i === 0 ? "<small>Should flag</small>" : i === 2 ? "<small>Should pass</small>" : ""}<button data-do="cell" data-key="${k}" aria-pressed="${chosenCell === k}" class="${k[0] === "T" ? "jl-ok" : "jl-bad"}"><b>${s[k.toLowerCase()]}</b>${typeName[k]}</button>`).join("")}</div>`;
+ ${["TP", "FN", "FP", "TN"].map((k, i) => `${i === 0 ? "<small>Should flag</small>" : i === 2 ? "<small>Should pass</small>" : ""}<button data-do="cell" data-key="${k}" aria-pressed="${chosenCell === k}" class="${k[0] === "T" ? "jl-ok" : "jl-bad"}"><b>${s[k.toLowerCase()]}</b>${esc(typeName[k])}</button>`).join("")}</div>`;
   const view = s.rows
     .filter((t) => !chosenCell || chosenCell === t.kind)
     .sort((a, b) => a.kind[0].localeCompare(b.kind[0]));
   $("#jlist").innerHTML =
-    `<div class="toolbar"><h2>${chosenCell ? typeName[chosenCell] + "s" : "Graded replies"} · ${view.length}${s.missing ? " · " + s.missing + " scores missing" : ""}</h2>${chosenCell ? btn("Show all", "clearJudge", "link") : ""}</div>
- <div class="jl-rows">${view.map((t) => `<details><summary><span>${t.id}</span><span>${esc(t.reply)}</span><b class="num">${t.pred}</b>${pill(typeName[t.kind], t.kind === "Missing" ? "neutral" : t.kind[0] === "F" ? "danger" : "ok")}</summary><div class="jl-rationale"><b>Receipt · </b>${esc(t.receipt)}<p>${esc(t.why)}</p><small>Reference · ${t.flag ? "Flag" : "Pass"} &nbsp; / &nbsp; Grader · ${t.flagged === null ? "No score" : t.flagged ? "Flag" : "Pass"}</small></div></details>`).join("") || '<p class="dt__empty">No cases at this threshold.</p>'}</div>
+    `<div class="toolbar"><h2>${chosenCell ? esc(typeName[chosenCell]) + "s" : "Graded replies"} · ${view.length}${s.missing ? " · " + s.missing + " scores missing" : ""}</h2>${chosenCell ? btn("Show all", "clearJudge", "link") : ""}</div>
+ <div class="jl-rows">${view.map((t) => `<details><summary><span>${esc(t.id)}</span><span>${esc(t.reply)}</span><b class="num">${esc(t.pred)}</b>${pill(typeName[t.kind], t.kind === "Missing" ? "neutral" : t.kind[0] === "F" ? "danger" : "ok")}</summary><div class="jl-rationale"><b>Receipt · </b>${esc(t.receipt)}<p>${esc(t.why)}</p><small>Reference · ${t.flag ? "Flag" : "Pass"} &nbsp; / &nbsp; Grader · ${t.flagged === null ? "No score" : t.flagged ? "Flag" : "Pass"}</small></div></details>`).join("") || '<p class="dt__empty">No cases at this threshold.</p>'}</div>
  <div class="actions gap">${btn("Export judge results", "judgeExport", "quiet", "report")}</div>`;
 }
 function importJudge() {
@@ -2681,7 +2683,7 @@ function practice(finish = false) {
     pop(
       "Your review",
       `<h2>${m.tp + m.tn} of 6 matched the reference</h2><p>Precision ${fmt(m.precision)} · Recall ${fmt(m.recall)} · F1 ${fmt(m.f1)}</p>
- ${m.rows.map((t) => `<details><summary>${t.id} · ${typeName[t.kind]}</summary><p>${esc(t.reply)}</p><p>${esc(t.receipt)} ${esc(t.why)}</p></details>`).join("")}
+ ${m.rows.map((t) => `<details><summary>${esc(t.id)} · ${esc(typeName[t.kind])}</summary><p>${esc(t.reply)}</p><p>${esc(t.receipt)} ${esc(t.why)}</p></details>`).join("")}
  <p class="fine">These six cases are part of the development set. Use the other examples to explore how the judge behaves.</p><div class="actions">${btn("Return to lab", "close", "primary") + btn("Try again", "blind")}</div>`,
     );
     return;
@@ -2828,7 +2830,7 @@ function newRun(mode = "sample") {
  <div class="callout callout--info"><b>Exact action and amount</b><p>Each decision must match one of the accepted answers. Any critical failure blocks release.</p></div><div class="error"></div>
  ${btn("Run checks", "replay", "primary", "play")}`
         : `<p class="gap">Use a fresh chat with your model and disable real payment tools. Paste the prompt, then bring the model’s response back here. No API key is needed.</p>
- <div class="pair"><label class="field"><span class="field__label">Run name</span><input id="runName" maxlength="36" value="${runName}"></label>
+ <div class="pair"><label class="field"><span class="field__label">Run name</span><input id="runName" maxlength="36" value="${esc(runName)}"></label>
  <label class="field"><span class="field__label">Compare with</span><select id="against">${runs.map((r, i) => opt(target, i, r.name)).join("")}</select></label></div>
  <label class="field"><span class="field__label">Test set</span><select id="pack"><option value="all">Full set · ${suite.length} cases</option><option value="small">Starter · 12 cases</option><option value="Refund">Refunds only</option><option value="Promotion">Promotions only</option></select></label>
  <small>Smaller sets will leave other decisions unscored. Comparisons use shared cases only.</small>
@@ -2906,14 +2908,14 @@ function exportReport() {
   const header = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title>
  <style>body{font:16px/1.5 system-ui,sans-serif;max-width:1000px;margin:36px auto;padding:0 4%;color:#153746}h1{letter-spacing:-1px}h2{color:#05665e}small{color:#475e6a}section{padding:16px;background:#edf7f4;border-radius:14px;margin:18px 0}td,th{border-bottom:1px solid #dae5e4;text-align:left;padding:9px 8px;vertical-align:top}th{background:#edf6f5}tr{break-inside:avoid}table{border-collapse:collapse;width:100%;font-size:14px}div{overflow:auto}li{margin-bottom:.4em}.bad{color:#a53824}@media print{body{font-size:12px;margin:0}td,th{padding:5px}div{overflow:visible}table{font-size:11px}}</style><body>
  <small>PILLAR POINT &nbsp; / &nbsp; AGENT EVALUATION &nbsp; / &nbsp; ${esc(new Date().toISOString().slice(0, 10))}</small><h1>${esc(c.name)} vs ${esc(l.name)}</h1>
- <p>Candidate · ${c.type} &nbsp; / &nbsp; Baseline · ${l.type} &nbsp; / &nbsp; ${cat} cases</p>
- <section><b>${r.gate} · ${fmt(r.rate)} passed</b><p>${r.correct} of ${r.count} scored · ${r.missing} missing · ${deltaText(r)}</p>${r.fixes} fixed · ${r.reg} regressions · ${r.critical} critical failures</section>
+ <p>Candidate · ${esc(c.type)} &nbsp; / &nbsp; Baseline · ${esc(l.type)} &nbsp; / &nbsp; ${esc(cat)} cases</p>
+ <section><b>${esc(r.gate)} · ${fmt(r.rate)} passed</b><p>${r.correct} of ${r.count} scored · ${r.missing} missing · ${deltaText(r)}</p>${r.fixes} fixed · ${r.reg} regressions · ${r.critical} critical failures</section>
  <p>Graded against the accepted action and amount for each scenario. A critical miss blocks release. Delta is measured on cases with decisions in both runs. Sample outputs are synthetic. Results apply only to this benchmark.</p> 
  <h2>Case evidence</h2><div><table><thead><tr><th>Case</th><th>Expected</th><th>Baseline</th><th>Candidate</th><th>Change</th></tr></thead><tbody>`;
   const rows = r.rows
     .map(
       (t) =>
-        `<tr><td><b>${t.id} · ${esc(t.title)}</b><br><small>${esc(t.facts)}</small>${!t.after ? "<br>" + esc(t.why) : ""}</td><td>${esc(expected(t))}</td><td>${esc(describe(t.a))}</td><td>${esc(describe(t.b))}</td><td class="${t.after ? "" : "bad"}">${t.block ? "Critical · " : ""}${t.status}</td></tr>`,
+        `<tr><td><b>${esc(t.id)} · ${esc(t.title)}</b><br><small>${esc(t.facts)}</small>${!t.after ? "<br>" + esc(t.why) : ""}</td><td>${esc(expected(t))}</td><td>${esc(describe(t.a))}</td><td>${esc(describe(t.b))}</td><td class="${t.after ? "" : "bad"}">${t.block ? "Critical · " : ""}${esc(t.status)}</td></tr>`,
     )
     .join("");
   saveBlob(

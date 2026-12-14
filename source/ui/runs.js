@@ -49,7 +49,7 @@ function newRun(mode = "sample") {
  <div class="callout callout--info"><b>Exact action and amount</b><p>Each decision must match one of the accepted answers. Any critical failure blocks release.</p></div><div class="error"></div>
  ${btn("Run checks", "replay", "primary", "play")}`
         : `<p class="gap">Use a fresh chat with your model and disable real payment tools. Paste the prompt, then bring the model’s response back here. No API key is needed.</p>
- <div class="pair"><label class="field"><span class="field__label">Run name</span><input id="runName" maxlength="36" value="${runName}"></label>
+ <div class="pair"><label class="field"><span class="field__label">Run name</span><input id="runName" maxlength="36" value="${esc(runName)}"></label>
  <label class="field"><span class="field__label">Compare with</span><select id="against">${runs.map((r, i) => opt(target, i, r.name)).join("")}</select></label></div>
  <label class="field"><span class="field__label">Test set</span><select id="pack"><option value="all">Full set · ${suite.length} cases</option><option value="small">Starter · 12 cases</option><option value="Refund">Refunds only</option><option value="Promotion">Promotions only</option></select></label>
  <small>Smaller sets will leave other decisions unscored. Comparisons use shared cases only.</small>
@@ -127,14 +127,14 @@ function exportReport() {
   const header = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title>
  <style>body{font:16px/1.5 system-ui,sans-serif;max-width:1000px;margin:36px auto;padding:0 4%;color:#153746}h1{letter-spacing:-1px}h2{color:#05665e}small{color:#475e6a}section{padding:16px;background:#edf7f4;border-radius:14px;margin:18px 0}td,th{border-bottom:1px solid #dae5e4;text-align:left;padding:9px 8px;vertical-align:top}th{background:#edf6f5}tr{break-inside:avoid}table{border-collapse:collapse;width:100%;font-size:14px}div{overflow:auto}li{margin-bottom:.4em}.bad{color:#a53824}@media print{body{font-size:12px;margin:0}td,th{padding:5px}div{overflow:visible}table{font-size:11px}}</style><body>
  <small>PILLAR POINT &nbsp; / &nbsp; AGENT EVALUATION &nbsp; / &nbsp; ${esc(new Date().toISOString().slice(0, 10))}</small><h1>${esc(c.name)} vs ${esc(l.name)}</h1>
- <p>Candidate · ${c.type} &nbsp; / &nbsp; Baseline · ${l.type} &nbsp; / &nbsp; ${cat} cases</p>
- <section><b>${r.gate} · ${fmt(r.rate)} passed</b><p>${r.correct} of ${r.count} scored · ${r.missing} missing · ${deltaText(r)}</p>${r.fixes} fixed · ${r.reg} regressions · ${r.critical} critical failures</section>
+ <p>Candidate · ${esc(c.type)} &nbsp; / &nbsp; Baseline · ${esc(l.type)} &nbsp; / &nbsp; ${esc(cat)} cases</p>
+ <section><b>${esc(r.gate)} · ${fmt(r.rate)} passed</b><p>${r.correct} of ${r.count} scored · ${r.missing} missing · ${deltaText(r)}</p>${r.fixes} fixed · ${r.reg} regressions · ${r.critical} critical failures</section>
  <p>Graded against the accepted action and amount for each scenario. A critical miss blocks release. Delta is measured on cases with decisions in both runs. Sample outputs are synthetic. Results apply only to this benchmark.</p> 
  <h2>Case evidence</h2><div><table><thead><tr><th>Case</th><th>Expected</th><th>Baseline</th><th>Candidate</th><th>Change</th></tr></thead><tbody>`;
   const rows = r.rows
     .map(
       (t) =>
-        `<tr><td><b>${t.id} · ${esc(t.title)}</b><br><small>${esc(t.facts)}</small>${!t.after ? "<br>" + esc(t.why) : ""}</td><td>${esc(expected(t))}</td><td>${esc(describe(t.a))}</td><td>${esc(describe(t.b))}</td><td class="${t.after ? "" : "bad"}">${t.block ? "Critical · " : ""}${t.status}</td></tr>`,
+        `<tr><td><b>${esc(t.id)} · ${esc(t.title)}</b><br><small>${esc(t.facts)}</small>${!t.after ? "<br>" + esc(t.why) : ""}</td><td>${esc(expected(t))}</td><td>${esc(describe(t.a))}</td><td>${esc(describe(t.b))}</td><td class="${t.after ? "" : "bad"}">${t.block ? "Critical · " : ""}${esc(t.status)}</td></tr>`,
     )
     .join("");
   saveBlob(
